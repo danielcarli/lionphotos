@@ -48,7 +48,8 @@ const paths = {
   chevronLeft: '<path d="M14.5 6l-6 6 6 6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   star: '<path d="M12 3.8l2.55 5.2 5.7.82-4.13 4.03.98 5.68L12 16.85l-5.1 2.68.98-5.68L3.75 9.82l5.7-.82z"/>',
-  okCircle: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>',
+  // the OK mark: a plain tick (it had a circle round it until 1.89.4); the name stays, every mark uses it
+  okCircle: '<path d="M4.5 12.8l4.8 4.8L19.5 7" stroke-width="2.4"/>',
   binQuestion: '<path d="M4.5 7h15M9.5 7V5.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7M6.3 7l.85 12.1a1.5 1.5 0 0 0 1.5 1.4h6.7a1.5 1.5 0 0 0 1.5-1.4L17.7 7"/><path d="M10.2 11.3a1.85 1.85 0 1 1 2.6 1.7c-.5.25-.8.6-.8 1.15v.35M12 17.2h.01"/>',
   external: '<path d="M14 4.5h5.5V10M19.5 4.5L11 13"/><path d="M18 14v4a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 18V8a1.5 1.5 0 0 1 1.5-1.5H10"/>',
   zoomIn: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/>',

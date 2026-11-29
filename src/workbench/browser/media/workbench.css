@@ -3914,3 +3914,7 @@ html:root:root .selection-bar .limbo-send:hover { background: color-mix(in srgb,
   .photos-toolbar .filters-count { font-size: 11px; margin-left: 4px; }
   .photos-toolbar .tb-switch-text { display: none; }
 }
+/* the star on a photo's thumbnail: only the star itself 35% larger (14 → 19 px); its button and the group keep
+   their size */
+.tile-marks .mark-btn.mark-great { padding: 0 3px; }
+.tile-marks .mark-btn.mark-great .mark-icon svg { width: 19px; height: 19px; }

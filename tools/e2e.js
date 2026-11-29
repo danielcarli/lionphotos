@@ -1325,15 +1325,16 @@ app.whenReady().then(async () => {
       check(cat.label === 'Category' && cat.names === 'Personal|Professional|Undefined' && cat.h >= 40 && cat.icons && cat.oneLine && cat.fits, 'the category in Organize: a named group of three buttons in one line, icon and name whole; the third is "Undefined"', JSON.stringify(cat));
     }
     {
-      // a fresh Photos view with nothing selected starts folded to its rail; the first selection opens it
-      const rest = await js(`(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), lib = ${S}.library, pv = ${S}.layout.views?.photos || window.__lionphotos.views.photos, keep = [...lib.selection];
-        const o = { was: pv.infoOpen }; lib.clearSelection(); await w(200);
-        pv.infoOpen = false; pv.infoResting = true; pv.rerenderInfo(); await w(300);
-        o.folded = document.querySelector('.info-panel').classList.contains('is-folded');
-        lib.setSelection([lib.view('main').find((x) => x.kind === 1).id]); await w(500);
-        o.opened = pv.infoOpen && !document.querySelector('.info-panel').classList.contains('is-folded') && !pv.infoResting;
+      // the panel stays as the person left it: folded, a selection does not open it; open, it comes back open
+      const rest = await js(`(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), lib = ${S}.library, pv = window.__lionphotos.views.photos, keep = [...lib.selection];
+        const o = {}; const fold = () => document.querySelector('.info-panel .ip-rail-fold');
+        if (pv.infoOpen) { fold().click(); await w(300); }
+        lib.clearSelection(); await w(200); lib.setSelection([lib.view('main').find((x) => x.kind === 1).id]); await w(500);
+        o.staysFolded = !pv.infoOpen && document.querySelector('.info-panel').classList.contains('is-folded') && localStorage.getItem('lionphotos.infoPanel') === '0';
+        fold().click(); await w(300);
+        o.opensByHand = pv.infoOpen && !document.querySelector('.info-panel').classList.contains('is-folded') && localStorage.getItem('lionphotos.infoPanel') === '1';
         lib.setSelection(keep); await w(300); return o; })()`);
-      check(rest.folded && rest.opened, 'the panel waits folded while nothing is selected, and opens with the first selection', JSON.stringify(rest));
+      check(rest.staysFolded && rest.opensByHand, 'the panel stays folded when photos are selected; it opens only by hand, and its state is remembered', JSON.stringify(rest));
     }
     const { jpegSegments } = require('../src/platform/library/node/metadataWriter');
     const { readMetadata } = require('../src/platform/library/node/metadata');

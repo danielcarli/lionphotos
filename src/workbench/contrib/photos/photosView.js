@@ -85,12 +85,9 @@ export class PhotosView extends ViewPane {
     this.limbo = limbo;
     this.scope = limbo ? 'limbo' : 'main';
     try { this.mode = localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'grid'; } catch { this.mode = 'grid'; }
-    // the panel starts folded to its rail while nothing is selected (there is nothing to show yet); with the first
-    // selection it opens, if the person left it open the last time. Folding or opening it by hand ends that wait.
-    let infoPref = true;
-    try { infoPref = localStorage.getItem(INFO_KEY) !== '0'; } catch { /* storage unavailable */ }
-    this.infoOpen = false;
-    this.infoResting = infoPref;
+    // the panel comes back as it was left: open if the program was closed with it open, folded otherwise. It
+    // opens and folds only by the person's hand (its rail's first button, a tab, H), never by a selection.
+    try { this.infoOpen = localStorage.getItem(INFO_KEY) !== '0'; } catch { this.infoOpen = true; }
 
     // a project's (album's, person's…) photos belong to its tab: going to any other tab leaves them, so
     // Photos shows all the photos again the next time
@@ -497,7 +494,6 @@ export class PhotosView extends ViewPane {
   }
 
   toggleInfo() {
-    this.infoResting = false;
     this.infoOpen = !this.infoOpen;
     try { localStorage.setItem(INFO_KEY, this.infoOpen ? '1' : '0'); } catch { /* storage unavailable */ }
     this.#renderToolbar();
@@ -1277,7 +1273,6 @@ export class PhotosView extends ViewPane {
    */
   async #renderInfo() {
     const sel = this.library.selection;
-    if (this.infoResting && sel.size) { this.infoResting = false; this.infoOpen = true; }
     {
       // the rail first, whatever comes next: the tabs are there with the panel folded too
       const many = sel.size > 1 ? this.library.selectedItems() : null;

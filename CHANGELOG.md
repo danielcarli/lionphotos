@@ -2,6 +2,26 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.89.5] — 2026-11-29
+
+### Changed
+- The panel on the right keeps the state the person left it in: folded, it stays folded when photos are selected and opens only by hand (its rail's first button, a tab, H); open when the program was closed, it comes back open. (1.89.0 opened it with the first selection.)
+
+## [1.89.4] — 2026-11-28
+
+### Changed
+- The OK mark is a plain tick, without the circle around it, everywhere it shows (thumbnails, panel, viewer, compare, labels, filters).
+
+## [1.89.3] — 2026-11-28
+
+### Changed
+- On a photo's thumbnail only the star itself is larger (35%); its button and the group of marks keep the size they had before 1.89.2.
+
+## [1.89.2] — 2026-11-28
+
+### Changed
+- On a photo's thumbnail the star (Great) is 35% larger, so the picks stand out in the grid.
+
 ## [1.89.1] — 2026-11-28
 
 ### Changed

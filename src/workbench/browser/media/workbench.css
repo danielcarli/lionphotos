@@ -3902,3 +3902,15 @@ html:root:root .selection-bar .limbo-send:hover { background: color-mix(in srgb,
 .ip-sphere .ip-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .vw-info .ip-sphere .ip-seg-btn.active { background: var(--accent); }
 .vw-info .ip-sphere .ip-seg-btn.sphere-none.active { background: #6b6168; }
+
+/* Photos: the panel on the right the whole height, beside a column with the bars and the photos */
+.photos-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.photos-col > .photos-main { min-height: 0; }
+/* the bars measure the column of the photos (not the page with the panel): narrow, the buttons keep their icons */
+.photos-col { container-type: inline-size; }
+@container (max-width: 640px) {
+  .photos-toolbar > .btn, .photos-toolbar > .similar-btn { font-size: 0; gap: 0; padding-left: 8px; padding-right: 8px; }
+  .photos-toolbar > .btn .btn-chevron { display: none; }
+  .photos-toolbar .filters-count { font-size: 11px; margin-left: 4px; }
+  .photos-toolbar .tb-switch-text { display: none; }
+}

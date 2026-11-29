@@ -7,6 +7,16 @@
 // Formatters are created lazily from the active locale (see ./nls.js).
 import { getLocale, t } from './nls.js';
 
+// a date formatter is slow to make (a whole locale's data) and quick to use: one per language and options, kept
+// (the grid writes a month's name for every header it draws; at startup that was a third of a second)
+const DATE_FORMATS = new Map();
+export function dateFormat(locale, opts = {}) {
+  const key = `${locale}|${JSON.stringify(opts)}`;
+  let f = DATE_FORMATS.get(key);
+  if (!f) { f = new Intl.DateTimeFormat(locale, opts); DATE_FORMATS.set(key, f); }
+  return f;
+}
+
 const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
 let cache = { locale: null };
 
@@ -17,7 +27,7 @@ function fmt() {
       locale,
       nf: new Intl.NumberFormat(locale),
       nf1: new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }),
-      df: new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }),
+      df: dateFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }),
       sec: new Intl.NumberFormat(locale, { style: 'unit', unit: 'second', unitDisplay: 'short', maximumFractionDigits: 1 }),
       min: new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'short' }),
       ms: new Intl.NumberFormat(locale, { style: 'unit', unit: 'millisecond', unitDisplay: 'short' }),
@@ -57,7 +67,7 @@ export function bytesParts(bytes) {
 export const formatNumber = (n) => fmt().nf.format(n);
 export const formatDate = (ms) => (ms ? fmt().df.format(new Date(ms)) : '—');
 /** Date and time, e.g. "5 Nov 2026, 14:32" in the user's language. */
-export const formatDateTime = (ms) => (ms ? new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms)) : '—');
+export const formatDateTime = (ms) => (ms ? dateFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms)) : '—');
 export const formatPercent = (part, total) =>
   new Intl.NumberFormat(getLocale(), { style: 'percent', maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(total ? part / total : 0);
 
@@ -96,8 +106,8 @@ export function formatClock(seconds) {
 }
 
 /** "July 2024" in the user's language (headers of the grid). */
-export const formatMonth = (ms) => new Intl.DateTimeFormat(getLocale(), { month: 'long', year: 'numeric' }).format(new Date(ms));
-const monthShort = (ms) => new Intl.DateTimeFormat(getLocale(), { month: 'short', year: 'numeric' }).format(new Date(ms));
+export const formatMonth = (ms) => dateFormat(getLocale(), { month: 'long', year: 'numeric' }).format(new Date(ms));
+const monthShort = (ms) => dateFormat(getLocale(), { month: 'short', year: 'numeric' }).format(new Date(ms));
 /** "June 2024", or "Mar 2024 – Jun 2025" when the dates span several months. */
 export function formatMonthRange(from, to) {
   if (!from) return '';
@@ -108,7 +118,7 @@ export function formatMonthRange(from, to) {
 }
 
 /** The month alone, for a header under its year: "novembro". */
-export const formatMonthName = (ms) => new Intl.DateTimeFormat(getLocale(), { month: 'long' }).format(new Date(ms));
+export const formatMonthName = (ms) => dateFormat(getLocale(), { month: 'long' }).format(new Date(ms));
 
 /** The days of a month that have photos: "3 – 28 nov", "14 nov" (Japanese, Chinese, Korean: their own way). */
 export function formatDayRange(from, to) {
@@ -117,10 +127,10 @@ export function formatDayRange(from, to) {
   const a = new Date(Math.min(from, to || from)), b = new Date(Math.max(from, to || from));
   const same = a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
   if (/^(ja|zh|ko)/.test(locale)) {
-    const own = (d) => new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(d);
+    const own = (d) => dateFormat(locale, { month: 'short', day: 'numeric' }).format(d);
     return same ? own(a) : `${own(a)} – ${own(b)}`;
   }
-  const mon = new Intl.DateTimeFormat(locale, { month: 'short' }).format(b).replace(/\.$/, '');
+  const mon = dateFormat(locale, { month: 'short' }).format(b).replace(/\.$/, '');
   const first = locale.startsWith('en') ? `${mon} ${a.getDate()}` : `${a.getDate()} ${mon}`;
   if (same) return first;
   return locale.startsWith('en') ? `${mon} ${a.getDate()} – ${b.getDate()}` : `${a.getDate()} – ${b.getDate()} ${mon}`;
@@ -136,10 +146,10 @@ export function formatMonthRangeShort(from, to) {
   const a = new Date(from), b = new Date(to || from);
   const sameYear = a.getFullYear() === b.getFullYear(), sameMonth = sameYear && a.getMonth() === b.getMonth();
   if (/^(ja|zh|ko)/.test(locale)) {
-    const own = (d) => new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(d);
+    const own = (d) => dateFormat(locale, { month: 'short', year: 'numeric' }).format(d);
     return sameMonth ? own(a) : `${own(a)} – ${own(b)}`;
   }
-  const mon = (d) => new Intl.DateTimeFormat(locale, { month: 'short' }).format(d).replace(/\.$/, '');
+  const mon = (d) => dateFormat(locale, { month: 'short' }).format(d).replace(/\.$/, '');
   if (sameMonth) return `${mon(a)} ${a.getFullYear()}`;
   if (sameYear) return `${mon(a)} – ${mon(b)} ${b.getFullYear()}`;
   return `${mon(a)} ${a.getFullYear()} – ${mon(b)} ${b.getFullYear()}`;

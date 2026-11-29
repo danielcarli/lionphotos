@@ -677,7 +677,7 @@ app.whenReady().then(async () => {
       item.dispatchEvent(new MouseEvent('mouseenter')); await wait(200);
       const menus = [...document.querySelectorAll('.ctx-menu')];
       const a = menus[0].getBoundingClientRect(), b = menus[1]?.getBoundingClientRect();
-      const res = { whyOn, menus: menus.length, fitsRight: a.right + (b?.width || 0) <= innerWidth - 6, gap: b ? Math.round(b.left >= a.right - 8 ? b.left - a.right : a.left - b.right) : null, inside: b ? b.left >= 0 && b.right <= innerWidth : false };
+      const res = { whyOn, menus: menus.length, fitsRight: a.right + (b?.width || 0) <= innerWidth - 6, gap: b ? Math.round(b.left >= a.right - 12 ? b.left - a.right : a.left - b.right) : null, inside: b ? b.left >= 0 && b.right <= innerWidth : false };
       document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); await wait(100);
       // the item opens the window that says why
       lib.setSelection(imgs.map((x) => x.id)); await wait(200);

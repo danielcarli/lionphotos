@@ -2,6 +2,12 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.89.1] — 2026-11-28
+
+### Changed
+- Photos: the panel on the right runs the whole height of the window, from the title bar down, like the side bar on the left. The bars of Photos (toolbar, selection, stacks) sit over the photos beside it; when that column is narrow, the toolbar buttons keep only their icons.
+- A smoother start. Measured on a collection of 15,000 photos with stacks on, the work that blocks the window in the first seconds went from about 1 s to about 0.5 s: the date formatters are made once (they were made again for every month header), the changes that arrive together while a collection opens are drawn once, and the disk is read again for new files after the first screen is drawn, not during it.
+
 ## [1.89.0] — 2026-11-28
 
 ### Changed

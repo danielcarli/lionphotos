@@ -131,8 +131,12 @@ export class PhotosView extends ViewPane {
         e.preventDefault(); e.stopPropagation(); this.#stepInfo(e.key === 'ArrowDown' ? 1 : -1);
       }
     }, true);
-    this.element.append(...(this.banner ? [this.banner] : []), this.labelBar, this.projectPanel, this.toolbar, this.selbar, this.stackStatus,
-      h('div.photos-body', h('div.photos-main', this.listHead, this.scroller, this.empty, this.spot, this.stamp, this.rail), this.infoGrip, this.info));
+    // the panel on the right runs the whole height of the page, from the title bar down, as the side bar on the
+    // left does: the bars of Photos (toolbar, selection, stacks) belong to the column of the photos beside it
+    this.element.append(h('div.photos-body',
+      h('div.photos-col', ...(this.banner ? [this.banner] : []), this.labelBar, this.projectPanel, this.toolbar, this.selbar, this.stackStatus,
+        h('div.photos-main', this.listHead, this.scroller, this.empty, this.spot, this.stamp, this.rail)),
+      this.infoGrip, this.info));
 
     this.scroller.addEventListener('scroll', () => { this.thumbs.hold(); this.#schedule(); }, { passive: true });
     this.scroller.addEventListener('keydown', (e) => this.#onKey(e));
@@ -158,6 +162,16 @@ export class PhotosView extends ViewPane {
     services.similar?.onDidChange(() => { if (!this.limbo) this.invalidate(); });
     services.similar?.onDidProgress(() => { if (!this.limbo && this.visible) this.#paintStackStatus(); });
     services.faces?.onDidChangeState(() => { if (!this.limbo && this.visible && services.similar?.active) this.#paintStackStatus(); });
+  }
+
+  /**
+   * Many changes come together (opening a collection: its items, its filter, its selection; then the stacks, the
+   * people, the scan): one redraw for all of them, at the next frame, instead of one each.
+   */
+  invalidate() {
+    if (!this.visible) { super.invalidate(); return; }
+    if (this.renderFrame) return;
+    this.renderFrame = requestAnimationFrame(() => { this.renderFrame = 0; if (this.visible) this.render(); });
   }
 
   render() {

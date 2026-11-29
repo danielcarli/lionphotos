@@ -161,7 +161,12 @@ root.append(
   } finally {
     bootDone();
   }
-  if (services.library.root) services.library.scan();
+  // the disk is read again for new and changed files once the first screen is drawn and the window is idle: on an
+  // external drive the scan and the first pictures would otherwise compete for the same disk and the same thread
+  if (services.library.root) {
+    const go = () => services.library.scan();
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : go()), 1500);
+  }
 })();
 
 // ---- keyboard shortcuts ----

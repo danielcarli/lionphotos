@@ -493,6 +493,14 @@ app.whenReady().then(async () => {
     check(lab.override, 'a file’s own project wins over its folder’s; people add up');
     check(lab.shown === lab.expected, 'filter by project shows its items', `${lab.shown}/${lab.expected}`);
     check(lab.noTree, 'the projects (by year, the open one marked) instead of the folders while a project is open; the folders after');
+    // a folder's actions are in its menu (right click), not as icons over the row
+    const fm = await js(`(async () => { const row = [...document.querySelectorAll('aside.sidebar .tree-row')][1] || document.querySelector('aside.sidebar .tree-row');
+      const icons = document.querySelectorAll('aside.sidebar .tree-row .tree-action').length;
+      row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 60, clientY: 200 })); await new Promise((r) => setTimeout(r, 200));
+      const items = document.querySelectorAll('.ctx-menu .ctx-item').length;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.querySelector('.ctx-menu')?.remove();
+      return { icons, items }; })()`);
+    check(fm.icons === 0 && fm.items >= 3, 'a folder’s actions are in its right-click menu, with no icons over the row', JSON.stringify(fm));
     // albums from the folders: one per first-level folder, tied to the whole folder; a second time, they are there already
     const fa = await js(`(async () => {
       const L = ${S}.labels, lib = ${S}.library, lay = ${S}.layout, wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1832,16 +1840,17 @@ app.whenReady().then(async () => {
           // Edit: the viewer with its panel over it; closing it comes back to the review
           document.querySelector('.cld-lb [data-act=edit]').click(); await wait(900);
           r.edit = s.viewer.isOpen && document.querySelector('.cld-lb').hidden && !!document.querySelector('.viewer .vw-info:not([hidden])');
-          s.viewer.close(); await wait(500);
+          r.backs = !!document.querySelector('.viewer .vw-bar > .vw-back') && !!document.querySelector('.cld-lb .cld-bar .cld-lb-back');
+          document.querySelector('.viewer .vw-back').click(); await wait(500);
           r.editBack = !document.querySelector('.cld-lb').hidden && !!document.querySelector('.cld-lb-answer [data-act=no]');
           document.querySelector('.cld-lb-answer [data-act=no]').click(); await wait(500);
           r.closed = !document.querySelector('.cld-lb');
           return r; })()`).catch((e) => ({ err: String(e) }));
         res.lbv = lbv;
         await js(`${S}.library.describe([${two2[0]}], { edits: { keywords: (JSON.parse(${JSON.stringify(ed2 || '{}')}).keywords || []) } }, { history: false }).then(() => true)`);
-        check(lbv.wider && lbv.edit && lbv.editBack && lbv.skipped && lbv.back && lbv.chips === 'e2e palavra' && lbv.labels === 'e2e outra,e2e palavra' && lbv.keywords === 'e2e outra,e2e palavra'
+        check(lbv.backs && lbv.wider && lbv.edit && lbv.editBack && lbv.skipped && lbv.back && lbv.chips === 'e2e palavra' && lbv.labels === 'e2e outra,e2e palavra' && lbv.keywords === 'e2e outra,e2e palavra'
           && lbv.top >= 30 && lbv.first && lbv.fields >= 1 && lbv.marks === 3 && lbv.sphere && lbv.rows === 'tag,album,person' && lbv.next && lbv.marked && lbv.closed,
-          'Claude, a suggestion seen large: under the title bar, its fields with Confirm · Refuse going on to the next one (Previous · Skip without writing; Edit opens the viewer and comes back; the panel resizes), keywords as labels (written as keywords too), marks, category, labels, albums and people beside the photo', JSON.stringify(lbv));
+          'Claude, a suggestion seen large: under the title bar, its fields with Confirm · Refuse going on to the next one (Previous · Skip without writing; Edit opens the viewer and its < Back comes back; the panel resizes), keywords as labels (written as keywords too), marks, category, labels, albums and people beside the photo', JSON.stringify(lbv));
         // the confirmed description is not asked again (its fields are no longer empty)
         const again = textOf(await c1.tool('lionphotos_propose_descriptions', { items: [{ id: target.id, caption: 'outra' }] }));
         res.notAgain = /0 suggestion/.test(again);

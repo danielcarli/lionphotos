@@ -243,6 +243,8 @@
   "common.videos.other": "動画 {count} 本",
   "common.photosLabel": "写真",
   "common.videosLabel": "動画",
+  "common.back": "戻る",
+  "common.backTitle": "元の画面に戻る",
   "marks.label": "評価",
   "marks.great": "とても良い",
   "marks.ok": "OK",

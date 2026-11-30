@@ -276,6 +276,18 @@ export class SidebarPart {
       title: `${isRoot ? node.name : node.rel}\n${tn('common.items', node.count)}`,
       onclick: () => { if (hasChildren) this.expanded.add(node.rel); library.setFilter({ folder: node.rel }); },
       ondblclick: () => this.#toggle(node.rel),
+      // the folder's actions in its menu (right click), not as icons over the row
+      oncontextmenu: (e) => {
+        e.preventDefault();
+        const name = isRoot ? baseName(node.name) : node.name;
+        showContextMenu(e.clientX, e.clientY, [
+          { label: t('labels.forFolder'), icon: 'tag', run: () => showLabelsDialog(this, { folders: [node.rel], title: name }) },
+          { label: isRoot ? t('folderAlbums.buttonTitle') : t('folderAlbums.fromFolder'), icon: 'albumAdd', run: () => createAlbumsFromFolders(this, { base: node.rel }) },
+          isRoot ? null : { label: t('renameFolder.button'), icon: 'rename', run: () => this.operations.renameFolder(node.rel) },
+          '-',
+          { label: t('common.showIn', { explorer: this.actions.explorerName }), icon: 'reveal', run: () => this.actions.revealFolder(node.rel) },
+        ].filter(Boolean));
+      },
     },
       h('span.tree-twistie', {
         html: hasChildren ? icon(open ? 'chevronDown' : 'chevronRight', 14) : '',
@@ -285,22 +297,6 @@ export class SidebarPart {
       h('span.tree-label', isRoot ? baseName(node.name) : node.name),
       own.length ? h('span.tree-tag', { title: own.map((id) => this.labels.get(id)?.name).filter(Boolean).join(' · '), html: icon('tag', 12) }) : null,
       h('span.tree-size', formatNumber(node.count)),
-      h('button.tree-action.icon-button', {
-        title: t('labels.forFolder'), html: icon('tag', 14),
-        onclick: (e) => { e.stopPropagation(); showLabelsDialog(this, { folders: [node.rel], title: isRoot ? baseName(node.name) : node.name }); },
-      }),
-      h('button.tree-action.icon-button', {
-        title: isRoot ? t('folderAlbums.buttonTitle') : t('folderAlbums.fromFolder'), 'aria-label': isRoot ? t('folderAlbums.buttonTitle') : t('folderAlbums.fromFolder'), html: icon('albumAdd', 14),
-        onclick: (e) => { e.stopPropagation(); createAlbumsFromFolders(this, { base: node.rel }); },
-      }),
-      isRoot ? null : h('button.tree-action.icon-button', {
-        title: t('renameFolder.button'), 'aria-label': t('renameFolder.button'), html: icon('rename', 14),
-        onclick: (e) => { e.stopPropagation(); this.operations.renameFolder(node.rel); },
-      }),
-      h('button.tree-action.icon-button', {
-        title: t('common.showIn', { explorer: this.actions.explorerName }), html: icon('reveal', 14),
-        onclick: (e) => { e.stopPropagation(); this.actions.revealFolder(node.rel); },
-      }),
       pct >= 2 && !isRoot ? h('span.tree-bar', { style: { width: `${pct}%` } }) : null);
     row.classList.toggle('selected', selected);
     this.treeBody.append(row);

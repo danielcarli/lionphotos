@@ -2,6 +2,14 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.99.0] — 2026-11-30
+
+### Changed
+- **No icons over the folders**: the side bar's folders no longer show action icons when the mouse passes over them. Their actions — labels for the folder, albums from the folder, rename, show in the file manager — are in the folder's menu, with a right click.
+
+### Added
+- **“< Back”** before the file's name in the viewer, and before the plugin's name in the Claude plugin's large view: back to where you were (as Esc). From the large view's Edit, it comes back to the review.
+
 ## [1.98.0] — 2026-11-30
 
 ### Changed

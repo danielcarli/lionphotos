@@ -243,6 +243,8 @@
   "common.videos.other": "{count} vídeos",
   "common.photosLabel": "Fotos",
   "common.videosLabel": "Vídeos",
+  "common.back": "Voltar",
+  "common.backTitle": "Voltar para onde estava",
   "marks.label": "Marcação",
   "marks.great": "Ótima",
   "marks.ok": "OK",

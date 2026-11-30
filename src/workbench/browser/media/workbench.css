@@ -4137,3 +4137,9 @@ html:root:root .selection-bar .limbo-send:hover { background: color-mix(in srgb,
 .cld-lb[hidden] { display: none; }
 .cld-lb-side { overflow: hidden; }
 .cld-lb-main > .ip-resizer { align-self: stretch; }
+/* "< Back" before the file's name (viewer) and before the plugin's name (Claude's large view) */
+.vw-back { flex: none; gap: 4px; padding: 0 10px 0 6px; margin-right: 10px; border: 1px solid rgba(255, 255, 255, 0.18); }
+.vw-back span, .cld-lb-back span { display: inline-flex; }
+.cld-lb-back { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px 0 6px; margin-right: 10px; }
+.vw-bar > .vw-title { flex: 1; min-width: 0; }
+.vw-bar:has(> .vw-back) { padding-left: 12px; }

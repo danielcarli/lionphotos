@@ -651,3 +651,5 @@ _merge(MESSAGES, {'claude': {'page': {'ask': {'missing': {'help': '如何安装 
 _merge(MESSAGES, {'claude': {'page': {'keywordsAsLabels': '标签（关键词）', 'keywordsHint': '确认后，每一项都会作为关键词写入照片，并显示在你的标签中。', 'labelKnown': '你已有的标签', 'labelNew': '新标签，确认时创建', 'ask': {'fill': {'keywords': '关键词（作为标签）'}}, 'tab': {'keywords': '关键词'}}}})
 
 _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': '上一条', 'nextSuggestion': '跳过'}}})
+
+_merge(MESSAGES, {'common': {'back': '返回', 'backTitle': '返回之前的位置'}})

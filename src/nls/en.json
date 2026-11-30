@@ -243,6 +243,8 @@
   "common.videos.other": "{count} videos",
   "common.photosLabel": "Photos",
   "common.videosLabel": "Videos",
+  "common.back": "Back",
+  "common.backTitle": "Back to where you were",
   "marks.label": "Mark",
   "marks.great": "Great",
   "marks.ok": "OK",

@@ -655,3 +655,5 @@ _merge(MESSAGES, {'claude': {'page': {'ask': {'missing': {'help': 'Comment insta
 _merge(MESSAGES, {'claude': {'page': {'keywordsAsLabels': 'Étiquettes (mots-clés)', 'keywordsHint': 'À la confirmation, chacun est écrit dans la photo comme mot-clé et apparaît parmi vos étiquettes.', 'labelKnown': 'Une de vos étiquettes', 'labelNew': 'Nouvelle étiquette, créée à la confirmation', 'ask': {'fill': {'keywords': 'Mots-clés (comme étiquettes)'}}, 'tab': {'keywords': 'Mots-clés'}}}})
 
 _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': 'Précédente', 'nextSuggestion': 'Passer'}}})
+
+_merge(MESSAGES, {'common': {'back': 'Retour', 'backTitle': 'Revenir là où vous étiez'}})

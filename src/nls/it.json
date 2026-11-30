@@ -243,6 +243,8 @@
   "common.videos.other": "{count} video",
   "common.photosLabel": "Foto",
   "common.videosLabel": "Video",
+  "common.back": "Indietro",
+  "common.backTitle": "Torna dov’eri",
   "marks.label": "Valutazione",
   "marks.great": "Ottima",
   "marks.ok": "OK",

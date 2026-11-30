@@ -243,6 +243,8 @@
   "common.videos.other": "동영상 {count}개",
   "common.photosLabel": "사진",
   "common.videosLabel": "동영상",
+  "common.back": "뒤로",
+  "common.backTitle": "있던 곳으로 돌아가기",
   "marks.label": "평가",
   "marks.great": "아주 좋음",
   "marks.ok": "괜찮음",

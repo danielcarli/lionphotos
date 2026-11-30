@@ -23,7 +23,9 @@ const MAX_SCALE = 8;
 
 /** The bordeaux bar of the Claude plugin: its name, and that nothing is written without confirmation. */
 export function claudeBar(...extra) {
+  const back = extra[0]?.classList?.contains('cld-lb-back') ? extra.shift() : null;
   return h('div.cld-bar', { role: 'note' },
+    back,
     h('span.cld-bar-icon', { html: icon('claude', 16) }),
     h('strong.cld-bar-title', t('claude.bar.title')),
     h('span.cld-bar-demo', t('claude.bar.note')),
@@ -59,6 +61,8 @@ export function showClaudeLightbox(services, list, index, captionOf = null, { pa
   const grip = attachResizer(side, 'claudeReview', 'right', { max: 720 });
   const el = h('div.cld-lb', { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('claude.view.label') },
     claudeBar(
+      // "< Back": to the plugin's page, as it was (as Esc)
+      h('button.cld-lb-text.cld-lb-back', { type: 'button', title: `${t('common.backTitle')} (Esc)`, 'data-act': 'back', onclick: () => close() }, h('span', { html: icon('chevronLeft', 15) }), t('common.back')),
       h('span.toolbar-spacer'),
       counter,
       btn('zoomOut', t('viewer.zoomOut'), () => zoomBy(1 / 1.5)),

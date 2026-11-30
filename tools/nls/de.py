@@ -655,3 +655,5 @@ _merge(MESSAGES, {'claude': {'page': {'ask': {'missing': {'help': 'So installier
 _merge(MESSAGES, {'claude': {'page': {'keywordsAsLabels': 'Labels (Schlagwörter)', 'keywordsHint': 'Beim Bestätigen wird jedes als Schlagwort ins Foto geschrieben und erscheint unter Ihren Labels.', 'labelKnown': 'Eines Ihrer Labels', 'labelNew': 'Neues Label, beim Bestätigen angelegt', 'ask': {'fill': {'keywords': 'Schlagwörter (als Labels)'}}, 'tab': {'keywords': 'Schlagwörter'}}}})
 
 _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': 'Vorherige', 'nextSuggestion': 'Überspringen'}}})
+
+_merge(MESSAGES, {'common': {'back': 'Zurück', 'backTitle': 'Zurück zu der Stelle, an der Sie waren'}})

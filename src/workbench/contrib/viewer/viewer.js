@@ -467,6 +467,8 @@ export class Viewer {
     setChildren(this.outNote, out ? [h('span', { html: icon('info', 14) }), h('span', t('viewer.outOfFilter', { category: name }))] : null);
     this.outNote.hidden = !out;
     setChildren(this.bar,
+      // "< Back": out of the viewer, to where it was opened from (as Esc)
+      h('button.vw-btn.vw-back', { type: 'button', title: `${t('common.backTitle')} (Esc)`, 'data-act': 'back', onclick: () => this.close() }, h('span', { html: icon('chevronLeft', 16) }), t('common.back')),
       h('div.vw-title', { class: `vw-title${out ? ' vw-out' : ''}` },
         h('strong', this.title ? h('span.vw-album', h('span', { html: icon('album', 13) }), this.title) : null, it.name),
         // what is shown (the camera's JPEG of a raw file, adjusted in LionPhotos) goes here, beside the date and

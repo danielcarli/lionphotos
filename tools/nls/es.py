@@ -655,3 +655,5 @@ _merge(MESSAGES, {'claude': {'page': {'ask': {'missing': {'help': 'Cómo instala
 _merge(MESSAGES, {'claude': {'page': {'keywordsAsLabels': 'Etiquetas (palabras clave)', 'keywordsHint': 'Al confirmar, cada una se graba en la foto como palabra clave y aparece entre tus etiquetas.', 'labelKnown': 'Una de tus etiquetas', 'labelNew': 'Etiqueta nueva, creada al confirmar', 'ask': {'fill': {'keywords': 'Palabras clave (como etiquetas)'}}, 'tab': {'keywords': 'Palabras clave'}}}})
 
 _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': 'Anterior', 'nextSuggestion': 'Saltar'}}})
+
+_merge(MESSAGES, {'common': {'back': 'Volver', 'backTitle': 'Volver a donde estabas'}})

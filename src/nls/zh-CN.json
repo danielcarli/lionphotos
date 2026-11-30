@@ -243,6 +243,8 @@
   "common.videos.other": "{count} 个视频",
   "common.photosLabel": "照片",
   "common.videosLabel": "视频",
+  "common.back": "返回",
+  "common.backTitle": "返回之前的位置",
   "marks.label": "标记",
   "marks.great": "很好",
   "marks.ok": "可以",

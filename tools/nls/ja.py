@@ -653,3 +653,5 @@ _merge(MESSAGES, {'claude': {'page': {'ask': {'missing': {'help': 'Claude Code �
 _merge(MESSAGES, {'claude': {'page': {'keywordsAsLabels': 'ラベル（キーワード）', 'keywordsHint': '確認すると、それぞれが写真にキーワードとして書き込まれ、ラベルにも表示されます。', 'labelKnown': 'あなたのラベル', 'labelNew': '新しいラベル（確認時に作成）', 'ask': {'fill': {'keywords': 'キーワード（ラベルとして）'}}, 'tab': {'keywords': 'キーワード'}}}})
 
 _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': '前へ', 'nextSuggestion': 'スキップ'}}})
+
+_merge(MESSAGES, {'common': {'back': '戻る', 'backTitle': '元の画面に戻る'}})

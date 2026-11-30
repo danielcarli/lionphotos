@@ -14,6 +14,7 @@ import { formatDateTime, formatNumber } from '../../../base/common/format.js';
 import { focusImage } from '../../services/thumbs/browser/thumbFocus.js';
 import { ASK_SIZES, CONTEXT, FILLS, KINDS } from '../../services/claude/browser/claudeService.js';
 import { claudeBar, showClaudeLightbox } from './claudeLightbox.js';
+import { labelRows } from '../photos/selectionSummary.js';
 
 const PAGE = 60;
 const EXAMPLES = ['organize', 'great', 'places', 'continue'];
@@ -35,6 +36,11 @@ export class ClaudePage {
     this.view = view;
     this.claude = services.claude;
     this.claude.onDidChange(() => { if (this.view.element.dataset.plugin === 'claude') this.view.invalidate(); });
+    // back from installing Claude Code in a terminal: looked for again when the window gets the focus
+    window.addEventListener('focus', () => { if (this.view.element.dataset.plugin === 'claude' && this.claude.code && !this.claude.code.found && !this.claude.job?.running) this.claude.findCode(); });
+    // a card's albums and labels, changed here or anywhere: drawn again
+    let timer = 0;
+    services.labels?.onDidChange?.(() => { clearTimeout(timer); timer = setTimeout(() => { if (this.view.element.dataset.plugin === 'claude') this.view.invalidate(); }, 150); });
   }
 
   #thumb(it, cls = 'cld-thumb') {
@@ -64,7 +70,8 @@ export class ClaudePage {
           h('li', t('claude.page.ask.missing.step2')),
           h('li', h('span', t('claude.page.ask.missing.step3')), ' ',
             h('button.btn.btn-primary.btn-sm', { type: 'button', 'data-act': 'findAgain', onclick: () => c.findCode() }, t('claude.page.ask.findAgain')))),
-        h('p.small.muted', t('claude.page.ask.missing.restart')),
+        h('p.small.muted', t('claude.page.ask.missing.restart'), ' ',
+          h('button.link-button', { type: 'button', 'data-act': 'help', title: 'code.claude.com/docs/en/setup', onclick: () => c.openHelp() }, t('claude.page.ask.missing.help'))),
         h('p.small.cld-alert-or', t('claude.page.ask.missing.orApp'))));
   }
 
@@ -198,6 +205,8 @@ export class ClaudePage {
             c.activity[0] ? h('span.small.muted', c.activity[0].text) : null) : null,
           !busy && job.result ? h('div.cld-job-line', h('span', { html: icon('check', 14) }), h('strong', t('claude.page.ask.done')), h('span.small.muted', tn('claude.page.ask.steps', job.steps))) : null,
           !busy && job.error ? h('p.cld-job-error', t('claude.page.ask.failed', { error: ['off', 'noCode', 'busy', 'empty', 'signIn'].includes(job.error) ? t(`claude.page.ask.error.${job.error}`) : job.error })) : null,
+          !busy && job.error && !['signIn', 'noCode', 'off', 'busy', 'empty'].includes(job.error) ? h('p.small.muted', t('claude.page.ask.failedHelp'), ' ',
+            h('button.link-button', { type: 'button', 'data-act': 'help', onclick: () => c.openHelp() }, t('claude.page.ask.missing.help'))) : null,
           !busy && job.error === 'signIn' ? h('div.cld-job-line',
             h('button.btn.btn-primary.btn-sm', { type: 'button', 'data-act': 'signIn', onclick: () => c.signIn() }, t('claude.page.ask.signIn')),
             h('span.small.muted', t(job.signInOpened ? 'claude.page.ask.signInOpened' : 'claude.page.ask.signInHint'))) : null,
@@ -226,6 +235,9 @@ export class ClaudePage {
         h('span.small.muted', { 'data-index': String(c.index.size) }, tn('claude.page.indexLine', c.index.size))),
       c.activity.length ? h('ul.cld-activity', c.activity.slice(0, 8).map((a) => h('li', h('span.small.muted', formatDateTime(a.at)), h('span', a.text)))) : null);
 
+    // the label field being written in keeps the focus when the page is drawn again
+    const f = document.activeElement;
+    const keep = el.contains(f) && f.dataset?.desc ? { desc: f.dataset.desc, key: f.closest('[data-key]')?.dataset.key } : null;
     setChildren(el,
       claudeBar(),
       h('div.view-header.plg-header',
@@ -239,6 +251,92 @@ export class ClaudePage {
       this.#review(),
       context, ask, progress);
     el.scrollTop = scroll;
+    if (keep?.key) el.querySelector(`[data-key="${CSS.escape(keep.key)}"] [data-desc="${keep.desc}"]`)?.focus();
+  }
+
+  #itemsOf(s) { const { library } = this.services; return (s.ids || [s.id]).map((id) => library.byId.get(id)).filter(Boolean); }
+
+  #input(s, field, { area = false, label = '', list: asList = false } = {}) {
+    const v = this.edits.get(s.key)?.[field] ?? s[field];
+    const setEdit = (val) => { this.edits.set(s.key, { ...(this.edits.get(s.key) || {}), [field]: val }); };
+    const el = h(area ? 'textarea.cld-edit' : 'input.cld-edit', { 'aria-label': label, rows: area ? 3 : undefined, 'data-field': field,
+      oninput: (e) => setEdit(asList ? e.target.value.split(',').map((x) => x.trim()).filter(Boolean) : e.target.value) });
+    el.value = asList ? (v || []).join(', ') : (v || '');
+    return el;
+  }
+
+  /** What a suggestion says, editable: in its card and beside the photo in the large view. */
+  #body(s, items, { org = true } = {}) {
+    const input = (x, field, o) => this.#input(x, field, o);
+    let body;
+    if (s.kind === 'describe') {
+      body = h('dl.cld-fields',
+        s.headline ? [h('dt', t('describe.headline')), h('dd', input(s, 'headline', { label: t('describe.headline') }))] : null,
+        s.caption ? [h('dt', t('describe.caption')), h('dd', input(s, 'caption', { area: true, label: t('describe.caption') }))] : null,
+        s.alt ? [h('dt', t('describe.alt')), h('dd', input(s, 'alt', { area: true, label: t('describe.alt') }))] : null,
+        s.keywords?.length ? [h('dt', t('describe.keywords')), h('dd', input(s, 'keywords', { label: t('describe.keywords'), list: true }))] : null);
+      // its albums and labels, right here (they change at once, as in the info panel)
+      if (org) body = [body, h('div.cld-org', ...labelRows(this.services, items, { title: items[0].name, types: ['album', 'tag'] }))];
+    } else if (s.kind === 'keywords') {
+      body = h('div.cld-line', h('span.small.muted', tn('common.items', items.length)), input(s, 'keywords', { label: t('describe.keywords'), list: true }));
+    } else if (s.kind === 'best') {
+      body = h('div.cld-line', h('strong', items[0].name), h('span.small', s.reason),
+        s.compared?.length ? h('span.small.muted', tn('claude.page.compared', s.compared.length)) : null);
+    } else {
+      const existing = s.albumId || s.placeId || s.labelId;
+      body = h('div.cld-line',
+        existing ? h('strong', s.name) : input(s, 'name', { label: t(`claude.page.kind.${s.kind}`) }),
+        h('span.small.muted', [existing ? t(`claude.page.existing.${s.kind}`) : t(`claude.page.new.${s.kind}`), tn('common.items', items.length)].join(' · ')),
+        s.kind === 'place' ? h('span.cld-conf', { class: `cld-conf is-${s.confidence}` }, t(`claude.page.confidence.${s.confidence}`)) : null,
+        s.description ? h('span.small', s.description) : null,
+        s.reason ? h('span.small.muted', s.reason) : null);
+    }
+    return body;
+  }
+
+  /** Confirm · Refuse of a suggestion; `after` runs once it is done (the large view goes to the next one). */
+  #acts(s, after = null) {
+    const c = this.claude;
+    return h('div.cld-acts',
+      h('button.btn.btn-primary.btn-sm', { type: 'button', 'data-act': 'ok', onclick: async (e) => { e.currentTarget.disabled = true; await c.confirm(s.key, this.edits.get(s.key)); this.edits.delete(s.key); after?.(); } }, t('claude.page.confirm')),
+      h('button.btn.btn-secondary.btn-sm', { type: 'button', 'data-act': 'no', onclick: () => { c.reject(s.key); this.edits.delete(s.key); after?.(); } }, t('claude.page.reject')));
+  }
+
+  /**
+   * The review seen large: the suggestions of the open tab one after the other, each beside its photo with what
+   * it says (editable) and Confirm · Refuse — which go on to the next one; the last one closes the view.
+   */
+  #openReview(s0, photo = 0) {
+    const c = this.claude;
+    const entries = () => c.review.filter((x) => x.kind === s0.kind).map((s) => ({ s, items: this.#itemsOf(s) })).filter((e) => e.items.length);
+    let list = entries();
+    const at = Math.max(0, list.findIndex((e) => e.s.key === s0.key));
+    // a suggestion of several photos (an album, a place): its photos one after the other, the same suggestion
+    const flat = () => list.flatMap((e, i) => e.items.map((it) => ({ it, i })));
+    let pages = flat();
+    const first = pages.findIndex((p) => p.i === at) + Math.max(0, photo);
+    let lb = null;
+    const next = () => {
+      const before = lb.at;
+      const was = pages[before]?.i ?? 0;
+      list = entries();
+      pages = flat();
+      if (!pages.length) { lb.close(); return; }
+      // the next suggestion takes the place of the one done
+      const to = pages.findIndex((p) => p.i >= was);
+      lb.setList(pages.map((p) => p.it), to < 0 ? pages.length - 1 : to);
+    };
+    const panel = (i) => {
+      const e = list[pages[i]?.i];
+      if (!e) return null;
+      return h('div.cld-lb-sec.cld-lb-review', { 'data-key': e.s.key },
+        h('span.cld-lb-sec-k', `${t('claude.page.reviewTitle')} · ${formatNumber(pages[i].i + 1)} / ${formatNumber(list.length)}`),
+        this.#body(e.s, e.items, { org: false }), // the labels, albums and people are right below
+        this.#acts(e.s, next));
+    };
+    const caption = (it) => { const e = list[pages.find((p) => p.it === it)?.i]; const v = e ? (this.edits.get(e.s.key)?.headline ?? e.s.headline) : ''; return v || e?.s.name || e?.s.reason || ''; };
+    lb = showClaudeLightbox(this.services, pages.map((p) => p.it), first, caption, { panel });
+    return lb;
   }
 
   // ------------------------------------------------------------------ the review
@@ -249,52 +347,22 @@ export class ClaudePage {
     const counts = Object.fromEntries(KINDS.map((k) => [k, all.filter((x) => x.kind === k).length]));
     if (!counts[this.tab]) this.tab = KINDS.find((k) => counts[k]) || 'describe';
     const list = all.filter((x) => x.kind === this.tab);
-    const itemsOf = (s) => (s.ids || [s.id]).map((id) => library.byId.get(id)).filter(Boolean);
-    const edit = (s, field) => this.edits.get(s.key)?.[field] ?? s[field];
-    const setEdit = (s, field, v) => { this.edits.set(s.key, { ...(this.edits.get(s.key) || {}), [field]: v }); };
-    const input = (s, field, { area = false, label = '', list: asList = false } = {}) => {
-      const v = edit(s, field);
-      const el = h(area ? 'textarea.cld-edit' : 'input.cld-edit', { 'aria-label': label, rows: area ? 3 : undefined, 'data-field': field,
-        oninput: (e) => setEdit(s, field, asList ? e.target.value.split(',').map((x) => x.trim()).filter(Boolean) : e.target.value) });
-      el.value = asList ? (v || []).join(', ') : (v || '');
-      return el;
-    };
+    const itemsOf = (s) => this.#itemsOf(s);
+    const input = (s, field, o) => this.#input(s, field, o);
     const pics = (s, items) => h('div.cld-pics', items.slice(0, 3).map((it) => h('button.cld-pic', {
       type: 'button', title: t('claude.view.openTitle'), 'aria-label': `${t('claude.view.open')}: ${it.name}`,
-      onclick: () => showClaudeLightbox(this.services, items, items.indexOf(it), () => s.name || s.headline || s.reason || ''),
+      onclick: () => this.#openReview(s, items.indexOf(it)),
     }, this.#thumb(it), h('span.cld-pic-zoom', { 'aria-hidden': 'true', html: icon('zoomIn', 16) }))));
     const card = (s) => {
       const items = itemsOf(s);
       if (!items.length) return null;
-      let body;
-      if (s.kind === 'describe') {
-        body = h('dl.cld-fields',
-          s.headline ? [h('dt', t('describe.headline')), h('dd', input(s, 'headline', { label: t('describe.headline') }))] : null,
-          s.caption ? [h('dt', t('describe.caption')), h('dd', input(s, 'caption', { area: true, label: t('describe.caption') }))] : null,
-          s.alt ? [h('dt', t('describe.alt')), h('dd', input(s, 'alt', { area: true, label: t('describe.alt') }))] : null,
-          s.keywords?.length ? [h('dt', t('describe.keywords')), h('dd', input(s, 'keywords', { label: t('describe.keywords'), list: true }))] : null);
-      } else if (s.kind === 'keywords') {
-        body = h('div.cld-line', h('span.small.muted', tn('common.items', items.length)), input(s, 'keywords', { label: t('describe.keywords'), list: true }));
-      } else if (s.kind === 'best') {
-        body = h('div.cld-line', h('strong', items[0].name), h('span.small', s.reason),
-          s.compared?.length ? h('span.small.muted', tn('claude.page.compared', s.compared.length)) : null);
-      } else {
-        const existing = s.albumId || s.placeId || s.labelId;
-        body = h('div.cld-line',
-          existing ? h('strong', s.name) : input(s, 'name', { label: t(`claude.page.kind.${s.kind}`) }),
-          h('span.small.muted', [existing ? t(`claude.page.existing.${s.kind}`) : t(`claude.page.new.${s.kind}`), tn('common.items', items.length)].join(' · ')),
-          s.kind === 'place' ? h('span.cld-conf', { class: `cld-conf is-${s.confidence}` }, t(`claude.page.confidence.${s.confidence}`)) : null,
-          s.description ? h('span.small', s.description) : null,
-          s.reason ? h('span.small.muted', s.reason) : null);
-      }
+      const body = this.#body(s, items);
       return h('article.cld-card', { 'data-key': s.key },
         pics(s, items),
         h('div.cld-card-body',
           s.kind === 'describe' ? h('span.small.muted.cld-name', items[0].name) : null,
           body,
-          h('div.cld-acts',
-            h('button.btn.btn-primary.btn-sm', { type: 'button', 'data-act': 'ok', onclick: async () => { await c.confirm(s.key, this.edits.get(s.key)); this.edits.delete(s.key); } }, t('claude.page.confirm')),
-            h('button.btn.btn-secondary.btn-sm', { type: 'button', 'data-act': 'no', onclick: () => { c.reject(s.key); this.edits.delete(s.key); } }, t('claude.page.reject')))));
+          this.#acts(s)));
     };
     const shown = list.slice(0, this.shown);
     return h('section.cld-review',

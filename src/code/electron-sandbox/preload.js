@@ -174,6 +174,7 @@ contextBridge.exposeInMainWorld('host', {
     run: (prompt) => ipcRenderer.invoke('claude:run', prompt),
     stop: () => ipcRenderer.invoke('claude:stop'),
     signIn: () => ipcRenderer.invoke('claude:signIn'),
+    openHelp: () => ipcRenderer.invoke('claude:openHelp'),
     onRunEvent: on('claude:runEvent'),
     onCall: on('claude:call'),
     onStatus: on('claude:status'),

@@ -12,6 +12,8 @@
 // so it is planned, shown and confirmed with the typed code.
 'use strict';
 
+const CODE_HELP = 'https://code.claude.com/docs/en/setup';
+
 const { app, shell } = require('electron');
 const { spawn, execFile } = require('child_process');
 const { TOOLS } = require('../common/mcpTools');
@@ -74,6 +76,8 @@ class ClaudeMainService {
     ipc.handle('claude:run', (_e, prompt) => this.run(String(prompt || '')));
     ipc.handle('claude:stop', () => this.stop());
     ipc.handle('claude:signIn', () => this.signIn());
+    // the Claude Code installation page, in the browser (asked by a click)
+    ipc.handle('claude:openHelp', () => shell.openExternal(CODE_HELP).then(() => true, () => false));
     this.ops.register('claudeAddToApp', { plan: () => this.#planAdd(), run: (plan) => this.#runAdd(plan) });
     // on since the last time: listening again (with a new key)
     if (this.#settings().allowed && this.pluginOn('claude')) this.#listen().catch((err) => console.warn('[claude] listen', err?.message || err));
@@ -352,13 +356,15 @@ class ClaudeMainService {
     });
     child.stderr.setEncoding('utf8');
     child.stderr.on('data', (d) => { err = (err + d).slice(-4000); });
-    child.on('error', (e) => { err += String(e?.message || e); });
+    let gone = false; // the program is not there (any more) or cannot be started
+    child.on('error', (e) => { err += String(e?.message || e); if (/ENOENT|EACCES|EPERM|UNKNOWN/.test(e?.code || '')) gone = true; });
     child.on('close', (code) => {
       if (this.child === child) this.child = null;
       clearTimeout(this.stopTimer);
       // not signed in (or the sign-in expired): Claude Code says so and asks for /login
       const signIn = (code || failed) && /\/login|not logged in|log ?in to|invalid api key|oauth token|authenticat/i.test(`${failed}\n${err}`);
-      send({ kind: 'end', code, error: code ? err.trim().split('\n').slice(-3).join(' ') : '', signIn: !!signIn });
+      if (gone) this.code = null;
+      send({ kind: 'end', code, error: code ? err.trim().split('\n').slice(-3).join(' ') : '', signIn: !!signIn, noCode: gone });
     });
     child.stdin.end(prompt);
     return { ok: true };

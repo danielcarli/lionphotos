@@ -1795,6 +1795,29 @@ app.whenReady().then(async () => {
           && noCode.prepared > 0 && noCode.chosen === noCode.prepared && /scope: "chosen"/.test(noCode.copied || '') && !/nobody can answer/.test(noCode.prompt) && !/albums|alt/.test(noCode.fills)
           && noCode.appRefused && noCode.appList > 0 && noCode.cancelled && noCode.signIn,
         'without Claude Code: a warning says so with what to do, "Ask Claude" says why it is off; the request can be copied for the Claude app (its photos and fields hold until cancelled); a request that needs a sign-in offers to open Claude Code', JSON.stringify({ ...noCode, prompt: undefined, copied: (noCode.copied || '').slice(0, 80) }));
+        // the review seen large: under the title bar; beside the photo the suggestion (editable) with Confirm ·
+        // Refuse, which go on to the next one (the last one closes), the marks, the category, labels, albums, people
+        const two2 = bare.filter((x) => x.id !== target.id).slice(5, 7).map((x) => x.id);
+        await c1.tool('lionphotos_propose_descriptions', { items: two2.map((id, i) => ({ id, headline: `E2E large ${i}`, caption: 'E2E.' })) });
+        const lbv = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          document.querySelector('.cld-tabs [data-tab=describe]')?.click(); await wait(300);
+          const key = s.claude.review.find((x) => x.kind === 'describe' && x.id === ${two2[0]})?.key;
+          document.querySelector('.cld-card[data-key="' + key + '"] .cld-pic').click(); await wait(800);
+          const lb = document.querySelector('.cld-lb');
+          const r = { top: lb.getBoundingClientRect().top, first: lb.querySelector('.cld-lb-review')?.dataset.key === key,
+            fields: lb.querySelectorAll('.cld-lb-review [data-field]').length, marks: lb.querySelectorAll('[data-mark]').length,
+            sphere: !!lb.querySelector('.ip-sphere'), rows: [...lb.querySelectorAll('.cld-lb-side .ip-lr')].map((x) => x.dataset.kind).join(',') };
+          lb.querySelector('.cld-lb-review [data-act=no]').click(); await wait(500);
+          r.next = document.querySelector('.cld-lb-review')?.dataset.key !== key && !!document.querySelector('.cld-lb-review');
+          const mk = document.querySelector('.cld-lb [data-mark=ok]'); mk.click(); await wait(400);
+          r.marked = s.library.byId.get(Number(document.querySelector('.cld-lb-review').dataset.key.split(':')[1]))?.mark === 2 || document.querySelector('.cld-lb [data-mark=ok]').getAttribute('aria-pressed') === 'true';
+          document.querySelector('.cld-lb [data-mark=ok]').click(); await wait(400);
+          document.querySelector('.cld-lb-review [data-act=no]').click(); await wait(500);
+          r.closed = !document.querySelector('.cld-lb');
+          return r; })()`).catch((e) => ({ err: String(e) }));
+        res.lbv = lbv;
+        check(lbv.top >= 30 && lbv.first && lbv.fields >= 2 && lbv.marks === 3 && lbv.sphere && lbv.rows === 'tag,album,person' && lbv.next && lbv.marked && lbv.closed,
+          'Claude, a suggestion seen large: under the title bar, its fields with Confirm · Refuse going on to the next one, marks, category, labels, albums and people beside the photo', JSON.stringify(lbv));
         // the confirmed description is not asked again (its fields are no longer empty)
         const again = textOf(await c1.tool('lionphotos_propose_descriptions', { items: [{ id: target.id, caption: 'outra' }] }));
         res.notAgain = /0 suggestion/.test(again);

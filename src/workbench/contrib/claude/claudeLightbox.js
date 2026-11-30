@@ -5,14 +5,18 @@
  *--------------------------------------------------------------------------------------------*/
 // A photo of the Claude plugin's page seen large, to look at it in detail: fitted to the screen, then zoomed
 // (the wheel where the mouse is, a click for the actual size, + and −), moved by dragging, the previous and the
-// next one with the arrows. Only to look: unlike the viewer of Photos, it has no marks, no panels, no Limbo —
-// and while it is open no key reaches the rest of the app (1, 2, 3 or Delete would change the photos behind).
+// next one with the arrows. Under the title bar (never over the window's buttons). Beside it, for a photo of the
+// collection, what one does while looking: Great · OK · Limbo (1, 2, 3, Delete), personal · professional · not
+// categorized, its labels, albums and people. While it is open no other key reaches the rest of the app.
 // The bordeaux bar on top says where one is: inside the Claude organizer plugin, where nothing is written without confirmation.
 import { h } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
 import { t } from '../../../base/common/nls.js';
 import { formatNumber } from '../../../base/common/format.js';
-import { adjustOf } from '../../services/library/browser/libraryService.js';
+import { adjustOf, MARK_NAMES } from '../../services/library/browser/libraryService.js';
+import { applyMark } from '../limbo/sendToLimbo.js';
+import { sphereSection } from '../labels/sphereSection.js';
+import { labelRows } from '../photos/selectionSummary.js';
 
 const MAX_SCALE = 8;
 
@@ -28,10 +32,12 @@ export function claudeBar(...extra) {
 /**
  * Opens the large view. @param {object} services · @param {object[]} list the photos to go through
  * @param {number} index the one shown first · @param {(it) => string} [captionOf] a line under the photo
- * @returns {{ close: () => void, el: HTMLElement }}
+ * @param {{ panel?: (at: number) => HTMLElement|null }} [opts] panel: what goes first beside the photo (a
+ * suggestion to confirm, from the review)
+ * @returns {{ close: () => void, el: HTMLElement, setList: (list: object[], index: number) => void, at: number }}
  */
-export function showClaudeLightbox(services, list, index, captionOf = null) {
-  const { thumbs, adjust } = services;
+export function showClaudeLightbox(services, list, index, captionOf = null, { panel = null } = {}) {
+  const { thumbs, adjust, library, labels } = services;
   let at = Math.max(0, Math.min(index, list.length - 1));
   let scale = 1; let fit = 1; let x = 0; let y = 0; let natural = { w: 1, h: 1 };
   let objectUrl = null;
@@ -47,6 +53,7 @@ export function showClaudeLightbox(services, list, index, captionOf = null) {
   const prev = h('button.cld-lb-nav.cld-lb-prev', { type: 'button', 'aria-label': t('viewer.previous'), title: t('viewer.previous'), html: icon('chevronLeft', 30), onclick: () => go(-1) });
   const next = h('button.cld-lb-nav.cld-lb-next', { type: 'button', 'aria-label': t('viewer.next'), title: t('viewer.next'), html: icon('chevronRight', 30), onclick: () => go(1) });
   const closeBtn = btn('close', t('common.close'), () => close(), '.is-close');
+  const side = h('aside.vw-info.cld-lb-side', { 'aria-label': t('info.organize'), hidden: true });
   const el = h('div.cld-lb', { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('claude.view.label') },
     claudeBar(
       h('span.toolbar-spacer'),
@@ -56,8 +63,43 @@ export function showClaudeLightbox(services, list, index, captionOf = null) {
       btn('zoomIn', t('viewer.zoomIn'), () => zoomBy(1.5)),
       h('button.cld-lb-text', { type: 'button', title: t('viewer.zoomToggle'), onclick: () => toggle() }, t('claude.view.fitOrActual')),
       closeBtn),
-    h('div.cld-lb-body', stage, prev, next),
+    h('div.cld-lb-main', h('div.cld-lb-body', stage, prev, next), side),
     h('div.cld-lb-foot', name, caption));
+
+  // ------------------------------------------------------------------ beside it: marks and organization
+  const current = () => { const it = list[at]; return (it?.id != null && library?.byId.get(it.id)) || null; };
+  const mark = async (name) => {
+    const it = current();
+    if (!it) return;
+    await applyMark(library, [it.id], name);
+    renderSide();
+  };
+  const renderSide = () => {
+    const it = current();
+    const top = panel?.(at) || null;
+    side.hidden = !it && !top;
+    if (!it) { side.replaceChildren(...(top ? [top] : [])); return; }
+    // the field being written in keeps the focus when the panel is drawn again
+    const a = side.contains(document.activeElement) ? document.activeElement : null;
+    const focus = a?.dataset?.desc ? `[data-desc="${a.dataset.desc}"]` : a?.dataset?.field ? `[data-field="${a.dataset.field}"]` : null;
+    const markName = MARK_NAMES[it.mark || 0];
+    side.replaceChildren(
+      top,
+      h('div.cld-lb-sec',
+        h('span.cld-lb-sec-k', t('marks.label')),
+        h('div.cld-lb-marks', { role: 'group', 'aria-label': t('marks.label') }, [['great', 'star', '1'], ['ok', 'okCircle', '2'], ['reject', 'binQuestion', '3']].map(([name, ic, key]) => {
+          const on = markName === name;
+          return h('button', { type: 'button', class: `mark-btn is-big mark-${name}${on ? ' on' : ''}`, 'data-mark': name, 'aria-pressed': String(on),
+            title: t(`marks.${name}Title`, { key: name === 'reject' ? `${key} · Delete` : key }), onclick: () => mark(name) },
+          h('span.mark-icon', { html: icon(ic, 18) }), h('span.mark-name', t(name === 'reject' ? 'marks.rejectBadge' : `marks.${name}`)), h('kbd.mark-key', { 'aria-hidden': 'true' }, key));
+        }))),
+      h('div.cld-lb-sec', sphereSection(services, [it], { segmented: true })),
+      h('div.cld-lb-sec', ...labelRows(services, [it], { title: it.name, types: ['tag', 'album', 'person'] })));
+    if (focus) side.querySelector(focus)?.focus();
+  };
+  let sideTimer = 0;
+  const later = () => { clearTimeout(sideTimer); sideTimer = setTimeout(() => { if (el.isConnected) renderSide(); }, 120); };
+  const subs = [labels?.onDidChange?.(later), library?.onDidChangeData?.(later)].filter(Boolean);
 
   // ------------------------------------------------------------------ the picture
   const place = () => {
@@ -103,6 +145,7 @@ export function showClaudeLightbox(services, list, index, captionOf = null) {
     name.textContent = it.name;
     caption.textContent = captionOf?.(it) || '';
     prev.disabled = at === 0; next.disabled = at === list.length - 1;
+    renderSide();
     stage.classList.add('is-loading');
     // the thumbnail at once, the picture in full when it arrives (as it is seen in Photos: adjusted if it is)
     const thumb = it.src ? null : thumbs.thumbUrl(it);
@@ -161,6 +204,8 @@ export function showClaudeLightbox(services, list, index, captionOf = null) {
 
   // ------------------------------------------------------------------ the keys: all of them stay here
   const onKey = (e) => {
+    // a window opened from here (an album, people) or a field of the panel: its keys are its own
+    if (!el.contains(e.target) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     e.stopImmediatePropagation();
     if (e.key === 'Tab') {
       // the focus goes round the buttons of the view
@@ -179,12 +224,16 @@ export function showClaudeLightbox(services, list, index, captionOf = null) {
     else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.5);
     else if (e.key === '0') fitNow();
     else if (e.key.toLowerCase() === 'z') toggle();
+    else if (/^[1-3]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) mark(MARK_NAMES[Number(e.key)]);
+    else if (e.key === 'Delete') mark('reject');
   };
   const onResize = () => fitNow();
   const back = document.activeElement;
   const close = () => {
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', onResize);
+    for (const off of subs) (off.dispose ? off.dispose() : typeof off === 'function' ? off() : null);
+    clearTimeout(sideTimer);
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     seq++;
     el.remove();
@@ -195,5 +244,10 @@ export function showClaudeLightbox(services, list, index, captionOf = null) {
   document.body.append(el);
   closeBtn.focus();
   load();
-  return { close, el };
+  return {
+    close, el,
+    get at() { return at; },
+    /** Another list (the review after a suggestion was confirmed or refused): the photo at `index` of it. */
+    setList(l, i) { list = l; at = Math.max(0, Math.min(i, list.length - 1)); scale = 0; load(); },
+  };
 }

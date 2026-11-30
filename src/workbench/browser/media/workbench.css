@@ -4096,3 +4096,25 @@ html:root:root .selection-bar .limbo-send:hover { background: color-mix(in srgb,
 .cld-prepared { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-subtle); }
 .cld-prepared > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .cld-prepared p { margin: 0; }
+/* the large view of the Claude plugin: under the title bar (the window's buttons stay free); beside the photo,
+   the marks and the organization of a photo of the collection */
+.cld-lb { inset: 36px 0 0 0; z-index: 160; }
+.cld-lb-main { flex: 1; min-height: 0; display: flex; }
+.cld-lb-main > .cld-lb-body { flex: 1; min-width: 0; }
+.cld-lb-side { padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+.cld-lb-side[hidden] { display: none; }
+.cld-lb-sec { display: grid; gap: 8px; }
+.cld-lb-sec + .cld-lb-sec { padding-top: 12px; border-top: 1px solid var(--border); }
+.cld-lb-sec-k { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.cld-lb-marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cld-lb-marks .mark-btn.is-big { height: 40px; padding: 0 8px; gap: 6px; font-size: 12.5px; border: 1px solid var(--border); }
+.cld-lb-marks .mark-btn.is-big .mark-key { background: var(--bg-subtle); }
+.cld-lb-side .ip-sphere { margin: 0; }
+/* a card of the review: its albums and labels */
+.cld-org { display: grid; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.cld-org .ip-lr { margin: 0; }
+.cld-lb-side { width: 360px; }
+.cld-lb-marks .mark-btn.is-big .mark-key { display: none; }
+.cld-lb-marks .mark-btn.is-big { justify-content: center; }
+.cld-lb-review .cld-fields { margin: 0; }
+.cld-lb-review .cld-acts { margin-top: 4px; }

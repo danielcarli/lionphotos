@@ -120,7 +120,8 @@ export function dayLink(s, items, { onLeave } = {}) {
   return all || similar ? h('div.ip-day-row', all, similar) : null;
 }
 
-export function organizeSection(s, items, { title, onLeave } = {}) {
+/** What the organization lines are made of, shared by the info panel and the short form of other places. */
+function organizeKit(s, items, { title } = {}) {
   const { labels, library, layout } = s;
   const ids = items.map((it) => it.id);
   const total = items.length;
@@ -171,16 +172,35 @@ export function organizeSection(s, items, { title, onLeave } = {}) {
     h('div.sel-chips', tags.map((e) => chip(e, removeLabel(e))), field,
       h('datalist', { id: listId }, known.filter((l) => !tags.some((e) => e.label.id === l.id && e.items.length === total)).slice(0, 200).map((l) => h('option', { value: l.name })))));
 
+  // one line of a kind: its chips and + (also when it has none yet, where asked for)
+  const rowOf = (k) => {
+    const list = all.filter((e) => e.label.type === k.type);
+    return h('div.ip-lr', { 'data-kind': k.type },
+      h('span.ip-lr-k', h('span', { html: icon(k.icon, 13) }), t(k.type === 'album' ? 'views.album' : `labels.type.${k.type}.plural`)),
+      h('div.sel-chips', list.map((e) => chip(e, k.type === 'album' ? removeAlbum(e) : removeLabel(e))),
+        h('button.ip-add', { title: t('selection.add'), 'aria-label': `${t('selection.add')} ${t(`labels.type.${k.type}.one`)}`, html: icon('plus', 12), onclick: addFor(k.type) })));
+  };
   const rows = [];
   const empty = [];
   for (const k of KINDS) {
-    const list = all.filter((e) => e.label.type === k.type);
-    if (!list.length) { empty.push(k); continue; }
-    rows.push(h('div.ip-lr', { 'data-kind': k.type },
-      h('span.ip-lr-k', h('span', { html: icon(k.icon, 13) }), t(k.type === 'album' ? 'views.album' : `labels.type.${k.type}.plural`)),
-      h('div.sel-chips', list.map((e) => chip(e, k.type === 'album' ? removeAlbum(e) : removeLabel(e))),
-        h('button.ip-add', { title: t('selection.add'), 'aria-label': `${t('selection.add')} ${t(`labels.type.${k.type}.one`)}`, html: icon('plus', 12), onclick: addFor(k.type) }))));
+    if (all.some((e) => e.label.type === k.type)) rows.push(rowOf(k)); else empty.push(k);
   }
+  return { all, tagRow, rows, empty, rowOf, addFor };
+}
+
+/**
+ * The organization lines of a few kinds, each shown even when empty (its chips, × and +): the labels (with
+ * their field), albums, people… — for a short form elsewhere (the Claude plugin's large view and its cards).
+ * @param {string[]} types e.g. ['tag', 'album', 'person']
+ */
+export function labelRows(s, items, { title, types = ['tag', 'album', 'person'] } = {}) {
+  const k = organizeKit(s, items, { title });
+  return types.map((type) => (type === 'tag' ? k.tagRow : k.rowOf(KINDS.find((x) => x.type === type) || { type, icon: 'tag' })));
+}
+
+export function organizeSection(s, items, { title, onLeave } = {}) {
+  const { labels } = s;
+  const { all, tagRow, rows, empty, addFor } = organizeKit(s, items, { title });
   const addTo = empty.length ? h('div.ip-addto',
     h('span.ip-addto-k', t('info.addTo')),
     empty.map((k) => h('button.ip-add-chip', { 'data-kind': k.type, onclick: addFor(k.type) }, h('span', { html: icon(k.icon, 12) }), t(`labels.type.${k.type}.one`)))) : null;

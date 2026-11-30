@@ -608,6 +608,9 @@ export class ClaudeService {
 
   unprepare() { this.prepared = null; this.fills = null; this.chosen = null; this.#changed(); }
 
+  /** The Claude Code installation page, in the browser (a click). */
+  openHelp() { return this.host.claude.openHelp?.().catch(() => false); }
+
   /** Opens Claude Code in a window of its own, to sign in (after a request said it is not signed in). */
   async signIn() {
     const ok = await this.host.claude.signIn?.().catch(() => false);
@@ -644,7 +647,7 @@ export class ClaudeService {
       j.running = false;
       // what the person checked holds only for this request (in a conversation, Claude may propose anything)
       this.fills = null;
-      if (ev.signIn) j.error = 'signIn';
+      if (ev.noCode) { j.error = 'noCode'; this.code = { found: false }; } else if (ev.signIn) j.error = 'signIn';
       else if (ev.code && !j.result) j.error = ev.error || `exit ${ev.code}`;
       this.#log(j.error ? t('claude.log.askFailed') : t('claude.log.askDone'));
     }

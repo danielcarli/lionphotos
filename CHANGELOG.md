@@ -2,6 +2,17 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.97.0] — 2026-11-30
+
+### Added
+- **The review seen large**: a suggestion's photo opened from its card shows, beside the photo, what Claude proposes (editable) with Confirm and Refuse — each goes on to the next suggestion of the tab; the last one closes the view.
+- **What one does while looking, in the Claude plugin's large view**: Great · OK · Limbo (also 1, 2, 3 and Delete), personal · professional · not categorized, and the photo's labels (with a field to write one), albums and people.
+- **Albums and labels in the review cards**: each description card shows the photo's albums (+ to add, × to take off) and labels (with a field).
+- **When Claude Code cannot be reached**: if the program found before is gone, the page says so as when it was never found; the warning has a link to the installation page (opened in the browser by a click) and says that LionPhotos finds it by itself when you come back; other failures say how to update or reinstall it.
+
+### Fixed
+- The Claude plugin's large view no longer covers the window's buttons (minimize, maximize, close): it opens under the title bar, like the viewer.
+
 ## [1.96.0] — 2026-11-29
 
 ### Added

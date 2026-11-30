@@ -655,3 +655,5 @@ _merge(MESSAGES, {'claude': {'page': {'keywordsAsLabels': 'ラベル（キーワ
 _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': '前へ', 'nextSuggestion': 'スキップ'}}})
 
 _merge(MESSAGES, {'common': {'back': '戻る', 'backTitle': '元の画面に戻る'}})
+
+_merge(MESSAGES, {'claude': {'page': {'ask': {'step': {'overview': 'コレクションを読み込み中', 'list_sessions': 'セッションを選択中', 'list_photos': '写真を一覧中', 'contact_sheet': 'セッションのコンタクトシートを確認中', 'get_photos': '写真を詳しく確認中', 'record_analysis': '見た内容を記録中', 'propose_descriptions': '見出しと説明を提案中', 'propose_keywords': 'ラベルを提案中', 'propose_albums': 'アルバムを提案中', 'propose_places': '場所を提案中', 'propose_labels': 'ラベルを提案中', 'propose_best': 'ベストを選択中', 'search_index': 'インデックスを検索中', 'show_photos': '写真を表示中'}, 'working': 'Claude が分析中', 'progress': '{count} 枚中 {n} 枚を確認', 'progressSessions': '{count} セッション', 'progressNotes': '{count} 件のメモ', 'lookingNow': '確認中', 'sheetNow': 'セッションのコンタクトシート', 'lookedAt': '確認済み'}}}})

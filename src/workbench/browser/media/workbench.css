@@ -4143,3 +4143,40 @@ html:root:root .selection-bar .limbo-send:hover { background: color-mix(in srgb,
 .cld-lb-back { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px 0 6px; margin-right: 10px; }
 .vw-bar > .vw-title { flex: 1; min-width: 0; }
 .vw-bar:has(> .vw-back) { padding-left: 12px; }
+/* "< Back", easy to find: a filled light pill, the first thing of the bar */
+.vw-back, .cld-lb-back {
+  height: 34px; padding: 0 14px 0 10px; gap: 6px; border-radius: 99px; border: 0;
+  background: #f3ece2; color: #1a1619; font: 600 13.5px var(--font-ui); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+.vw-back:hover, .cld-lb-back:hover { background: #fff; color: #000; }
+.vw-back:focus-visible, .cld-lb-back:focus-visible { outline: 2px solid #2fb6d1; outline-offset: 2px; }
+.cld-lb-back { color: #6e1530; }
+/* Edit in the bordeaux bar, before the count */
+.cld-bar .cld-lb-edit { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+.cld-bar .cld-lb-edit[hidden] { display: none; }
+/* a request from here: how far it is — the bar, the photos being looked at now and the ones already seen */
+.cld-job-step { font-size: 13px; color: var(--accent); }
+.cld-prog { display: grid; gap: 8px; margin: 4px 0 6px; }
+.cld-prog-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cld-prog-pct { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-secondary); }
+.cld-prog-bar { height: 8px; border-radius: 99px; background: var(--bg-subtle); overflow: hidden; }
+.cld-prog-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6e1530, #b8325c); transition: width 0.4s ease; }
+.cld-prog-k { color: var(--text-secondary); font-weight: 600; }
+.cld-prog-now, .cld-prog-past { display: grid; gap: 6px; }
+.cld-prog-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+.cld-prog-pic { position: relative; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--bg-subtle); cursor: zoom-in; line-height: 0; }
+.cld-prog-pic img { width: 100%; height: 100%; object-fit: cover; }
+.is-now .cld-prog-pic { width: 96px; height: 96px; box-shadow: 0 0 0 2px #b8325c; animation: cld-look 1.6s ease-in-out infinite; }
+.is-sheet .cld-prog-pic { width: 52px; height: 52px; }
+.is-done .cld-prog-pic { width: 44px; height: 44px; }
+.cld-prog-done { position: absolute; right: 2px; bottom: 2px; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%; background: #1f8a5b; color: #fff; }
+@keyframes cld-look { 50% { box-shadow: 0 0 0 4px rgba(184, 50, 92, 0.45); } }
+@media (prefers-reduced-motion: reduce) { .is-now .cld-prog-pic { animation: none; } .cld-prog-bar > span { transition: none; } }
+/* the description and audio description of a suggestion: 50% taller (4½ lines instead of 3) */
+textarea.cld-edit { min-height: calc(4.5 * 1.45em + 12px); }
+/* the viewer's title never runs under the buttons beside it: the line under the name shrinks (its chips cut
+   with "…", the hint first) and what does not fit is hidden */
+.vw-bar > .vw-title { overflow: hidden; margin-right: 12px; }
+.vw-title .vw-sub { overflow: hidden; }
+.vw-title .vw-sub .vw-meta { flex: 0 1 auto; }
+.vw-title .vw-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

@@ -2,6 +2,36 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.101.3] — 2026-11-30
+
+### Fixed
+- The viewer's title no longer runs under the buttons beside it (Slideshow, the marks) on a narrower window: the name and the line under it (the RAW and Adjusted chips included) are cut with “…”.
+
+## [1.101.2] — 2026-11-30
+
+### Changed
+- No small × at the end of the viewer's bar or of the Claude plugin's large view: “< Back”, at the start of the bar, is the way out (and Esc, as before).
+
+## [1.101.1] — 2026-11-30
+
+### Changed
+- The description and audio description boxes of Claude's suggestions are 50% taller (four and a half lines instead of three), in the cards and beside the photo in the large view; they still grow by their corner.
+
+## [1.101.0] — 2026-11-30
+
+### Changed
+- **A request from here shows how far it is**: a progress bar (photos looked at, of the ones the request goes through, with the percentage), the sessions and the notes recorded; what Claude is doing now, in words (“Seeing a session’s contact sheet”, “Looking at photos up close”, “Proposing albums”…); the photos being looked at now as large thumbnails (or the contact sheet of their session), and those already looked at as small ones with a check — a click shows one large. Claude writes its notes along the way in your language.
+
+## [1.100.0] — 2026-11-30
+
+### Added
+- **The mosaic in Photos**: View ▾ › Mosaic shows the whole collection (or a folder) as the albums are shown — a row with a wide picture and squares, then a row of tall ones, again and again, month by month. The photos marked Great come out larger: the wide cell of a row goes to the first Great one in it, and a row of tall ones with a Great photo turns into a row with it wide. Marking a photo Great or taking the mark off redraws the mosaic. The choice is remembered; the even grid and the list are a click away.
+
+### Changed
+- **“< Back” is easy to find**: a filled light button, the first thing of the viewer's bar and of the Claude plugin's bordeaux bar.
+- **Esc is “< Back”** in the Claude plugin's large view, also while writing in one of its fields.
+- **Edit in the bordeaux bar**: in the Claude plugin's large view, Edit is in the bar, before the photo count; the foot of the panel keeps Confirm · Refuse and Previous · Skip.
+
 ## [1.99.0] — 2026-11-30
 
 ### Changed

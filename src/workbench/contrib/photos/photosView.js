@@ -149,7 +149,7 @@ export class PhotosView extends ViewPane {
       if (this.visible) { this.#paintSelection(); this.#renderSelectionBar(); this.#renderInfo(); } });
     this.library.onDidUpdateItems((ids) => { if (this.visible) this.#refreshItems(ids); });
     services.plugins?.onDidChange(() => { if (this.visible) this.#renderLabelBar(); });
-    this.library.onDidChangeMarks(() => { if (this.visible) { this.#renderToolbar(); this.#renderSelectionBar(); if (this.library.filter.labelId) this.#renderLabelBar(); } });
+    this.library.onDidChangeMarks(() => { if (this.visible) { this.#renderToolbar(); this.#renderSelectionBar(); if (this.library.filter.labelId) this.#renderLabelBar(); if (this.#mosaicOn()) this.#layout(); } });
     // undone or redone: the fields shown take the values back
     this.library.onDidRestoreDescriptions?.((ids) => { if (this.visible && ids.some((id) => this.library.selection.has(id) || id === this.focusId)) this.#renderInfo(); });
     this.library.onDidChangeDescriptions?.(() => { if (this.visible && this.labels.get(this.library.filter.labelId)?.type === 'project') this.#renderLabelBar(); });
@@ -254,12 +254,18 @@ export class PhotosView extends ViewPane {
       this.#viewButton());
   }
 
-  /** The modes this place offers: inside a label mosaic, even grid, list and highlights; elsewhere grid and list. */
+  /**
+   * The modes this place offers: inside a label mosaic, even grid, list and highlights; in Photos mosaic, grid
+   * and list (the Limbo: grid and list).
+   */
   #modes() {
-    return this.#labelType()
-      ? [['mosaic', 'mosaic', t('albums.modeMosaic')], ['grid', 'grid', t('albums.modeEven')], ['list', 'list', t('photos.modeList')], ['spot', 'showcase', t('photos.spotOn')]]
-      : [['grid', 'grid', t('photos.modeGrid')], ['list', 'list', t('photos.modeList')]];
+    if (this.#labelType()) return [['mosaic', 'mosaic', t('albums.modeMosaic')], ['grid', 'grid', t('albums.modeEven')], ['list', 'list', t('photos.modeList')], ['spot', 'showcase', t('photos.spotOn')]];
+    if (!this.limbo) return [['mosaic', 'mosaic', t('albums.modeMosaic')], ['grid', 'grid', t('photos.modeGrid')], ['list', 'list', t('photos.modeList')]];
+    return [['grid', 'grid', t('photos.modeGrid')], ['list', 'list', t('photos.modeList')]];
   }
+
+  /** What the mosaic choice is kept for: the kind of label open, or Photos itself ('' in the Limbo: none). */
+  #mosaicPlace() { return this.#labelType() || (this.limbo ? '' : 'photos'); }
 
   /** The mode shown now: 'spot', 'mosaic', 'grid' or 'list'. */
   get viewModes() { return this.#modes().map(([m]) => m); }
@@ -472,7 +478,7 @@ export class PhotosView extends ViewPane {
 
   #setMode(m) {
     // inside a label: the mosaic or the even grid, kept for that kind of label
-    const type = this.#labelType();
+    const type = this.#mosaicPlace();
     let changed = false;
     if (type && (m === 'mosaic' || m === 'grid') && this.#mosaicPref(type) !== (m === 'mosaic')) {
       try { localStorage.setItem(mosaicKey(type), m === 'mosaic' ? 'on' : 'off'); } catch { /* storage unavailable */ }
@@ -626,7 +632,7 @@ export class PhotosView extends ViewPane {
 
   /** Inside a label, the photos as a mosaic (wide, square and tall pictures), unless the even grid is chosen. */
   #mosaicOn() {
-    const type = this.mode === 'grid' && this.#labelType();
+    const type = this.mode === 'grid' && this.#mosaicPlace();
     return !!type && this.#mosaicPref(type);
   }
 
@@ -639,19 +645,34 @@ export class PhotosView extends ViewPane {
     const c = (width - PAD * 2 - MOSAIC_GAP * (cols - 1)) / cols;
     const tall = Math.round(c * 1.42);
     const x = (col) => PAD + col * (c + MOSAIC_GAP);
+    const list = this.list;
+    const great = (n) => (list[n]?.mark || 0) === MARK.great;
+    // the wide cell of a row of squares: in that row, n is the item (0 … cols − 2) that takes it
+    const wideRow = (n, count = cols - 1) => {
+      const cells = [];
+      let col = 0;
+      for (let m = 0; m < count; m++) {
+        if (m === n) { cells.push({ x: x(col), w: c * 2 + MOSAIC_GAP, h: c, big: true }); col += 2; } else { cells.push({ x: x(col), w: c, h: c }); col += 1; }
+      }
+      return cells;
+    };
     let k = i, wide = true, left = true;
     while (k < end) {
       const rest = end - k;
       let cells;
-      if (wide && rest >= cols - 1) {
+      // the photos marked Great come out larger: the wide cell goes to the first of them in the row — and a row of
+      // tall ones with a Great photo in it turns into a row with a wide one (the rhythm goes on from there)
+      // (also in the short last row of a month, where it fits)
+      const room = Math.min(rest, cols - 1);
+      const g = Array.from({ length: room }, (_, n) => n).find((n) => great(k + n));
+      // a Great photo at the end of a row of tall ones, past what a row with a wide one holds: that row comes
+      // first, and the Great photo opens the next one, wide
+      const later = !wide && g === undefined && rest > room && Array.from({ length: Math.min(cols, rest) }, (_, n) => n).some((n) => great(k + n));
+      if ((rest >= cols - 1 && wide) || g !== undefined || later) {
         // the wide one, then the squares (or the squares, then the wide one)
-        const at = left ? 0 : cols - 2;
-        cells = [];
-        let col = 0;
-        for (let n = 0; n < cols - 1; n++) {
-          if (col === at) { cells.push({ x: x(col), w: c * 2 + MOSAIC_GAP, h: c }); col += 2; } else { cells.push({ x: x(col), w: c, h: c }); col += 1; }
-        }
+        cells = wideRow(g !== undefined ? g : left ? 0 : Math.min(cols - 2, room - 1), room);
         left = !left;
+        if (!wide) wide = true; // a tall row given up for a Great photo: tall ones next
       } else if (!wide) {
         cells = Array.from({ length: Math.min(cols, rest) }, (_, n) => ({ x: x(n), w: c, h: tall }));
       } else {

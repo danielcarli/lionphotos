@@ -55,21 +55,25 @@ export function showClaudeLightbox(services, list, index, captionOf = null, { pa
   const btn = (ic, label, run, cls = '') => h(`button.cld-lb-btn${cls}`, { type: 'button', title: label, 'aria-label': label, html: icon(ic, 18), onclick: run });
   const prev = h('button.cld-lb-nav.cld-lb-prev', { type: 'button', 'aria-label': t('viewer.previous'), title: t('viewer.previous'), html: icon('chevronLeft', 30), onclick: () => go(-1) });
   const next = h('button.cld-lb-nav.cld-lb-next', { type: 'button', 'aria-label': t('viewer.next'), title: t('viewer.next'), html: icon('chevronRight', 30), onclick: () => go(1) });
-  const closeBtn = btn('close', t('common.close'), () => close(), '.is-close');
+  let backBtn = null;
+  // no × at the end of the bar: "< Back" at its start closes, as Esc
+  // Edit: in the bar, before the count (shown for a photo of the collection)
+  const editBar = h('button.cld-lb-text.cld-lb-edit', { type: 'button', 'data-act': 'edit', title: t('viewer.editTitle'), hidden: true, onclick: () => edit() }, h('span', { html: icon('rename', 15) }), t('viewer.edit'));
   const side = h('aside.vw-info.cld-lb-side', { 'aria-label': t('info.organize'), hidden: true });
   // its inner edge is dragged to make it wider (remembered; a double click puts it back)
   const grip = attachResizer(side, 'claudeReview', 'right', { max: 720 });
   const el = h('div.cld-lb', { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('claude.view.label') },
     claudeBar(
       // "< Back": to the plugin's page, as it was (as Esc)
-      h('button.cld-lb-text.cld-lb-back', { type: 'button', title: `${t('common.backTitle')} (Esc)`, 'data-act': 'back', onclick: () => close() }, h('span', { html: icon('chevronLeft', 15) }), t('common.back')),
+      backBtn = h('button.cld-lb-text.cld-lb-back', { type: 'button', title: `${t('common.backTitle')} (Esc)`, 'data-act': 'back', onclick: () => close() }, h('span', { html: icon('chevronLeft', 15) }), t('common.back')),
       h('span.toolbar-spacer'),
+      editBar,
       counter,
       btn('zoomOut', t('viewer.zoomOut'), () => zoomBy(1 / 1.5)),
       zoomText,
       btn('zoomIn', t('viewer.zoomIn'), () => zoomBy(1.5)),
       h('button.cld-lb-text', { type: 'button', title: t('viewer.zoomToggle'), onclick: () => toggle() }, t('claude.view.fitOrActual')),
-      closeBtn),
+    ),
     h('div.cld-lb-main', h('div.cld-lb-body', stage, prev, next), grip, side),
     h('div.cld-lb-foot', name, caption));
 
@@ -87,16 +91,15 @@ export function showClaudeLightbox(services, list, index, captionOf = null, { pa
     if (!it || !services.viewer) return;
     try { localStorage.setItem('lionphotos.viewerInfo', '1'); } catch { /* storage unavailable */ }
     el.hidden = true;
-    services.viewer.open([it], 0, null, { title: t('claude.bar.title'), onClose: () => { if (!el.isConnected) return; el.hidden = false; load(); closeBtn.focus(); } });
+    services.viewer.open([it], 0, null, { title: t('claude.bar.title'), onClose: () => { if (!el.isConnected) return; el.hidden = false; load(); backBtn.focus(); } });
   };
   const renderSide = () => {
     const it = current();
     const top = panel?.(at) || null;
     side.hidden = !it && !top;
+    editBar.hidden = !(it && services.viewer);
     // the answers stay at the foot of the panel, where they always are; the rest scrolls above them
-    const editBtn = it && services.viewer ? h('button.btn.btn-ghost.btn-sm.cld-lb-edit', { type: 'button', 'data-act': 'edit', title: t('viewer.editTitle'), onclick: edit }, h('span', { html: icon('rename', 14) }), t('viewer.edit')) : null;
-    const foot = top?.foot || editBtn ? h('div.cld-lb-foot-panel', top?.foot || null, top?.foot ? null : editBtn) : null;
-    if (top?.foot && editBtn) foot.querySelector('[data-slot=edit]')?.replaceWith(editBtn);
+    const foot = top?.foot ? h('div.cld-lb-foot-panel', top.foot) : null;
     if (!it) { side.replaceChildren(h('div.cld-lb-scroll', top?.body || null), ...(foot ? [foot] : [])); return; }
     // the field being written in keeps the focus when the panel is drawn again
     const a = side.contains(document.activeElement) ? document.activeElement : null;
@@ -227,7 +230,10 @@ export function showClaudeLightbox(services, list, index, captionOf = null, { pa
   const onKey = (e) => {
     if (el.hidden) return; // the viewer is open on top (Edit): its keys are its own
     // a window opened from here (an album, people) or a field of the panel: its keys are its own
-    if (!el.contains(e.target) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (!el.contains(e.target)) return;
+    // Esc is "< Back" everywhere here, also while writing in a field of the panel
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); close(); return; }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.target.getAttribute?.('role') === 'separator' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return; // the panel's edge, with ← →
     e.stopImmediatePropagation();
     if (e.key === 'Tab') {
@@ -269,7 +275,7 @@ export function showClaudeLightbox(services, list, index, captionOf = null, { pa
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', onResize);
   document.body.append(el);
-  closeBtn.focus();
+  backBtn.focus();
   load();
   return {
     close, el,

@@ -47,6 +47,46 @@ export class ClaudePage {
     return focusImage(this.services.thumbs.shown(h(`img.${cls}`, { alt: '', draggable: false }), it), it);
   }
 
+  /** A step of Claude Code, in words: what it is doing now. */
+  #stepName(tool) {
+    const k = String(tool).replace(/^lionphotos_/, '');
+    const name = t(`claude.page.ask.step.${k}`);
+    return name.startsWith('claude.page') ? k : name;
+  }
+
+  /**
+   * How far a request from here is: a bar (photos looked at, of the ones it goes through), the sessions, the
+   * photos being looked at now (or the contact sheet of their session) and the ones looked at already — a
+   * click on one shows it large.
+   */
+  #progress(job) {
+    const { library } = this.services;
+    if (!job.target && !job.looked?.length) return null;
+    const items = (ids) => (ids || []).map((id) => library.byId.get(id)).filter(Boolean);
+    const looked = items(job.looked);
+    const now = items(job.looking.length ? job.looking : job.sheet);
+    const n = looked.length;
+    const total = Math.max(job.target || 0, n);
+    const pct = total ? Math.min(100, Math.round((n / total) * 100)) : 0;
+    const open = (list, it) => showClaudeLightbox(this.services, list, list.indexOf(it), (x) => this.claude.index.get(x.id)?.notes || '');
+    const strip = (list, cls) => h(`div.cld-prog-strip${cls}`, list.map((it) => h('button.cld-prog-pic', {
+      type: 'button', title: it.name, 'aria-label': `${t('claude.view.open')}: ${it.name}`, onclick: () => open(list, it),
+    }, this.#thumb(it), cls === '.is-done' ? h('span.cld-prog-done', { 'aria-hidden': 'true', html: icon('check', 11) }) : null)));
+    return h('div.cld-prog', { 'data-looked': String(n), 'data-target': String(total) },
+      h('div.cld-prog-head',
+        h('strong', tn('claude.page.ask.progress', total, { n: formatNumber(n) })),
+        h('span.small.muted', [job.sessions?.size ? tn('claude.page.ask.progressSessions', job.sessions.size) : null, job.recorded ? tn('claude.page.ask.progressNotes', job.recorded) : null].filter(Boolean).join(' · ')),
+        h('span.cld-prog-pct', `${pct}%`)),
+      h('div.cld-prog-bar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(n) },
+        h('span', { style: { width: `${pct}%` } })),
+      job.running && now.length ? h('div.cld-prog-now',
+        h('span.small.cld-prog-k', t(job.looking.length ? 'claude.page.ask.lookingNow' : 'claude.page.ask.sheetNow')),
+        strip(now, job.looking.length ? '.is-now' : '.is-sheet')) : null,
+      looked.length ? h('div.cld-prog-past',
+        h('span.small.cld-prog-k', t('claude.page.ask.lookedAt')),
+        strip(looked.slice(-40).reverse(), '.is-done')) : null);
+  }
+
   async #copy(textToCopy, btn) {
     try { await navigator.clipboard.writeText(textToCopy); } catch { /* not allowed: nothing */ }
     const was = btn.textContent;
@@ -201,9 +241,10 @@ export class ClaudePage {
             clients.length ? null : h('p.small.cld-ask-why', h('span', { html: icon('warning', 13) }), t('claude.page.ask.prepared.noClient'))),
           h('button.btn.btn-ghost.btn-sm', { type: 'button', 'data-act': 'unprepare', onclick: () => c.unprepare() }, t('claude.page.ask.prepared.cancel'))) : null,
         job ? h('div.cld-job', { role: 'status', 'aria-live': 'polite' },
-          busy ? h('div.cld-job-line', h('span.cld-spin', { 'aria-hidden': 'true' }), h('strong', tn('claude.page.ask.running', job.steps)),
-            c.activity[0] ? h('span.small.muted', c.activity[0].text) : null) : null,
+          busy ? h('div.cld-job-line', h('span.cld-spin', { 'aria-hidden': 'true' }), h('strong', t('claude.page.ask.working')),
+            job.step ? h('span.cld-job-step', this.#stepName(job.step)) : null, h('span.small.muted', tn('claude.page.ask.steps', job.steps))) : null,
           !busy && job.result ? h('div.cld-job-line', h('span', { html: icon('check', 14) }), h('strong', t('claude.page.ask.done')), h('span.small.muted', tn('claude.page.ask.steps', job.steps))) : null,
+          this.#progress(job),
           !busy && job.error ? h('p.cld-job-error', t('claude.page.ask.failed', { error: ['off', 'noCode', 'busy', 'empty', 'signIn'].includes(job.error) ? t(`claude.page.ask.error.${job.error}`) : job.error })) : null,
           !busy && job.error && !['signIn', 'noCode', 'off', 'busy', 'empty'].includes(job.error) ? h('p.small.muted', t('claude.page.ask.failedHelp'), ' ',
             h('button.link-button', { type: 'button', 'data-act': 'help', onclick: () => c.openHelp() }, t('claude.page.ask.missing.help'))) : null,
@@ -378,7 +419,6 @@ export class ClaudePage {
           // to the previous or next suggestion without confirming or refusing this one (what was edited is kept)
           h('div.cld-lb-skip',
             h('button.btn.btn-ghost.btn-sm', { type: 'button', 'data-act': 'prevSug', disabled: pages[i].i === 0, onclick: () => go(-1) }, h('span', { html: icon('chevronLeft', 14) }), t('claude.page.prevSuggestion')),
-            h('span', { 'data-slot': 'edit' }),
             h('button.btn.btn-ghost.btn-sm', { type: 'button', 'data-act': 'nextSug', disabled: pages[i].i >= list.length - 1, onclick: () => go(1) }, t('claude.page.nextSuggestion'), h('span', { html: icon('chevronRight', 14) })))),
       };
     };

@@ -653,3 +653,5 @@ _merge(MESSAGES, {'claude': {'page': {'keywordsAsLabels': '标签（关键词）
 _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': '上一条', 'nextSuggestion': '跳过'}}})
 
 _merge(MESSAGES, {'common': {'back': '返回', 'backTitle': '返回之前的位置'}})
+
+_merge(MESSAGES, {'claude': {'page': {'ask': {'step': {'overview': '正在读取收藏', 'list_sessions': '正在选择场次', 'list_photos': '正在列出照片', 'contact_sheet': '正在查看场次的联系表', 'get_photos': '正在仔细查看照片', 'record_analysis': '正在记录所见', 'propose_descriptions': '正在建议标题和描述', 'propose_keywords': '正在建议标签', 'propose_albums': '正在建议相册', 'propose_places': '正在建议地点', 'propose_labels': '正在建议标签', 'propose_best': '正在挑选最佳照片', 'search_index': '正在搜索索引', 'show_photos': '正在显示照片'}, 'working': 'Claude 正在分析', 'progress': '已查看 {count} 张中的 {n} 张', 'progressSessions': '{count} 个场次', 'progressNotes': '{count} 条记录', 'lookingNow': '正在查看', 'sheetNow': '场次联系表', 'lookedAt': '已查看'}}}})

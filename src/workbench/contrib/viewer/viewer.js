@@ -492,7 +492,7 @@ export class Viewer {
         h('button.vw-btn.vw-more', { title: t('photos.moreTitle'), 'aria-label': t('photos.more'), 'aria-haspopup': 'menu', onclick: (e) => this.#moreMenu(e.currentTarget, it) }, h('span', { html: icon('more', 16) })),
         // one Limbo button (the "3" among the marks, also Delete); in the Limbo, the way to the Recycle Bin
         (it.mark || 0) === 3 ? h('button.vw-btn.danger', { title: `${t('photos.trash')} (Delete)`, onclick: () => this.#discard() }, h('span', { html: icon('trash', 16) })) : null,
-        h('button.vw-btn', { title: t('common.close') + ' (Esc)', onclick: () => this.close() }, h('span', { html: icon('close', 18) }))));
+        ));
   }
 
   /** "More" of the viewer: the part of the photos' menu that fits one photo, in the same order and words. */

@@ -1764,6 +1764,9 @@ app.whenReady().then(async () => {
           for (let i = 0; i < 150 && box().dataset.ask !== 'done' && box().dataset.ask !== 'failed'; i++) await wait(100);
           r.state = box().dataset.ask; r.text = box().querySelector('.cld-job-text')?.textContent || '';
           r.error = box().querySelector('.cld-job-error')?.textContent || '';
+          // how far it went: the bar and the photos looked at, as thumbnails
+          const pg = box().querySelector('.cld-prog');
+          r.prog = pg ? { looked: Number(pg.dataset.looked), bar: !!pg.querySelector('[role=progressbar]'), pics: pg.querySelectorAll('.cld-prog-past .cld-prog-pic').length } : null;
           const d = s.claude.review.filter((x) => x.kind === 'describe');
           r.described = d.length; r.noAlt = d.every((x) => !x.alt); r.headline = d.every((x) => x.headline === 'Fake headline');
           r.noAlbum = !s.claude.review.some((x) => x.kind === 'album');
@@ -1772,8 +1775,8 @@ app.whenReady().then(async () => {
           return r; })()`);
         res.here = here;
         check(/Claude Code test/.test(here.hint) && here.count >= other.photos && here.state === 'done' && /Analysed 2 photos/.test(here.text) && /Not asked for/.test(here.text)
-          && here.described === 2 && here.noAlt && here.headline && here.noAlbum && here.notes === 2,
-        'asked from LionPhotos: the scope chosen (dates), the fields checked (no audio description, no albums), Claude Code run with the LionPhotos tools only, its steps and summary on the page', JSON.stringify({ ...here, date: other.date, photos: other.photos }));
+          && here.described === 2 && here.noAlt && here.headline && here.noAlbum && here.notes === 2 && here.prog?.looked === 2 && here.prog.bar && here.prog.pics === 2,
+        'asked from LionPhotos: the scope chosen (dates), the fields checked (no audio description, no albums), Claude Code run with the LionPhotos tools only, its steps, progress (bar and thumbnails of the photos looked at) and summary on the page', JSON.stringify({ ...here, date: other.date, photos: other.photos }));
         // without Claude Code: said plainly (a warning with what to do), "Ask Claude" disabled with the reason
         // next to it; the request can be copied for the Claude app instead (its photos and fields then hold for
         // the app's conversation, until cancelled); a request that needs a sign-in offers to open Claude Code
@@ -1840,7 +1843,7 @@ app.whenReady().then(async () => {
           // Edit: the viewer with its panel over it; closing it comes back to the review
           document.querySelector('.cld-lb [data-act=edit]').click(); await wait(900);
           r.edit = s.viewer.isOpen && document.querySelector('.cld-lb').hidden && !!document.querySelector('.viewer .vw-info:not([hidden])');
-          r.backs = !!document.querySelector('.viewer .vw-bar > .vw-back') && !!document.querySelector('.cld-lb .cld-bar .cld-lb-back');
+          r.backs = !!document.querySelector('.viewer .vw-bar > .vw-back') && !!document.querySelector('.cld-lb .cld-bar .cld-lb-back') && !!document.querySelector('.cld-lb .cld-bar [data-act=edit]') && !document.querySelector('.cld-lb-foot-panel [data-act=edit]');
           document.querySelector('.viewer .vw-back').click(); await wait(500);
           r.editBack = !document.querySelector('.cld-lb').hidden && !!document.querySelector('.cld-lb-answer [data-act=no]');
           document.querySelector('.cld-lb-answer [data-act=no]').click(); await wait(500);
@@ -3382,13 +3385,32 @@ app.whenReady().then(async () => {
       out.personMosaic = !!v.querySelector('.grid-row.is-mosaic');
       lib.closeLabel(); s.layout.openView('photos'); await wait(200);
       out.photos = window.__lionphotos.views.photos.viewModes.join(' ') + (v.querySelector('.grid-row.is-mosaic') ? ' M' : '');
+      // Photos: the mosaic too (off at first), and a photo marked Great takes the wide cell of its row
+      {
+        const pv = window.__lionphotos.views.photos;
+        pv.setViewMode('mosaic'); await wait(400);
+        out.photosMosaic = !!v.querySelector('.grid-row.is-mosaic');
+        const rowEl = [...v.querySelectorAll('.grid-row.is-mosaic')].sort((a, b) => b.querySelectorAll('.tile').length - a.querySelectorAll('.tile').length)[0];
+        const tiles = [...rowEl.querySelectorAll('.tile')];
+        const pick = tiles[tiles.length - 1];
+        const id = Number(pick?.dataset.id);
+        const before = lib.byId.get(id)?.mark || 0;
+        await lib.setMark([id], 1); await wait(500);
+        const el = v.querySelector('.tile[data-id="' + id + '"]');
+        // wider than a square of the mosaic (the narrowest tile there is)
+        const ws = [...v.querySelectorAll('.grid-row.is-mosaic .tile')].map((x) => x.getBoundingClientRect().width);
+        out.greatWide = el.getBoundingClientRect().width > Math.min(...ws) * 1.6;
+        if (!out.greatWide) out.greatDbg = { w: Math.round(el.getBoundingClientRect().width), min: Math.round(Math.min(...ws)), cols: pv.cols };
+        await lib.setMark([id], before); pv.setViewMode('grid'); await wait(300);
+        try { localStorage.removeItem('lionphotos.mosaic.photos'); } catch {}
+      }
       try { localStorage.removeItem('lionphotos.mosaic.person'); } catch {}
       await L.remove(pid);
       await L.remove(id);
       return out;
     })()`);
-    check(ms.tiles > 3 && ms.sizes >= 2 && ms.year === '' && /\d{4}/.test(ms.month) && ms.days.length > 0 && ms.grid && ms.back && ms.modes === 'mosaic* grid list spot' && ms.person === 'mosaic grid* list spot' && ms.personMosaic && ms.photos === 'grid list',
-      'inside an album: the photos as a mosaic of different sizes, the even grid at a click and back, as the Albums page (mosaic, even grid, list, highlights); a person opens as the even grid, with the mosaic a click away; Photos keeps grid and list; a small album has its months (with the year) and their days, no large year heading', JSON.stringify(ms));
+    check(ms.tiles > 3 && ms.sizes >= 2 && ms.year === '' && /\d{4}/.test(ms.month) && ms.days.length > 0 && ms.grid && ms.back && ms.modes === 'mosaic* grid list spot' && ms.person === 'mosaic grid* list spot' && ms.personMosaic && ms.photos === 'mosaic grid list' && ms.photosMosaic && ms.greatWide,
+      'inside an album: the photos as a mosaic of different sizes, the even grid at a click and back, as the Albums page (mosaic, even grid, list, highlights); a person opens as the even grid, with the mosaic a click away; Photos offers the mosaic too (a photo marked Great comes out wide); a small album has its months (with the year) and their days, no large year heading', JSON.stringify(ms));
     // another album, folder or tab: the selection is cleared (Organize keeps it)
     const sc = await js(`(async () => {
       const s = ${S}, L = s.labels, lib = s.library, wait = (ms) => new Promise((r) => setTimeout(r, ms));

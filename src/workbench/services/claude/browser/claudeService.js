@@ -361,6 +361,7 @@ export class ClaudeService {
         } else content.push({ type: 'text', text: `(photo ${it.id}: its picture could not be read)` });
       }
       this.#see(items);
+      this.#track('photo', items);
       await this.#record(items, 'photo', client);
       content.push({ type: 'text', text: 'These pictures are only for analysing them now: do not save or upload them anywhere. Record what you saw with lionphotos_record_analysis.' });
       this.#log(tn('claude.log.photos', items.length));
@@ -381,6 +382,7 @@ export class ClaudeService {
       const data = await base64Of(sheet.blob);
       URL.revokeObjectURL(sheet.url);
       this.#see(items);
+      this.#track('sheet', items);
       await this.#record(items, 'sheet', client);
       this.#log(t('claude.log.sheet', { n: items.length }));
       return {
@@ -403,6 +405,7 @@ export class ClaudeService {
         n++;
       }
       this.#save();
+      this.#track('record', (Array.isArray(a.items) ? a.items : []).map((x) => library.byId.get(Number(x?.id))).filter(Boolean));
       this.#log(tn('claude.log.recorded', n));
       return text(`${n} photo(s) recorded in the local index of LionPhotos, on the person's computer.`);
     },
@@ -589,7 +592,7 @@ export class ClaudeService {
       + `Then propose: ${want.length ? want.join('; ') : 'nothing — only record the analysis'}. `
       + (app ? 'Go on without stopping to ask questions; if this conversation cannot hold all of it, stop at the end of a session and say how far you got (the person will say "continue"). '
         : 'Work without asking questions (nobody can answer during this run). ')
-      + 'Never save or upload the pictures. At the end, write a short summary in the language given by lionphotos_overview: how many photos you analysed and what you proposed.';
+      + 'Write your short notes along the way, and at the end a short summary (how many photos you analysed and what you proposed), in the language given by lionphotos_overview. Never save or upload the pictures.';
   }
 
   /**
@@ -626,7 +629,12 @@ export class ClaudeService {
     this.prepared = null;
     this.chosen = ids;
     this.fills = new Set(fills);
-    this.job = { running: true, steps: 0, tools: [], texts: [], result: null, error: '', startedAt: Date.now(), photos: ids.length };
+    // how far it is: the photos still to look at (up to the size of the request), those looked at, the one
+    // being looked at now, the sessions
+    const todo = ids.filter((id) => this.index.get(id)?.how !== 'photo');
+    const target = Math.min(size || todo.length, todo.length) || Math.min(size || ids.length, ids.length);
+    this.job = { running: true, steps: 0, tools: [], texts: [], result: null, error: '', startedAt: Date.now(), photos: ids.length,
+      target, looking: [], sheet: [], looked: [], recorded: 0, sessions: new Set(), step: '' };
     if (!ids.length) { this.job = { ...this.job, running: false, error: 'empty' }; this.#changed(); return false; }
     this.#changed();
     const r = await this.host.claude.run(this.promptFor(fills, size)).catch((err) => ({ error: String(err?.message || err) }));
@@ -637,15 +645,30 @@ export class ClaudeService {
 
   stopAsking() { this.host.claude.stop().catch(() => {}); }
 
+  /** What a request from here is doing now, for its progress: a contact sheet, photos looked at, notes recorded. */
+  #track(kind, items) {
+    const j = this.job;
+    if (!j?.running) return;
+    const ids = items.map((it) => it.id);
+    if (kind === 'sheet') { j.sheet = ids; j.looking = []; for (const it of items) j.sessions.add(sessionOf(it)); }
+    else if (kind === 'photo') {
+      j.looking = ids;
+      for (const id of ids) if (!j.looked.includes(id)) j.looked.push(id);
+      for (const it of items) j.sessions.add(sessionOf(it));
+    } else if (kind === 'record') j.recorded += ids.length;
+    this.#changed();
+  }
+
   #runEvent(ev) {
     const j = this.job;
     if (!j) return;
     if (ev.kind === 'init') j.model = ev.model;
-    else if (ev.kind === 'tool') { j.steps++; j.tools.push(ev.name); if (j.tools.length > 200) j.tools.shift(); }
+    else if (ev.kind === 'tool') { j.steps++; j.step = ev.name; j.tools.push(ev.name); if (j.tools.length > 200) j.tools.shift(); }
     else if (ev.kind === 'text') { j.texts.push(ev.text); if (j.texts.length > 20) j.texts.shift(); }
     else if (ev.kind === 'result') j.result = { ok: ev.ok, text: ev.text, turns: ev.turns, ms: ev.ms };
     else if (ev.kind === 'end') {
       j.running = false;
+      j.looking = []; j.sheet = []; j.step = '';
       // what the person checked holds only for this request (in a conversation, Claude may propose anything)
       this.fills = null;
       if (ev.noCode) { j.error = 'noCode'; this.code = { found: false }; } else if (ev.signIn) j.error = 'signIn';

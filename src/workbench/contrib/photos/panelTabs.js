@@ -45,7 +45,7 @@ export const isWide = () => window.innerWidth >= WIDE;
 
 function widths() { try { return JSON.parse(read(WIDTH_KEY) || '{}') || {}; } catch { return {}; } }
 /** A panel's width as the person left it (px), or null. */
-export function panelWidth(id) { const w = Number(widths()[id]); return w >= MIN_W && w <= MAX_W ? w : null; }
+export function panelWidth(id, max = MAX_W) { const w = Number(widths()[id]); return w >= MIN_W && w <= max ? w : null; }
 function setPanelWidth(id, w) { write(WIDTH_KEY, JSON.stringify({ ...widths(), [id]: Math.round(w) })); }
 
 /**
@@ -159,15 +159,15 @@ export function splitSwitch(on, onToggle) {
  * The edge to drag to make a panel wider or narrower (300–480 px), remembered. `side` = where the panel sits:
  * 'right' (the handle on its left edge) or 'left'. Arrow keys work too, on the focused handle.
  */
-export function attachResizer(panel, id, side = 'right') {
+export function attachResizer(panel, id, side = 'right', { max = MAX_W } = {}) {
   const apply = (w) => { panel.style.width = `${w}px`; panel.style.flexBasis = `${w}px`; };
-  const saved = panelWidth(id);
+  const saved = panelWidth(id, max);
   if (saved) apply(saved);
   const grip = h('div.ip-resizer', {
     role: 'separator', 'aria-orientation': 'vertical', tabindex: '0', 'aria-label': t('panel.resize'), title: t('panel.resize'),
-    'aria-valuemin': String(MIN_W), 'aria-valuemax': String(MAX_W), class: `ip-resizer is-${side}`,
+    'aria-valuemin': String(MIN_W), 'aria-valuemax': String(max), class: `ip-resizer is-${side}`,
   });
-  const set = (w) => { const v = Math.max(MIN_W, Math.min(MAX_W, Math.round(w))); apply(v); grip.setAttribute('aria-valuenow', String(v)); return v; };
+  const set = (w) => { const v = Math.max(MIN_W, Math.min(max, Math.round(w))); apply(v); grip.setAttribute('aria-valuenow', String(v)); return v; };
   grip.setAttribute('aria-valuenow', String(saved || Math.round(panel.getBoundingClientRect().width) || 340));
   grip.addEventListener('pointerdown', (e) => {
     e.preventDefault();

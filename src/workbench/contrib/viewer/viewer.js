@@ -78,6 +78,8 @@ export class Viewer {
     this.stackPick = null;
     this.stackSnap = null; // a stack whose photos went to the Limbo here: still shown in the strip
     this.onMove = onMove;
+    // who opened it to come back to when it closes (the Claude plugin's review seen large)
+    this.onClose = opts.onClose || null;
     // a viewer opened again starts fitted to the screen
     this.scale = 0;
     this.showingOriginal = false;
@@ -156,6 +158,9 @@ export class Viewer {
     this.prepared = null;
     this.el.remove();
     this.el = null;
+    const back = this.onClose;
+    this.onClose = null;
+    back?.();
   }
 
   move(step) {

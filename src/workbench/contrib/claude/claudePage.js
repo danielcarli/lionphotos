@@ -265,6 +265,43 @@ export class ClaudePage {
     return el;
   }
 
+  /**
+   * The keywords of a suggestion, as the labels they become: chips (× takes one off) and a field to add one
+   * (Enter or a comma) — known labels offered as one writes. Kept with the suggestion's edits until confirmed.
+   */
+  #keywordChips(s) {
+    const { labels } = this.services;
+    const get = () => this.edits.get(s.key)?.keywords ?? s.keywords ?? [];
+    const set = (list) => { this.edits.set(s.key, { ...(this.edits.get(s.key) || {}), keywords: list }); };
+    const known = new Set((labels?.ofType('tag') || []).map((l) => l.name.toLocaleLowerCase()));
+    const listId = `cld-kw-${s.key.replace(/[^a-z0-9]/gi, '-')}`;
+    const box = h('div.sel-chips.cld-kw', { 'data-field': 'keywords-box' });
+    const field = h('input.ip-tag-input', {
+      type: 'text', maxlength: '60', list: listId, placeholder: t('labels.tagField'), 'aria-label': t('claude.page.keywordsAsLabels'), 'data-field': 'keywords',
+      onkeydown: (e) => {
+        e.stopPropagation();
+        if (e.key === 'Backspace' && !field.value && get().length) { set(get().slice(0, -1)); draw(); field.focus(); return; }
+        if (e.key !== 'Enter' && e.key !== ',') return;
+        e.preventDefault();
+        const name = field.value.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!name) return;
+        if (!get().some((k) => k.toLocaleLowerCase() === name.toLocaleLowerCase())) set([...get(), name]);
+        field.value = '';
+        draw(); field.focus();
+      },
+    });
+    const draw = () => {
+      box.replaceChildren(
+        ...get().map((k) => h('span.sel-chip', { class: `sel-chip${known.has(k.toLocaleLowerCase()) ? ' is-known' : ' is-new'}`, title: known.has(k.toLocaleLowerCase()) ? t('claude.page.labelKnown') : t('claude.page.labelNew') },
+          h('span.sel-chip-main', h('span.sel-chip-name', k)),
+          h('button.sel-chip-x', { type: 'button', 'aria-label': `${t('selection.remove')} ${k}`, html: icon('close', 11), onclick: () => { set(get().filter((x) => x !== k)); draw(); } }))),
+        field,
+        h('datalist', { id: listId }, [...(labels?.ofType('tag') || [])].slice(0, 300).map((l) => h('option', { value: l.name }))));
+    };
+    draw();
+    return box;
+  }
+
   /** What a suggestion says, editable: in its card and beside the photo in the large view. */
   #body(s, items, { org = true } = {}) {
     const input = (x, field, o) => this.#input(x, field, o);
@@ -274,11 +311,11 @@ export class ClaudePage {
         s.headline ? [h('dt', t('describe.headline')), h('dd', input(s, 'headline', { label: t('describe.headline') }))] : null,
         s.caption ? [h('dt', t('describe.caption')), h('dd', input(s, 'caption', { area: true, label: t('describe.caption') }))] : null,
         s.alt ? [h('dt', t('describe.alt')), h('dd', input(s, 'alt', { area: true, label: t('describe.alt') }))] : null,
-        s.keywords?.length ? [h('dt', t('describe.keywords')), h('dd', input(s, 'keywords', { label: t('describe.keywords'), list: true }))] : null);
+        s.keywords?.length ? [h('dt', { title: t('claude.page.keywordsHint') }, t('claude.page.keywordsAsLabels')), h('dd', this.#keywordChips(s))] : null);
       // its albums and labels, right here (they change at once, as in the info panel)
-      if (org) body = [body, h('div.cld-org', ...labelRows(this.services, items, { title: items[0].name, types: ['album', 'tag'] }))];
+      if (org) body = [body, h('div.cld-org', ...labelRows(this.services, items, { title: items[0].name, types: s.keywords?.length ? ['album'] : ['album', 'tag'] }))];
     } else if (s.kind === 'keywords') {
-      body = h('div.cld-line', h('span.small.muted', tn('common.items', items.length)), input(s, 'keywords', { label: t('describe.keywords'), list: true }));
+      body = h('div.cld-line', h('span.small.muted', [t('claude.page.keywordsAsLabels'), tn('common.items', items.length)].join(' · ')), this.#keywordChips(s));
     } else if (s.kind === 'best') {
       body = h('div.cld-line', h('strong', items[0].name), h('span.small', s.reason),
         s.compared?.length ? h('span.small.muted', tn('claude.page.compared', s.compared.length)) : null);
@@ -326,13 +363,24 @@ export class ClaudePage {
       const to = pages.findIndex((p) => p.i >= was);
       lb.setList(pages.map((p) => p.it), to < 0 ? pages.length - 1 : to);
     };
+    // the first photo of the suggestion before or after the one shown
+    const go = (d) => { const to = (pages[lb.at]?.i ?? 0) + d; const p = pages.findIndex((x) => x.i === to); if (p >= 0) lb.show(p); };
     const panel = (i) => {
       const e = list[pages[i]?.i];
       if (!e) return null;
-      return h('div.cld-lb-sec.cld-lb-review', { 'data-key': e.s.key },
-        h('span.cld-lb-sec-k', `${t('claude.page.reviewTitle')} · ${formatNumber(pages[i].i + 1)} / ${formatNumber(list.length)}`),
-        this.#body(e.s, e.items, { org: false }), // the labels, albums and people are right below
-        this.#acts(e.s, next));
+      return {
+        body: h('div.cld-lb-sec.cld-lb-review', { 'data-key': e.s.key },
+          h('span.cld-lb-sec-k', `${t('claude.page.reviewTitle')} · ${formatNumber(pages[i].i + 1)} / ${formatNumber(list.length)}`),
+          this.#body(e.s, e.items, { org: false })), // the labels, albums and people are right below
+        // the answer at the foot, always in the same place: after looking at everything above
+        foot: h('div.cld-lb-answer', { 'data-key': e.s.key },
+          this.#acts(e.s, next),
+          // to the previous or next suggestion without confirming or refusing this one (what was edited is kept)
+          h('div.cld-lb-skip',
+            h('button.btn.btn-ghost.btn-sm', { type: 'button', 'data-act': 'prevSug', disabled: pages[i].i === 0, onclick: () => go(-1) }, h('span', { html: icon('chevronLeft', 14) }), t('claude.page.prevSuggestion')),
+            h('span', { 'data-slot': 'edit' }),
+            h('button.btn.btn-ghost.btn-sm', { type: 'button', 'data-act': 'nextSug', disabled: pages[i].i >= list.length - 1, onclick: () => go(1) }, t('claude.page.nextSuggestion'), h('span', { html: icon('chevronRight', 14) })))),
+      };
     };
     const caption = (it) => { const e = list[pages.find((p) => p.it === it)?.i]; const v = e ? (this.edits.get(e.s.key)?.headline ?? e.s.headline) : ''; return v || e?.s.name || e?.s.reason || ''; };
     lb = showClaudeLightbox(this.services, pages.map((p) => p.it), first, caption, { panel });

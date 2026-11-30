@@ -439,7 +439,8 @@ export class ClaudeService {
         const it = library.byId.get(Number(x?.id));
         if (!it || it.kind === KIND.video) { skipped++; continue; }
         const ed = editsOf(it);
-        const have = new Set((ed.keywords || []).map(fold));
+        // what it has already, as keywords or as labels
+        const have = new Set([...(ed.keywords || []), ...this.#tagNames(it)].map(fold));
         // asked from here: only the fields the person checked
         const may = (f) => !this.fills || this.fills.has(f);
         const s = {
@@ -654,7 +655,28 @@ export class ClaudeService {
     this.#changed();
   }
 
+  #tagNames(it) {
+    const { labels } = this.services;
+    return [...(labels?.of(it).ids || [])].map((id) => labels.get(id)).filter((l) => l?.type === 'tag').map((l) => l.name);
+  }
+
   // ------------------------------------------------------------------ the review
+  /**
+   * Keywords are also labels: each confirmed keyword is linked to the photos as one of the person's labels (the
+   * one of the same name, whatever the case, or a new one) — written in the files as keywords, seen in Labels.
+   */
+  async #asLabels(ids, keywords) {
+    const { labels } = this.services;
+    if (!ids.length || !keywords.length || !labels) return;
+    const add = [];
+    for (const k of keywords) {
+      const same = labels.ofType('tag').find((l) => fold(l.name) === fold(k));
+      const id = same ? same.id : await labels.save({ type: 'tag', name: k });
+      if (id && !add.includes(id)) add.push(id);
+    }
+    if (add.length) await labels.link({ ids, add });
+  }
+
   /** Confirms a suggestion (as it was edited on the page): written now, the same way as by hand. */
   async confirm(key, edited = {}) {
     const s = this.review.find((x) => x.key === key);
@@ -675,11 +697,13 @@ export class ClaudeService {
         if (kw.length) edits.keywords = [...new Set([...(ed.keywords || []), ...kw])].slice(0, 60);
         if (Object.keys(edits).length) patch.edits = edits;
         if (Object.keys(patch).length) await library.describeGroups([{ ids: [it.id], patch }]);
+        await this.#asLabels([it.id], kw);
       }
     } else if (v.kind === 'keywords') {
       const kw = cleanList(v.keywords, 40);
       const groups = live(v.ids).map((id) => { const ed = editsOf(library.byId.get(id)); return { ids: [id], patch: { edits: { keywords: [...new Set([...(ed.keywords || []), ...kw])].slice(0, 60) } } }; });
       if (groups.length && kw.length) await library.describeGroups(groups);
+      await this.#asLabels(live(v.ids), kw);
     } else if (v.kind === 'album' || v.kind === 'place' || v.kind === 'label') {
       const type = v.kind === 'label' ? 'tag' : v.kind;
       let id = v.kind === 'album' ? v.albumId : v.kind === 'place' ? v.placeId : v.labelId;

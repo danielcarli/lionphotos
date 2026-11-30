@@ -4118,3 +4118,22 @@ html:root:root .selection-bar .limbo-send:hover { background: color-mix(in srgb,
 .cld-lb-marks .mark-btn.is-big { justify-content: center; }
 .cld-lb-review .cld-fields { margin: 0; }
 .cld-lb-review .cld-acts { margin-top: 4px; }
+/* the keywords of a suggestion, as the labels they become (a new one dashed) */
+.cld-kw { gap: 4px; }
+.cld-kw .sel-chip.is-new { border-style: dashed; }
+.cld-kw .ip-tag-input { min-width: 110px; flex: 1; }
+.cld-lb-skip { display: flex; justify-content: space-between; gap: 6px; }
+.cld-lb-skip .btn { gap: 4px; color: var(--text-secondary); }
+.cld-lb-skip .btn span { display: inline-flex; }
+/* the panel of the large view: what scrolls, then the answers fixed at its foot */
+.cld-lb-side { padding: 0; gap: 0; }
+.cld-lb-scroll { flex: 1; min-height: 0; overflow: auto; padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+.cld-lb-foot-panel { flex: none; padding: 12px 14px 14px; border-top: 1px solid var(--border); background: #1a1619; box-shadow: 0 -8px 18px rgba(0, 0, 0, 0.35); display: grid; gap: 8px; }
+.cld-lb-answer { display: grid; gap: 8px; }
+.cld-lb-answer .cld-acts .btn { height: 34px; font-size: 13.5px; }
+.cld-lb-skip { align-items: center; }
+.cld-lb-edit { gap: 5px; color: var(--text-primary); border: 1px solid var(--border-strong); }
+.cld-lb-edit span { display: inline-flex; }
+.cld-lb[hidden] { display: none; }
+.cld-lb-side { overflow: hidden; }
+.cld-lb-main > .ip-resizer { align-self: stretch; }

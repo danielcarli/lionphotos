@@ -24,7 +24,7 @@ Descriptions — only for fields that are empty (each photo says what it already
 - headline: one evocative line (under ~70 characters) that brings up the situation or the experience of the moment, not a list of things and not the place or date alone.
 - caption: 1–3 sentences: what happens, who (only names you were given), where if known.
 - alt (audio description): describe the image itself for someone who cannot see it, in the manner of a professional audio description: the subject and the action first, then the setting, colours, light and composition that matter; only what is visible; no "photo of", no guesses about identity.
-- keywords: 5–15, lower case, singular, in the person's language; reuse their own keywords when they fit.
+- keywords: 5–15, lower case, singular, in the person's language. Confirmed keywords become the person's labels too (and stay in the files as keywords), so reuse their existing labels and keywords when they fit instead of near-duplicates.
 Places: only for photos without one. Use a place they already have (existing_place_id) when it fits; a new name only when none does. If the picture is not enough to know where it is, do not propose a place (or use confidence "low" and say why).
 Albums: group photos that belong together (a session, an event, a theme), with a meaningful name; reuse an existing album (existing_album_id) when it fits.
 Best photos: compare photos of the same session on a contact sheet (the local sharpness is given), and say why one is best.
@@ -141,7 +141,7 @@ const TOOLS = [
   {
     name: 'lionphotos_propose_descriptions',
     title: 'Propose descriptions',
-    description: 'Suggest headline, caption, audio description (alt) and keywords for photos. Only empty fields are taken; keywords are added to the ones a photo has. They go to the review in LionPhotos; nothing is written until the person confirms.',
+    description: 'Suggest headline, caption, audio description (alt) and keywords for photos. Only empty fields are taken; keywords are added to the ones a photo has and become its labels. They go to the review in LionPhotos; nothing is written until the person confirms.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -184,7 +184,7 @@ const TOOLS = [
   {
     name: 'lionphotos_propose_keywords',
     title: 'Propose keywords for many photos',
-    description: 'Suggest keywords shared by many photos (a whole session): they are added to the ones each photo has. Cheaper than describing photo by photo.',
+    description: 'Suggest keywords shared by many photos (a whole session): they are added to the ones each photo has and become their labels. Cheaper than describing photo by photo.',
     inputSchema: {
       type: 'object',
       properties: {

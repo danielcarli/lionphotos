@@ -1713,6 +1713,7 @@ app.whenReady().then(async () => {
         await c1.tool('lionphotos_propose_best', { items: [{ id: notGreat.id, reason: 'a mais nítida' }] });
         await wait(300);
         // what the later checks count is put back afterwards
+        const tagsBefore = await js(`${S}.labels.ofType('tag').map((l) => l.id)`);
         const restore = await js(`(() => { const s = ${S}; return ${JSON.stringify([target.id, ...albumIds, notGreat.id])}.map((id) => { const x = s.library.byId.get(id); return { id, cap: x.cap || '', alt: x.alt || '', ed: x.ed || null, mark: x.mark || 0 }; }); })()`);
         const rv = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const it = s.library.byId.get(${target.id});
@@ -1798,7 +1799,8 @@ app.whenReady().then(async () => {
         // the review seen large: under the title bar; beside the photo the suggestion (editable) with Confirm ·
         // Refuse, which go on to the next one (the last one closes), the marks, the category, labels, albums, people
         const two2 = bare.filter((x) => x.id !== target.id).slice(5, 7).map((x) => x.id);
-        await c1.tool('lionphotos_propose_descriptions', { items: two2.map((id, i) => ({ id, headline: `E2E large ${i}`, caption: 'E2E.' })) });
+        const ed2 = await js(`${S}.library.byId.get(${two2[0]})?.ed || null`);
+        await c1.tool('lionphotos_propose_descriptions', { items: two2.map((id, i) => (i === 0 ? { id, keywords: ['e2e palavra'] } : { id, headline: `E2E large ${i}`, caption: 'E2E.' })) });
         const lbv = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
           document.querySelector('.cld-tabs [data-tab=describe]')?.click(); await wait(300);
           const key = s.claude.review.find((x) => x.kind === 'describe' && x.id === ${two2[0]})?.key;
@@ -1807,17 +1809,39 @@ app.whenReady().then(async () => {
           const r = { top: lb.getBoundingClientRect().top, first: lb.querySelector('.cld-lb-review')?.dataset.key === key,
             fields: lb.querySelectorAll('.cld-lb-review [data-field]').length, marks: lb.querySelectorAll('[data-mark]').length,
             sphere: !!lb.querySelector('.ip-sphere'), rows: [...lb.querySelectorAll('.cld-lb-side .ip-lr')].map((x) => x.dataset.kind).join(',') };
-          lb.querySelector('.cld-lb-review [data-act=no]').click(); await wait(500);
+          // skip and back, nothing written; the keywords as labels (one added in the field)
+          lb.querySelector('[data-act=nextSug]').click(); await wait(500);
+          r.skipped = document.querySelector('.cld-lb-review')?.dataset.key !== key && s.claude.review.some((x) => x.key === key);
+          document.querySelector('[data-act=prevSug]').click(); await wait(500);
+          r.back = document.querySelector('.cld-lb-review')?.dataset.key === key;
+          r.chips = [...document.querySelectorAll('.cld-lb-review .cld-kw .sel-chip-name')].map((x) => x.textContent).join(',');
+          const kf = document.querySelector('.cld-lb-review .cld-kw input'); kf.value = 'e2e outra'; kf.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(100);
+          document.querySelector('.cld-lb-answer [data-act=ok]').click(); await wait(900);
+          const tagsOf = (id) => [...s.labels.of(s.library.byId.get(id)).ids].map((x) => s.labels.get(x)).filter((l) => l?.type === 'tag').map((l) => l.name);
+          r.labels = tagsOf(${two2[0]}).filter((n) => /^e2e/.test(n)).sort().join(',');
+          r.keywords = (JSON.parse(s.library.byId.get(${two2[0]}).ed || '{}').keywords || []).filter((n) => /^e2e/.test(n)).sort().join(',');
           r.next = document.querySelector('.cld-lb-review')?.dataset.key !== key && !!document.querySelector('.cld-lb-review');
           const mk = document.querySelector('.cld-lb [data-mark=ok]'); mk.click(); await wait(400);
           r.marked = s.library.byId.get(Number(document.querySelector('.cld-lb-review').dataset.key.split(':')[1]))?.mark === 2 || document.querySelector('.cld-lb [data-mark=ok]').getAttribute('aria-pressed') === 'true';
           document.querySelector('.cld-lb [data-mark=ok]').click(); await wait(400);
-          document.querySelector('.cld-lb-review [data-act=no]').click(); await wait(500);
+          // the panel is made wider by its edge (here with the keyboard), and the photo is fitted again
+          const side = document.querySelector('.cld-lb-side'), w0 = side.getBoundingClientRect().width;
+          document.querySelector('.cld-lb-main > .ip-resizer').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await wait(200);
+          r.wider = Math.round(side.getBoundingClientRect().width - w0) === 20;
+          document.querySelector('.cld-lb-main > .ip-resizer').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); await wait(100);
+          // Edit: the viewer with its panel over it; closing it comes back to the review
+          document.querySelector('.cld-lb [data-act=edit]').click(); await wait(900);
+          r.edit = s.viewer.isOpen && document.querySelector('.cld-lb').hidden && !!document.querySelector('.viewer .vw-info:not([hidden])');
+          s.viewer.close(); await wait(500);
+          r.editBack = !document.querySelector('.cld-lb').hidden && !!document.querySelector('.cld-lb-answer [data-act=no]');
+          document.querySelector('.cld-lb-answer [data-act=no]').click(); await wait(500);
           r.closed = !document.querySelector('.cld-lb');
           return r; })()`).catch((e) => ({ err: String(e) }));
         res.lbv = lbv;
-        check(lbv.top >= 30 && lbv.first && lbv.fields >= 2 && lbv.marks === 3 && lbv.sphere && lbv.rows === 'tag,album,person' && lbv.next && lbv.marked && lbv.closed,
-          'Claude, a suggestion seen large: under the title bar, its fields with Confirm · Refuse going on to the next one, marks, category, labels, albums and people beside the photo', JSON.stringify(lbv));
+        await js(`${S}.library.describe([${two2[0]}], { edits: { keywords: (JSON.parse(${JSON.stringify(ed2 || '{}')}).keywords || []) } }, { history: false }).then(() => true)`);
+        check(lbv.wider && lbv.edit && lbv.editBack && lbv.skipped && lbv.back && lbv.chips === 'e2e palavra' && lbv.labels === 'e2e outra,e2e palavra' && lbv.keywords === 'e2e outra,e2e palavra'
+          && lbv.top >= 30 && lbv.first && lbv.fields >= 1 && lbv.marks === 3 && lbv.sphere && lbv.rows === 'tag,album,person' && lbv.next && lbv.marked && lbv.closed,
+          'Claude, a suggestion seen large: under the title bar, its fields with Confirm · Refuse going on to the next one (Previous · Skip without writing; Edit opens the viewer and comes back; the panel resizes), keywords as labels (written as keywords too), marks, category, labels, albums and people beside the photo', JSON.stringify(lbv));
         // the confirmed description is not asked again (its fields are no longer empty)
         const again = textOf(await c1.tool('lionphotos_propose_descriptions', { items: [{ id: target.id, caption: 'outra' }] }));
         res.notAgain = /0 suggestion/.test(again);
@@ -1828,6 +1852,8 @@ app.whenReady().then(async () => {
             await s.library.setMark([r.id], r.mark);
           }
           for (const l of [...s.labels.ofType('album'), ...s.labels.ofType('place')]) if (l.name === 'E2E Claude Album' || l.name === 'E2E Serra') await s.labels.remove(l.id);
+          // the labels the confirmed keywords made
+          for (const l of s.labels.ofType('tag')) if (!${JSON.stringify(tagsBefore)}.includes(l.id)) await s.labels.remove(l.id);
           // the analysis records of the test go too (later checks count what is waiting to be written to files)
           const analysed = s.library.items.filter((x) => JSON.parse(x.ed || '{}').analysis).map((x) => x.id);
           if (analysed.length) await s.library.describe(analysed, { edits: { analysis: '' } }, { history: false });

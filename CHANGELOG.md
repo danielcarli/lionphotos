@@ -2,6 +2,19 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.98.0] — 2026-11-30
+
+### Changed
+- **Keywords are labels**: the keywords Claude proposes are shown as label chips (one of your labels, or a new one, dashed), edited with × and a field (Enter or a comma; your labels offered as you type). When confirmed, each becomes one of your labels on the photo — seen in Labels and in search — and is still written in the file as a keyword. Keywords the photo already has as labels are not proposed again, and Claude is told to reuse your labels.
+
+### Added
+- **Previous and Skip** in the review seen large: to the suggestion before or after without confirming or refusing this one; what was edited stays until you answer.
+- **Edit** in the large view: the photo opens in the viewer with its editing panel (adjustments, description, everything); closing it comes back to the review where it was.
+- **The panel beside the photo is resizable**: drag its edge (or ← → on it; a double click puts it back), remembered; the photo is fitted again.
+
+### Changed
+- **The answers stay at the foot of the panel**: Confirm · Refuse, Previous · Edit · Skip are always in the same place at the bottom, after the suggestion, the marks, the category and the labels, which scroll above them.
+
 ## [1.97.0] — 2026-11-30
 
 ### Added

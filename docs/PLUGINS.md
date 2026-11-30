@@ -127,3 +127,32 @@ Installing, removing and exporting change files, so each one asks for the typed 
 other change LionPhotos makes. A plugin cannot reach the computer, the catalog or the network from inside
 LionPhotos; the exported page's JavaScript runs in a browser like any web page, so install plugins only from
 people you trust.
+
+## Plugins that come with LionPhotos
+
+Settings › Plugins lists them apart, under *Come with LionPhotos*: they cannot be removed, and the id `claude` is
+theirs, so a package with that id is refused.
+
+- **Claude** — organizes large collections with Claude. Its tab (after To edit) has the switch *Turn on local
+  integration with the Claude client*, off until turned on. On, LionPhotos opens a local socket (only for this
+  user, with a key in `userData/claude/connection.json`) and the Claude app — or Claude Code — reaches it through
+  a small connector (an MCP server, `src/platform/claude/node/mcpBridge.js`, run by LionPhotos's own program as
+  Node). "Add to the Claude app…" writes that connector into the Claude app's configuration, with the typed code
+  and a copy of the file kept next to it. Claude can read the catalog (albums, projects, places, labels,
+  keywords; dates, cameras, folders — GPS and people's names only when turned on), list the sessions (the same
+  day and folder), look at reduced copies (1,024 px) and contact sheets, and propose descriptions, keywords,
+  albums, places, labels and best photos. Proposals wait on the Claude tab; nothing is written until the person
+  confirms. LionPhotos itself never goes to the network: the Claude app sends what it gets to Anthropic.
+  Each photo Claude analyses gets `lionphotos:Analysis` in its metadata ("Claude · date · LionPhotos version ·
+  client"), written into the file (XMP) with the rest; what Claude saw goes to a local index
+  (`userData/claude/index.json`). A photo is not sent again unless the person asks; questions are answered from
+  the index as text, and the photos found are shown in LionPhotos only. The connector asks Claude not to save or
+  upload the pictures anywhere.
+  "Ask Claude from here" runs the Claude Code installed on the computer (`claude -p`, signed in with the person's
+  account) with the connector only (`--strict-mcp-config`, the LionPhotos tools allowed, shell, files and web
+  refused), in a folder of its own; the request covers the photos chosen on the page (scope `chosen`: the
+  collection, dates, albums, a label or the selection) and fills in only the fields checked there.
+  Claude Code is looked for on the PATH and in the usual places (winget included), then the copy that comes
+  with the Claude app (`claude-code/<version>` in its folder) and with an editor's Claude Code extension; the
+  first one that answers `--version` is used. Without any, the page says so and can copy the same request for
+  the Claude app, where the chosen photos and fields hold until it is cancelled.

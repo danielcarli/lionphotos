@@ -168,7 +168,10 @@ export function metadataSections(s, items, { fileMeta = null, rerender = null } 
 
   const placeSec = collapsible({
     id: 'place', icon: 'pin', title: t('describe.placeTitle'),
-    body: [author, sublocation, h('div.desc-row', city, state, country), keywords, moreBtn, more,
+    body: [author, sublocation, h('div.desc-row', city, state, country), keywords,
+      // that Claude analysed the photo (the Claude plugin): when, with which LionPhotos — it goes into the file too
+      one && editsOf(items[0]).analysis ? h('p.small.muted.ip-analysis', { title: t('describe.analysisHint') }, h('span', { html: icon('claude', 12) }), `${t('describe.analysis')}: ${editsOf(items[0]).analysis}`) : null,
+      moreBtn, more,
       !one ? h('p.small.muted.ip-all', tn('describe.allSelected', total)) : null],
   });
   // closed: who and where — for several, how many have the most common value

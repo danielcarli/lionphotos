@@ -65,9 +65,9 @@ export class ActivitybarPart {
     const btns = tabs.map((p) => {
       const name = textOf(p.shortName) || textOf(p.name);
       return h('button.activity-item.activity-plugin', {
-        title: `${textOf(p.name)} — ${t('plugins.view.tabTitle')}`, 'aria-label': textOf(p.name), 'data-view': `plugin:${p.id}`,
+        title: `${textOf(p.name)} — ${p.builtin ? t(`plugins.builtin.${p.id}.tabTitle`) : t('plugins.view.tabTitle')}`, 'aria-label': textOf(p.name), 'data-view': `plugin:${p.id}`,
         onclick: () => this.plugins.open(p.id),
-      }, p.icon ? h('img.activity-icon.activity-plugin-icon', { src: p.icon, alt: '' }) : h('span.activity-icon', { html: icon('package', 21) }),
+      }, p.icon ? h('img.activity-icon.activity-plugin-icon', { src: p.icon, alt: '' }) : h('span.activity-icon', { html: icon(p.iconName || 'package', 21) }),
       h('span.activity-label', name));
     });
     this.pluginSlot.replaceChildren(...btns);

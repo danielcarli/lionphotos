@@ -1414,6 +1414,6 @@ class LibraryDatabase {
 // the metadata a person can write over the file's (catalog only), with their longest length
 // the basic adjustments, each a whole number from -100 to 100 (exposure: ±2 stops)
 const ADJUST_KEYS = ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'temperature', 'tint', 'vibrance', 'saturation', 'bw', 'bwRed', 'bwGreen', 'bwBlue', 'sharpness', 'texture', 'clarity', 'vignette'];
-const META_EDIT_KEYS = { headline: 300, authorTitle: 120, sublocation: 160, city: 120, state: 80, country: 80, instructions: 500, keywords: 60 };
+const META_EDIT_KEYS = { headline: 300, authorTitle: 120, sublocation: 160, city: 120, state: 80, country: 80, instructions: 500, keywords: 60, analysis: 300 };
 
 module.exports = { ADJUST_KEYS, META_EDIT_KEYS, LibraryDatabase, LIST_KEYS, LIST_JSON, THUMB_VALID, THUMB_FAILED, scanTable, candidateWhere, candidatesSql, candidateArgs, focusOfBoxes };

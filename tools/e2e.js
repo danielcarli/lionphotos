@@ -49,6 +49,13 @@ const updServer = http.createServer((req, res) => {
 }).listen(0, '127.0.0.1');
 process.env.LIONPHOTOS_ALLOW_INSECURE_FOR_TESTS = '1';
 process.env.LIONPHOTOS_UPDATE_METHOD = 'deb';
+// the Claude app's configuration: a stand-in file, with another connector already in it
+const CLAUDE_CONFIG = path.join(OW, 'Claude', 'claude_desktop_config.json');
+fs.mkdirSync(path.dirname(CLAUDE_CONFIG), { recursive: true });
+fs.writeFileSync(CLAUDE_CONFIG, JSON.stringify({ mcpServers: { other: { command: 'other' } }, theme: 'dark' }));
+process.env.LIONPHOTOS_CLAUDE_CONFIG = CLAUDE_CONFIG;
+// "Ask Claude from here": a stand-in for Claude Code (tools/fake-claude-code.js), run the way LionPhotos runs it
+process.env.LIONPHOTOS_CLAUDE_CODE = JSON.stringify([process.execPath, path.join(__dirname, 'fake-claude-code.js')]);
 const UPD_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lionphotos-e2e-downloads-'));
 shell.openPath = async (p) => { UPD.opened.push(p); return ''; };
 shell.openExternal = async (url) => { UPD.external.push(url); };
@@ -1506,13 +1513,13 @@ app.whenReady().then(async () => {
         await ${S}.plugins.setEnabled('simple-gallery', true);
         return { order, title, cards, btn, active, gone, view, stay, pv }; })()`);
       const rm = await op('removePlugin', { id: 'simple-gallery' });
-      const after = await js(`${S}.plugins.refresh().then((l) => l.length)`);
+      const after = await js(`${S}.plugins.refresh().then((l) => l.filter((p) => !p.builtin).length)`);
       await js(`${S}.labels.remove(${aid})`);
       dlg.showOpenDialog = realOpen;
       check(ins.res.ok && listed.includes('simple-gallery@1.0.0'), 'a plugin package installs with the typed code', JSON.stringify({ ok: ins.res.ok, listed }));
       check(ex.res.ok && out && page.cards === ids.length && page.loaded === page.withImage && page.withImage >= ids.length - 1 && page.jpeg && page.zip && page.dark && page.hasCaption && page.alt.includes('Audiodescrição exportada'),
         'export: a new folder with the page, the photos as JPEG, file names, descriptions and audio descriptions, and a .zip of it all', JSON.stringify({ n: ids.length, ...page, files: (page.files || []).slice(0, 2) }));
-      check(tab.order.indexOf('plugin:simple-gallery') === tab.order.indexOf('todo') + 1 && tab.order.indexOf('todo') === tab.order.indexOf('project') + 1 && !!tab.title && tab.cards >= 1 && /1/.test(tab.btn) && tab.active && tab.gone && tab.view === 'project',
+      check(tab.order.indexOf('plugin:claude') === tab.order.indexOf('todo') + 1 && tab.order.indexOf('plugin:simple-gallery') === tab.order.indexOf('todo') + 2 && tab.order.indexOf('todo') === tab.order.indexOf('project') + 1 && !!tab.title && tab.cards >= 1 && /1/.test(tab.btn) && tab.active && tab.gone && tab.view === 'project',
         'an installed plugin has its tab after Projects and To edit, with its page; turned off, the tab goes', JSON.stringify(tab));
       check(tab.stay.at > 0 && tab.stay.after === tab.stay.at && tab.stay.same && tab.stay.off && tab.stay.on, 'in a plugin page, checking a collection keeps the page where it was scrolled', JSON.stringify(tab.stay));
       check(tab.pv.all === tab.pv.total && tab.pv.good === 2 && tab.pv.goodIds === 2 && /2/.test(tab.pv.goodText) && tab.pv.great === 1 && tab.pv.kept && tab.pv.dialog && tab.pv.opened && tab.pv.back && tab.pv.allAgain,
@@ -1609,6 +1616,229 @@ app.whenReady().then(async () => {
         'Name and logo: one’s own in the title bar with “Powered by LionPhotos” beside it (and in the window title); the logo fitted whole; About keeps the credits', JSON.stringify(brand));
       check(brand.back === 'LionPhotos' && brand.backLogo === 'media/logo.svg' && brand.cleared === null && !/Powered/.test(brand.title2), 'Name and logo: “Back to LionPhotos” gives the name and logo back', JSON.stringify(brand));
       check(rm.res.ok && after === 0, 'a plugin is removed (Recycle Bin)', JSON.stringify({ ok: rm.res.ok, error: rm.res.error, after }));
+      // the Claude plugin comes with LionPhotos: its tab in the side bar, and on its page the switch of the local
+      // integration (off). The connector the Claude app starts (LionPhotos's program as Node) answers the
+      // handshake and the tools itself and passes each call to LionPhotos through a local socket that exists
+      // only while the switch is on, with the key in connection.json. Claude reads the catalog, sessions,
+      // reduced copies and contact sheets; what it proposes waits for review and is written only when confirmed.
+      {
+        const netBefore = UPD.requests.length;
+        const { spawn } = require('child_process');
+        const MAIN = globalThis.__lionphotosMain.claude;
+        const connFile = MAIN.connFile;
+        // a Claude client of our own: the connector over stdio, as the Claude app starts it
+        const client = () => {
+          const cmd = MAIN.command;
+          const ch = spawn(cmd.command, cmd.args, { env: { ...process.env, ...cmd.env }, stdio: ['pipe', 'pipe', 'pipe'] });
+          let buf = ''; const waiting = new Map(); let n = 0;
+          ch.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); try { const m = JSON.parse(line); waiting.get(m.id)?.(m); waiting.delete(m.id); } catch { /* not JSON */ } } });
+          const rpc = (method, params) => new Promise((resolve) => { const id = ++n; waiting.set(id, resolve); ch.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); setTimeout(() => { if (waiting.delete(id)) resolve({ timeout: true }); }, 60000); });
+          const tool = async (name, args = {}) => (await rpc('tools/call', { name, arguments: args })).result;
+          return { rpc, tool, close: () => ch.kill() };
+        };
+        const textOf = (r) => (r?.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+        const res = {};
+        res.listed = await js(`${S}.plugins.refresh().then((l) => { const c = l.find((p) => p.id === 'claude'); return !!c && c.builtin && c.enabled && l[0].id === 'claude'; })`);
+        res.tab = await js(`!!document.querySelector('.activitybar [data-view="plugin:claude"]')`);
+        res.noFile = !fs.existsSync(connFile);
+        const c1 = client();
+        const init = await c1.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e-claude', version: '1' } });
+        res.init = init.result?.serverInfo?.name === 'lionphotos' && /audio description/.test(init.result?.instructions || '');
+        res.tools = (await c1.rpc('tools/list', {})).result?.tools?.length;
+        const off = await c1.tool('lionphotos_overview');
+        res.offMsg = off?.isError && /Allow Claude to connect|connection with Claude is off/.test(textOf(off));
+        // the page: the switch, off; turned on with a click
+        const page = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          document.querySelector('.activitybar [data-view="plugin:claude"]').click(); await wait(400);
+          const root = document.querySelector('.cld-bar').parentElement;
+          const r = { label: root.querySelector('.cld-switch')?.textContent, checked: root.querySelector('[data-act=allow]').checked, status: root.querySelector('.cld-status')?.dataset.status };
+          root.querySelector('[data-act=allow]').click(); await wait(700);
+          r.after = document.querySelector('.cld-status')?.dataset.status; r.setup = !!document.querySelector('.cld-setup');
+          return r; })()`);
+        res.page = page;
+        res.file = fs.existsSync(connFile) && (process.platform === 'win32' || (fs.statSync(connFile).mode & 0o077) === 0);
+        // a wrong key is refused
+        res.refused = await new Promise((resolve) => {
+          const info = JSON.parse(fs.readFileSync(connFile, 'utf8'));
+          const sock = require('net').connect(info.path, () => sock.write(JSON.stringify({ hello: true, token: 'x'.repeat(64) }) + '\n'));
+          sock.on('data', (d) => { resolve(/"ok":false/.test(String(d))); sock.destroy(); });
+          sock.on('error', () => resolve(false));
+        });
+        // Claude reads the catalog
+        const ov = await c1.tool('lionphotos_overview');
+        let overview = {}; try { overview = JSON.parse(textOf(ov)); } catch { /* not JSON */ }
+        res.overview = { lang: overview.language, photos: overview.collection?.photos, sessions: overview.collection?.sessions };
+        await wait(200);
+        res.connected = await js(`document.querySelector('.cld-status')?.dataset.status`);
+        const ses = JSON.parse(textOf(await c1.tool('lionphotos_list_sessions', { limit: 50 })));
+        const big = ses.sessions.find((x) => x.sample_ids.length >= 3) || ses.sessions[0];
+        const sheet = await c1.tool('lionphotos_contact_sheet', { ids: big.sample_ids.slice(0, 6) });
+        const img = (sheet?.content || []).find((c) => c.type === 'image');
+        res.sheet = !!img && img.mimeType === 'image/jpeg' && img.data.startsWith('/9j/') && /"sharpness":\d+/.test(textOf(sheet));
+        const unseen = JSON.parse(textOf(await c1.tool('lionphotos_list_sessions', { only_unseen: true, limit: 100 })));
+        res.unseen = unseen.total_sessions === ses.total_sessions - 1;
+        const photos = await c1.tool('lionphotos_get_photos', { ids: big.sample_ids.slice(0, 2) });
+        res.photos = (photos?.content || []).filter((c) => c.type === 'image').length;
+        // the analysis is recorded in the photo's metadata (it goes into the file) and in the local index; the same
+        // photo is not sent again unless asked (reanalyze); what Claude saw is kept here, and questions later are
+        // answered from it as text, with the photos found shown on the screen only
+        const two = big.sample_ids.slice(0, 2);
+        res.record = await js(`(() => { const s = ${S}; return ${JSON.stringify(two)}.map((id) => JSON.parse(s.library.byId.get(id).ed || '{}').analysis || ''); })()`);
+        const again1 = await c1.tool('lionphotos_get_photos', { ids: two });
+        res.noRepeat = !(again1?.content || []).some((c) => c.type === 'image') && /Already analysed/.test(textOf(again1));
+        const forced = await c1.tool('lionphotos_get_photos', { ids: two.slice(0, 1), reanalyze: true });
+        res.reanalyze = (forced?.content || []).filter((c) => c.type === 'image').length === 1;
+        await c1.tool('lionphotos_record_analysis', { items: [{ id: two[0], seen: 'Uma mulher de vestido vermelho atravessa a faixa de pedestres, vista de cima.', keywords: ['faixa', 'vestido vermelho'] }] });
+        const found = await c1.tool('lionphotos_search_index', { query: 'vestido vermelho' });
+        let fj = {}; try { fj = JSON.parse(textOf(found)); } catch { /* not JSON */ }
+        res.search = { total: fj.total, first: fj.photos?.[0]?.id === two[0], noImage: !(found?.content || []).some((c) => c.type === 'image'), shownFlag: fj.shown_to_the_person_in_lionphotos };
+        await wait(400);
+        res.shown = await js(`(() => ({ view: ${S}.layout.activeView, n: document.querySelector('.cld-shown')?.dataset.shown, index: document.querySelector('[data-index]')?.dataset.index }))()`);
+        const sp = await c1.tool('lionphotos_show_photos', { ids: big.sample_ids.slice(0, 3), title: 'Pedido de teste' });
+        res.showTool = /nothing was sent/.test(textOf(sp)) && await js(`document.querySelector('.cld-shown')?.dataset.shown === '3'`);
+        const fileInfo = await js(`${S}.host.library.details(${two[0]})`).catch(() => null);
+        res.analysisInfo = !!fileInfo;
+        // what to propose: photos without a description, without a place, not marked great
+        const list = JSON.parse(textOf(await c1.tool('lionphotos_list_photos', { scope: 'without_description', limit: 100 }))).photos;
+        const bare = list.filter((x) => !x.has.headline && !x.has.caption);
+        const target = bare[0]; const albumIds = bare.slice(1, 4).map((x) => x.id);
+        const noPlace = bare.filter((x) => !x.place).slice(0, 2).map((x) => x.id);
+        const notGreat = bare.find((x) => x.mark !== 'great' && x.id !== target.id);
+        const pd = await c1.tool('lionphotos_propose_descriptions', { items: [{ id: target.id, headline: 'Entre colunas, a serra ao fundo', caption: 'Uma tarde na varanda.', alt: 'Uma mulher de vestido longo caminha por uma varanda de colunas claras.', keywords: ['varanda', 'colunas'] }] });
+        res.proposedText = /Nothing is written until the person confirms/.test(textOf(pd));
+        await c1.tool('lionphotos_propose_albums', { albums: [{ name: 'E2E Claude Album', photo_ids: albumIds, description: 'Feito pelo Claude', reason: 'mesma sessão' }] });
+        await c1.tool('lionphotos_propose_places', { items: [{ photo_ids: noPlace, place: 'E2E Serra', confidence: 'medium', reason: 'paisagem' }] });
+        await c1.tool('lionphotos_propose_labels', { items: [{ photo_ids: albumIds.slice(0, 1), label: 'E2E Rejected Label' }] });
+        await c1.tool('lionphotos_propose_keywords', { items: [{ photo_ids: albumIds.slice(0, 2), keywords: ['sessao-e2e'] }] });
+        await c1.tool('lionphotos_propose_best', { items: [{ id: notGreat.id, reason: 'a mais nítida' }] });
+        await wait(300);
+        // what the later checks count is put back afterwards
+        const restore = await js(`(() => { const s = ${S}; return ${JSON.stringify([target.id, ...albumIds, notGreat.id])}.map((id) => { const x = s.library.byId.get(id); return { id, cap: x.cap || '', alt: x.alt || '', ed: x.ed || null, mark: x.mark || 0 }; }); })()`);
+        const rv = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const it = s.library.byId.get(${target.id});
+          const r = { before: it.cap || '', tabs: [...document.querySelectorAll('.cld-tabs [data-tab]')].map((b) => b.dataset.tab + ':' + b.textContent.replace(/\\D+/g, '')).join(',') };
+          // a description edited, then confirmed
+          const card = document.querySelector('.cld-card[data-key="describe:${target.id}"]');
+          const cap = card.querySelector('[data-field=caption]'); cap.value = 'Uma tarde na varanda (editada).'; cap.dispatchEvent(new Event('input'));
+          card.querySelector('[data-act=ok]').click(); await wait(400);
+          r.cap = it.cap; r.alt = it.alt; r.kw = (JSON.parse(it.ed || '{}').keywords || []).join(',');
+          const open = async (tab) => { document.querySelector('.cld-tabs [data-tab=' + tab + ']').click(); await wait(150); };
+          await open('album'); document.querySelector('.cld-card [data-act=ok]').click(); await wait(500);
+          const al = s.labels.ofType('album').find((l) => l.name === 'E2E Claude Album');
+          r.album = al ? s.library.items.filter((x) => s.labels.of(x).ids.has(al.id)).length : 0;
+          await open('place'); document.querySelector('.cld-card [data-act=ok]').click(); await wait(500);
+          const pl = s.labels.ofType('place').find((l) => l.name === 'E2E Serra');
+          r.place = pl ? s.library.items.filter((x) => s.labels.of(x).ids.has(pl.id)).length : 0;
+          await open('label'); document.querySelector('.cld-card [data-act=no]').click(); await wait(300);
+          r.noLabel = !s.labels.ofType('tag').some((l) => l.name === 'E2E Rejected Label');
+          await open('keywords'); document.querySelector('[data-act=all]').click(); await wait(500);
+          r.kwGroup = ${JSON.stringify(albumIds.slice(0, 2))}.every((id) => (JSON.parse(s.library.byId.get(id).ed || '{}').keywords || []).includes('sessao-e2e'));
+          await open('best'); document.querySelector('.cld-card [data-act=ok]').click(); await wait(400);
+          r.great = s.library.byId.get(${notGreat.id}).mark === 1;
+          r.left = s.claude.review.length; r.empty = !!document.querySelector('.cld-empty');
+          r.progress = document.querySelector('.cld-progress')?.dataset.seen;
+          // a photo of a card enlarged, under the bordeaux bar
+          return r; })()`);
+        res.review = rv;
+        // asked from LionPhotos itself: the scope (dates of a session not analysed yet), what to fill in (no audio
+        // description, no albums), Claude Code run with only the LionPhotos tools, its steps on the page
+        const other = ses.sessions.find((x) => x.session !== big.session && x.photos >= 2 && x.date);
+        const here = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const box = () => document.querySelector('.cld-ask-box');
+          for (let i = 0; i < 40 && !/test/.test(box()?.querySelector('.cld-ask-hint')?.textContent || ''); i++) await wait(100);
+          const r = { hint: box().querySelector('.cld-ask-hint').textContent };
+          box().querySelector('[data-scope=dates]').click(); await wait(150);
+          for (const k of ['from', 'to']) { const i = box().querySelector('[data-act=' + k + ']'); i.value = ${JSON.stringify(other.date)}; i.dispatchEvent(new Event('change')); await wait(80); }
+          r.count = Number(box().querySelector('[data-count]').dataset.count);
+          for (const k of ['alt', 'albums']) { box().querySelector('[data-fill=' + k + '] input').click(); await wait(50); }
+          box().querySelector('[data-act=ask]').click();
+          for (let i = 0; i < 150 && box().dataset.ask !== 'done' && box().dataset.ask !== 'failed'; i++) await wait(100);
+          r.state = box().dataset.ask; r.text = box().querySelector('.cld-job-text')?.textContent || '';
+          r.error = box().querySelector('.cld-job-error')?.textContent || '';
+          const d = s.claude.review.filter((x) => x.kind === 'describe');
+          r.described = d.length; r.noAlt = d.every((x) => !x.alt); r.headline = d.every((x) => x.headline === 'Fake headline');
+          r.noAlbum = !s.claude.review.some((x) => x.kind === 'album');
+          r.notes = [...s.claude.index.values()].filter((x) => x.notes === 'Fake: a test session.').length;
+          for (const x of [...s.claude.review]) s.claude.reject(x.key);
+          return r; })()`);
+        res.here = here;
+        check(/Claude Code test/.test(here.hint) && here.count >= other.photos && here.state === 'done' && /Analysed 2 photos/.test(here.text) && /Not asked for/.test(here.text)
+          && here.described === 2 && here.noAlt && here.headline && here.noAlbum && here.notes === 2,
+        'asked from LionPhotos: the scope chosen (dates), the fields checked (no audio description, no albums), Claude Code run with the LionPhotos tools only, its steps and summary on the page', JSON.stringify({ ...here, date: other.date, photos: other.photos }));
+        // without Claude Code: said plainly (a warning with what to do), "Ask Claude" disabled with the reason
+        // next to it; the request can be copied for the Claude app instead (its photos and fields then hold for
+        // the app's conversation, until cancelled); a request that needs a sign-in offers to open Claude Code
+        const noCode = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const box = () => document.querySelector('.cld-ask-box');
+          const host = s.claude.host; s.claude.host = { ...host, claude: { ...host.claude, findCode: async () => ({ found: false }) } };
+          s.claude.job = null; await s.claude.findCode(); s.claude.host = host; document.querySelector('[data-scope=all]')?.click(); await wait(250);
+          const ask = box().querySelector('[data-act=ask]');
+          const r = { alert: !!box().querySelector('.cld-alert[data-code=missing]'), title: box().querySelector('.cld-alert-title')?.textContent || '',
+            cmd: box().querySelector('.cld-alert-cmd code')?.textContent || '', disabled: ask.disabled, why: ask.title, whyLine: box().querySelector('[data-why]')?.dataset.why,
+            findAgain: !!box().querySelector('.cld-alert [data-act=findAgain]') };
+          try { navigator.clipboard.writeText = async (x) => { r.copied = x; }; } catch {}
+          box().querySelector('[data-act=prepare]').click(); await wait(200);
+          r.prepared = Number(box().querySelector('[data-prepared]')?.dataset.prepared || 0);
+          r.chosen = s.claude.chosen?.length || 0; r.fills = [...(s.claude.fills || [])].sort().join(',');
+          r.prompt = s.claude.promptFor([...s.claude.fills], 50, { app: true });
+          s.claude.job = { running: false, steps: 1, tools: [], texts: [], result: null, error: 'signIn' }; await s.claude.findCode(); await wait(250);
+          r.signIn = !!box().querySelector('[data-act=signIn]');
+          s.claude.job = null; await s.claude.findCode(); await wait(100);
+          return r; })()`);
+        const appAlbum = textOf(await c1.tool('lionphotos_propose_albums', { albums: [{ name: 'E2E Not Asked', photo_ids: [target.id] }] }));
+        const appList = JSON.parse(textOf(await c1.tool('lionphotos_list_photos', { scope: 'chosen', limit: 5 })) || '{}');
+        noCode.appRefused = /Not asked for/.test(appAlbum); noCode.appList = appList.total ?? appList.photos?.length;
+        noCode.cancelled = await js(`(async () => { const s = ${S}; document.querySelector('[data-act=unprepare]').click(); await new Promise((r) => setTimeout(r, 150));
+          return !s.claude.prepared && !s.claude.fills && !document.querySelector('[data-prepared]'); })()`);
+        res.noCode = noCode;
+        check(noCode.alert && /not found/.test(noCode.title) && /claude\.ai\/install/.test(noCode.cmd) && noCode.disabled && /not found/.test(noCode.why) && noCode.whyLine === 'noCode' && noCode.findAgain
+          && noCode.prepared > 0 && noCode.chosen === noCode.prepared && /scope: "chosen"/.test(noCode.copied || '') && !/nobody can answer/.test(noCode.prompt) && !/albums|alt/.test(noCode.fills)
+          && noCode.appRefused && noCode.appList > 0 && noCode.cancelled && noCode.signIn,
+        'without Claude Code: a warning says so with what to do, "Ask Claude" says why it is off; the request can be copied for the Claude app (its photos and fields hold until cancelled); a request that needs a sign-in offers to open Claude Code', JSON.stringify({ ...noCode, prompt: undefined, copied: (noCode.copied || '').slice(0, 80) }));
+        // the confirmed description is not asked again (its fields are no longer empty)
+        const again = textOf(await c1.tool('lionphotos_propose_descriptions', { items: [{ id: target.id, caption: 'outra' }] }));
+        res.notAgain = /0 suggestion/.test(again);
+        await js(`(async () => { const s = ${S};
+          for (const r of ${JSON.stringify(restore)}) {
+            const ed = JSON.parse(r.ed || '{}');
+            await s.library.describe([r.id], { caption: r.cap, alt: r.alt, edits: { headline: ed.headline || '', keywords: ed.keywords || [] } }, { history: false });
+            await s.library.setMark([r.id], r.mark);
+          }
+          for (const l of [...s.labels.ofType('album'), ...s.labels.ofType('place')]) if (l.name === 'E2E Claude Album' || l.name === 'E2E Serra') await s.labels.remove(l.id);
+          // the analysis records of the test go too (later checks count what is waiting to be written to files)
+          const analysed = s.library.items.filter((x) => JSON.parse(x.ed || '{}').analysis).map((x) => x.id);
+          if (analysed.length) await s.library.describe(analysed, { edits: { analysis: '' } }, { history: false });
+          return true; })()`);
+        // adding LionPhotos to the Claude app (typed code): the other connector stays; a copy is kept
+        const add = await op('claudeAddToApp', {});
+        const cfg = JSON.parse(fs.readFileSync(CLAUDE_CONFIG, 'utf8'));
+        res.add = add.res.ok && cfg.mcpServers.other?.command === 'other' && cfg.theme === 'dark' && cfg.mcpServers.lionphotos?.env?.ELECTRON_RUN_AS_NODE === '1'
+          && cfg.mcpServers.lionphotos.args.includes('--connect') && fs.existsSync(CLAUDE_CONFIG + '.bak');
+        // turned off: the door closes
+        await js(`(async () => { document.querySelector('[data-act=allow]').click(); await new Promise((r) => setTimeout(r, 500)); return true; })()`);
+        res.closed = !fs.existsSync(connFile);
+        const after = await c1.tool('lionphotos_overview');
+        res.closedMsg = !!after?.isError;
+        c1.close();
+        // the plugin turned off in Settings: the tab goes
+        await js(`${S}.plugins.setEnabled('claude', false)`); await wait(200);
+        res.tabOff = await js(`!document.querySelector('.activitybar [data-view="plugin:claude"]')`);
+        await js(`${S}.plugins.setEnabled('claude', true)`); await wait(200);
+        check(res.listed && res.tab && res.noFile && res.init && res.tools === 14 && res.offMsg && /Turn on local integration with the Claude client/.test(res.page.label || '') && res.page.checked === false
+          && res.page.status === 'off' && res.page.after === 'waiting' && res.page.setup && res.file && res.refused,
+        'the Claude plugin: its tab in the side bar; the local integration off until its switch is turned on; the connector answers and refuses a wrong key', JSON.stringify({ ...res, review: undefined }));
+        check(res.record.every((r) => /^Claude · \d{4}-\d\d-\d\d \d\d:\d\d · LionPhotos \d+\.\d+\.\d+ · e2e-claude$/.test(r)) && res.noRepeat && res.reanalyze
+          && res.search.total >= 1 && res.search.first && res.search.noImage && res.search.shownFlag && res.shown.view === 'plugin' && Number(res.shown.n) >= 1 && Number(res.shown.index) >= 2 && res.showTool,
+        'each analysis is recorded in the photo\'s metadata (Claude, date, LionPhotos version) and in the local index; a photo is not sent again unless asked; questions are answered from the index as text, the photos shown on the screen only',
+        JSON.stringify({ record: res.record, noRepeat: res.noRepeat, reanalyze: res.reanalyze, search: res.search, shown: res.shown, showTool: res.showTool }));
+        check(res.overview.lang === 'en' && res.overview.photos > 10 && res.overview.sessions > 2 && res.connected === 'connected' && res.sheet && res.unseen && res.photos === 2,
+          'Claude reads the catalog through the connector: overview, sessions, a contact sheet (sessions seen are remembered), reduced copies', JSON.stringify({ overview: res.overview, connected: res.connected, sheet: res.sheet, unseen: res.unseen, photos: res.photos }));
+        check(res.proposedText && rv.before === '' && /describe:1/.test(rv.tabs) && /album:1/.test(rv.tabs) && rv.cap === 'Uma tarde na varanda (editada).' && /varanda/.test(rv.alt || '') && /varanda,colunas/.test(rv.kw)
+          && rv.album === 3 && rv.place === 2 && rv.noLabel && rv.kwGroup && rv.great && rv.left === 0 && rv.empty && res.notAgain,
+        'what Claude proposes waits for review; confirmed (edited or not) it is written — description, album created with its photos, place, keywords, Great; rejected, nothing', JSON.stringify({ ...rv, notAgain: res.notAgain }));
+        check(res.add && res.closed && res.closedMsg && res.tabOff && UPD.requests.length === netBefore,
+          'LionPhotos is added to the Claude app with the typed code (the other connectors stay, a copy is kept); off, the door closes; LionPhotos itself goes to no network', JSON.stringify({ add: res.add, closed: res.closed, closedMsg: res.closedMsg, tabOff: res.tabOff, requests: UPD.requests.length - netBefore }));
+      }
       // a plugin can give the app its name and logo (plugin.json "brand"): shown while it is on and one's own is
       // empty; one's own goes before it; "Back to LionPhotos" leaves it; turning the plugin off takes it away
       {

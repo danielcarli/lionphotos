@@ -27,6 +27,8 @@ const FIELDS = [
   { key: 'country', xmp: 'photoshop:Country', kind: 'text', iim: 101 },
   { key: 'keywords', xmp: 'dc:subject', kind: 'bag', iim: 25 },
   { key: 'instructions', xmp: 'photoshop:Instructions', kind: 'text', iim: 40 },
+  // that Claude analysed the photo, when, and with which LionPhotos (the Claude plugin): LionPhotos's own property
+  { key: 'analysis', xmp: 'lionphotos:Analysis', kind: 'text' },
   // the person's mark as the rating Lightroom and Bridge show: great 5 stars, OK 3, to delete -1 (rejected)
   { key: 'rating', xmp: 'xmp:Rating', kind: 'text' },
 ];
@@ -35,6 +37,7 @@ const NS = {
   photoshop: 'http://ns.adobe.com/photoshop/1.0/',
   Iptc4xmpCore: 'http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/',
   xmp: 'http://ns.adobe.com/xap/1.0/',
+  lionphotos: 'http://ns.lionphotos.app/1.0/',
 };
 const XMP_HEAD = 'http://ns.adobe.com/xap/1.0/\0';
 const XMP_EXT_HEAD = 'http://ns.adobe.com/xmp/extension/\0';

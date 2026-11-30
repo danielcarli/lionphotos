@@ -319,6 +319,7 @@ function xmpMeta(input) {
     countryCode: one('Iptc4xmpCore:CountryCode') || one('Iptc4xmpExt:CountryCode'),
     sublocation: one('Iptc4xmpCore:Location') || one('Iptc4xmpExt:Sublocation'),
     instructions: one('photoshop:Instructions'),
+    analysis: one('lionphotos:Analysis'),
     usageTerms: list('xmpRights:UsageTerms')[0] || null,
     authorTitle: one('photoshop:AuthorsPosition'),
     jobId: one('photoshop:TransmissionReference'),

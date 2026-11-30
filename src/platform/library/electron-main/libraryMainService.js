@@ -110,7 +110,12 @@ class LibraryMainService {
       return rows.map((r) => ({ ...r, source: where.get(r.path) || null }));
     });
     ipc.handle('library:contentVectors', (_e, mediaIds) => this.db.contentVectors(Array.isArray(mediaIds) ? mediaIds.map(Number).filter(Number.isInteger) : []));
-    ipc.handle('library:similarFeatures', (_e, mediaIds) => this.db.similarFeatures(Array.isArray(mediaIds) ? mediaIds.map(Number).filter(Number.isInteger) : []));
+    // what the photos look like (stacks, similar photos): read on the reading thread — at launch, thousands of
+    // them on a cold disk kept the main process (and so the window's resizing) busy for a moment
+    ipc.handle('library:similarFeatures', (_e, mediaIds) => {
+      const ids = Array.isArray(mediaIds) ? mediaIds.map(Number).filter(Number.isInteger) : [];
+      return this.reader.similarFeatures(ids).catch(() => this.db.similarFeatures(ids));
+    });
     ipc.handle('library:saveSimilarFeatures', (_e, rows) => this.db.saveSimilarFeatures(Array.isArray(rows) ? rows.map((r) => ({ id: Number(r?.id), data: r?.data })) : []));
     ipc.handle('library:similarChoices', () => (this.rootId ? this.db.similarChoices(this.rootId) : { apart: [], best: [], stacks: [] }));
     ipc.handle('library:similarApart', (_e, pairs, apart) => this.db.setSimilarApart(Array.isArray(pairs) ? pairs.filter(Array.isArray).map((p) => p.map(Number)) : [], apart !== false));

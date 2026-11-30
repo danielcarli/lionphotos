@@ -160,6 +160,24 @@ contextBridge.exposeInMainWorld('host', {
     onRender: on('plugins:render'),
     rendered: (req, res) => ipcRenderer.invoke('plugins:rendered', req, res),
   },
+  // the Claude plugin: the local integration with the Claude app (its tool calls are answered by the window;
+  // nothing is written until the person confirms on the Claude page)
+  claude: {
+    state: () => ipcRenderer.invoke('claude:state'),
+    setAllowed: (on) => ipcRenderer.invoke('claude:setAllowed', on),
+    result: (req, res) => ipcRenderer.invoke('claude:result', req, res),
+    load: (what) => ipcRenderer.invoke('claude:load', what),
+    save: (what, data) => ipcRenderer.invoke('claude:save', what, data),
+    openConfigFolder: () => ipcRenderer.invoke('claude:openConfigFolder'),
+    // asking Claude from LionPhotos (the Claude Code installed on this computer)
+    findCode: () => ipcRenderer.invoke('claude:findCode'),
+    run: (prompt) => ipcRenderer.invoke('claude:run', prompt),
+    stop: () => ipcRenderer.invoke('claude:stop'),
+    signIn: () => ipcRenderer.invoke('claude:signIn'),
+    onRunEvent: on('claude:runEvent'),
+    onCall: on('claude:call'),
+    onStatus: on('claude:status'),
+  },
   // "Open with": the programs of this computer for the selected files (by id; programs by key)
   openWith: {
     apps: (ids) => ipcRenderer.invoke('openWith:apps', ids),

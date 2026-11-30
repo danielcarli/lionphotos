@@ -25,7 +25,7 @@ const { xmpMeta, readMetadata, searchTags, META_VERSION } = require('../node/met
 const { META_EDIT_KEYS } = require('../node/libraryDatabase');
 
 /** The fields kept in step: the catalog's side, and the sidecar's. */
-const KEYS = ['author', 'caption', 'alt', 'headline', 'authorTitle', 'sublocation', 'city', 'state', 'country', 'keywords', 'instructions', 'mark'];
+const KEYS = ['author', 'caption', 'alt', 'headline', 'authorTitle', 'sublocation', 'city', 'state', 'country', 'keywords', 'instructions', 'analysis', 'mark'];
 const MAX_SIDECAR = 4 * 1024 * 1024;
 const TICK_MS = 2000;
 const CHECK_EVERY_MS = 60 * 1000;
@@ -54,7 +54,7 @@ function catalogFields(r) {
     author: r.credit || '', caption: r.caption || '', alt: r.alt_text || '',
     headline: ed.headline || '', authorTitle: ed.authorTitle || '', sublocation: ed.sublocation || '', city: ed.city || '',
     state: ed.state || '', country: ed.country || '', keywords: Array.isArray(ed.keywords) ? ed.keywords : [], instructions: ed.instructions || '',
-    mark: r.mark || 0,
+    analysis: ed.analysis || '', mark: r.mark || 0,
   };
 }
 /** What a sidecar says, as the same fields. */
@@ -64,7 +64,7 @@ function sidecarFields(text) {
   return {
     author: x.author || '', caption: x.description || '', alt: x.altText || '', headline: x.headline || '',
     authorTitle: x.authorTitle || '', sublocation: x.sublocation || '', city: x.city || '', state: x.state || '',
-    country: x.country || '', keywords: x.keywords || [], instructions: x.instructions || '', mark: markOfRating(x.rating),
+    country: x.country || '', keywords: x.keywords || [], instructions: x.instructions || '', analysis: x.analysis || '', mark: markOfRating(x.rating),
   };
 }
 /** The sidecar of a photo: the one there (photo.xmp, else photo.CR3.xmp), else photo.xmp. */

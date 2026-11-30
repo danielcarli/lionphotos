@@ -125,22 +125,38 @@ export async function showExportDialog(s, { labelIds = [], type = '', pluginId =
 }
 
 /** The Plugins part of Settings: the installed ones (on/off, remove) and "Install a plugin…". */
-export function pluginsSettings(s) {
+export function pluginsSettings(s, { close } = {}) {
   const { plugins } = s;
   const box = h('div.set-plugins');
+  const sw = (p) => h('label.switch-label', { title: p.enabled ? t('plugins.disable') : t('plugins.enable') },
+    h('input', { type: 'checkbox', checked: p.enabled, 'aria-label': textOf(p.name), onchange: (e) => plugins.setEnabled(p.id, e.target.checked).then(draw) }));
+  // one that comes with LionPhotos: its text in the window's language; nothing to remove
+  const builtin = (p) => h('li.set-plugin.is-builtin', { 'data-plugin': p.id },
+    h('span.exp-plugin-icon.is-builtin', { html: icon(p.iconName || 'package', 18) }),
+    h('span.set-plugin-text',
+      h('span.set-plugin-name', h('strong', textOf(p.name)), p.demo ? h('span.set-plugin-badge', t('plugins.builtin.demo')) : null),
+      h('span.small.muted', t(`plugins.builtin.${p.id}.description`)),
+      h('span.small.muted', t('plugins.builtin.byLionPhotos')),
+      p.enabled ? h('span.small.set-plugin-on', t('plugins.builtin.onHint', { name: textOf(p.name) }),
+        h('button.link-button', { type: 'button', onclick: () => { close?.(); plugins.open(p.id); } }, t('plugins.builtin.open'))) : null),
+    sw(p));
   const draw = () => {
+    const own = plugins.plugins.filter((p) => p.builtin);
+    const installed = plugins.plugins.filter((p) => !p.builtin);
     box.replaceChildren(
       h('div.set-plugins-head', h('div.set-text', h('div.set-label', t('plugins.title')), h('div.set-hint', t('plugins.hint'))),
         h('button.btn.btn-secondary.btn-sm', { onclick: () => plugins.install().then(draw) }, h('span', { html: icon('plus', 13) }), t('plugins.install'))),
-      plugins.plugins.length
-        ? h('ul.set-plugin-list', plugins.plugins.map((p) => h('li.set-plugin',
+      own.length ? h('div.set-plugin-group', t('plugins.builtin.group')) : null,
+      own.length ? h('ul.set-plugin-list', own.map(builtin)) : null,
+      own.length ? h('div.set-plugin-group', t('plugins.builtin.installedGroup')) : null,
+      installed.length
+        ? h('ul.set-plugin-list', installed.map((p) => h('li.set-plugin',
           p.icon ? h('img.exp-plugin-icon', { src: p.icon, alt: '' }) : h('span.exp-plugin-icon', { html: icon('package', 18) }),
           h('span.set-plugin-text', h('strong', textOf(p.name)), h('span.muted.small', `${p.version}${p.author ? ' · ' + p.author : ''}`),
             textOf(p.description) ? h('span.small.muted', textOf(p.description)) : null,
             // it gives the app its name and logo while it is on (Settings › Name and logo can put one's own over it)
             p.brand ? h('span.small.muted', textOf(p.brand.name) ? t('plugins.givesBrand', { name: textOf(p.brand.name) }) : t('plugins.givesLogo')) : null),
-          h('label.switch-label', { title: p.enabled ? t('plugins.disable') : t('plugins.enable') },
-            h('input', { type: 'checkbox', checked: p.enabled, 'aria-label': textOf(p.name), onchange: (e) => plugins.setEnabled(p.id, e.target.checked).then(draw) })),
+          sw(p),
           h('button.icon-button.danger', { title: t('plugins.remove'), 'aria-label': t('plugins.remove'), html: icon('trash', 14), onclick: () => plugins.remove(p.id).then(draw) }))))
         : h('p.small.muted', t('plugins.noneInstalled')));
   };

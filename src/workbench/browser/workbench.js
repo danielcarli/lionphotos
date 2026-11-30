@@ -39,6 +39,7 @@ import { FacesService } from '../services/faces/browser/facesService.js';
 import { SimilarService } from '../contrib/similar/similarService.js';
 import { BackupView } from '../contrib/backup/backupView.js';
 import { PluginsService, textOf } from '../services/plugins/browser/pluginsService.js';
+import { ClaudeService } from '../services/claude/browser/claudeService.js';
 import { UpdateService } from '../services/update/browser/updateService.js';
 import { PluginView } from '../contrib/plugins/pluginView.js';
 import { BackupService } from '../services/backup/browser/backupService.js';
@@ -78,6 +79,10 @@ services.backup = new BackupService(services);
 services.portable = new PortableService(services);
 services.xmp = new XmpSyncService(services);
 services.plugins = new PluginsService(services);
+// the Claude plugin: what Claude asks through the local integration, and what it proposes for review
+services.claude = new ClaudeService(services);
+// photos Claude asks to show (a search, an answer): its tab comes into view with them
+services.claude.onDidShow = () => { if (services.plugins.tabs.some((p) => p.id === 'claude')) services.plugins.open('claude'); };
 // a plugin turned on can give the app its name and logo (plugin.json "brand"): the first one that does
 const pluginBrand = () => {
   const p = services.plugins.plugins.find((x) => x.enabled && x.brand);

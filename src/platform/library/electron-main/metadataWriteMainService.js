@@ -37,7 +37,7 @@ function fieldsOf(r) {
   const f = {
     author: r.credit || undefined, caption: r.caption || undefined, alt: r.alt_text || undefined,
     headline: ed.headline, authorTitle: ed.authorTitle, sublocation: ed.sublocation, city: ed.city, state: ed.state,
-    country: ed.country, keywords: Array.isArray(ed.keywords) && ed.keywords.length ? ed.keywords : undefined, instructions: ed.instructions,
+    country: ed.country, keywords: Array.isArray(ed.keywords) && ed.keywords.length ? ed.keywords : undefined, instructions: ed.instructions, analysis: ed.analysis,
     // the mark, as a rating (no mark: the file's rating is left as it is)
     rating: { 1: 5, 2: 3, 3: -1 }[r.mark] ?? undefined,
   };
@@ -48,7 +48,7 @@ function fieldsOf(r) {
 // the order the fields are shown in, with the label each one has in the Describe tab
 const FIELD_LABELS = [['headline', 'describe.headline'], ['caption', 'describe.caption'], ['alt', 'describe.alt'], ['keywords', 'describe.keywords'],
   ['author', 'describe.author'], ['authorTitle', 'describe.authorTitle'], ['sublocation', 'describe.sublocation'], ['city', 'describe.city'],
-  ['state', 'describe.state'], ['country', 'describe.country'], ['instructions', 'describe.instructions'], ['rating', 'marks.label']];
+  ['state', 'describe.state'], ['country', 'describe.country'], ['instructions', 'describe.instructions'], ['analysis', 'describe.analysis'], ['rating', 'marks.label']];
 const RATING_NAMES = { 5: 'marks.great', 3: 'marks.ok', '-1': 'marks.rejectBadge' };
 
 /** The fields of one file as label and value, for the confirmation to list before anything is written. */

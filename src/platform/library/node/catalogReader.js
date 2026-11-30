@@ -32,6 +32,9 @@ if (!isMainThread && workerData?.catalogReader) {
     gps: db.prepare(`SELECT id, json_extract(meta, '$.gps.lat') AS lat, json_extract(meta, '$.gps.lon') AS lon FROM media
       WHERE root_id = ? AND meta LIKE '%"gps"%'`),
     // what each photo shows, from the content model: "id cats" per line
+    // what the photos look like (similar photos, stacks), for the ones asked: read here, not on the main process
+    similarFeatures: (n) => db.prepare(`SELECT f.media_id AS id, f.data FROM similar_features f JOIN media m ON m.id = f.media_id
+      WHERE f.media_id IN (${Array(n).fill('?').join(',')}) AND f.size = m.size AND f.mtime = m.mtime`),
     content: db.prepare(`SELECT group_concat(m.id || ' ' || c.cats, char(10)) AS j FROM content_scans c JOIN media m ON m.id = c.media_id
       WHERE m.root_id = ? AND c.model = ? AND c.size = m.size AND c.mtime = m.mtime AND c.cats IS NOT NULL AND c.cats != ''`),
     scenes: db.prepare(`SELECT group_concat(m.id || ' ' || s.data, char(10)) AS j FROM scene_scans s JOIN media m ON m.id = s.media_id
@@ -43,6 +46,11 @@ if (!isMainThread && workerData?.catalogReader) {
     listBuffer: (rootId) => new TextEncoder().encode(q.list.get(rootId).j).buffer,
     pendingThumbs: (rootId) => q.pendingThumbs.all(rootId).map((r) => r.id),
     roots: () => q.roots.all(),
+    similarFeatures: (ids) => {
+      const out = [];
+      for (let i = 0; i < ids.length; i += 500) { const part = ids.slice(i, i + 500); out.push(...q.similarFeatures(part.length).all(...part)); }
+      return out;
+    },
     cacheStats: () => require('./cacheStats').cacheStats(db, workerData.file),
     faceCandidates: (rootId, kind = 'face', model = '') => { const k = q.faceCandidates[kind] ? kind : 'face'; return q.faceCandidates[k].all(...candidateArgs(k, rootId, model)).map((r) => r.id); },
     content: (rootId, model) => q.content.get(rootId, model).j || '',
@@ -125,6 +133,7 @@ class CatalogReader {
   listBuffer(rootId) { return this.#call('listBuffer', rootId); }
   pendingThumbs(rootId) { return this.#call('pendingThumbs', rootId); }
   roots() { return this.#call('roots'); }
+  similarFeatures(ids) { return this.#call('similarFeatures', ids); }
   faceCandidates(rootId, kind = 'face', model = '') { return this.#call('faceCandidates', rootId, kind, model); }
   content(rootId, model) { return this.#call('content', rootId, model); }
   scenes(rootId) { return this.#call('scenes', rootId); }

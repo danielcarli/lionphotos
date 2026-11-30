@@ -2,6 +2,71 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.96.0] — 2026-11-29
+
+### Added
+- **"Claude Code was not found" said plainly**: a warning at the top of "Ask Claude from here" with what to do — the install command for this system (with Copy), sign in once, then "Look again" — and, next to the disabled "Ask Claude", why it cannot be clicked.
+- **The Claude Code that comes with the Claude app, or with an editor’s Claude Code extension** (VS Code, Cursor, Windsurf), is found and used when there is no Claude Code installed on its own; winget installs too. A broken copy is skipped for the next one.
+- **Copy the request for the Claude app**: the same complete request (the photos and fields chosen on the page) to paste in a new conversation in the Claude app, for when Claude Code is not there. The chosen photos and fields hold for that conversation until you cancel; if the Claude app is not connected yet, the page says to quit and reopen it.
+- **Sign in to Claude Code**: when a request ends because Claude Code is not signed in, a button opens it in a window of its own to sign in with your Claude account.
+
+## [1.95.0] — 2026-11-29
+
+### Added
+- **Ask Claude from LionPhotos itself.** The Claude tab runs the Claude Code installed on this computer (signed in with your Claude account; no API key) for one request, with only the LionPhotos tools — no shell, no files, no web — and shows its steps, Claude's summary, and a Stop button. The suggestions go to To review, as always; ask again to go on (photos already analysed are not sent again). Without Claude Code, the page says so and the Claude app works as before.
+- **The analysis is always complete**: every chosen photo is looked at on its own (after a contact sheet of its session) and what Claude saw is recorded. **Checkboxes say what Claude fills in**: headline, description, audio description, keywords, place, labels, best photos, and whether to create albums; LionPhotos refuses suggestions of anything not checked.
+- **Which photos**: the whole collection, a date or a range of dates, one or more albums, one of your labels, or the selection — optionally only the ones marked Great — with how many photos and sessions that is, and how many photos one request goes through. The connector's tools take the same choices (dates, albums, a label) in a conversation too.
+- **The window opens as it was left**: its size and place, maximized or full screen, from the first frame — it no longer opens at a default size and grows a moment later while the app starts.
+
+### Changed
+- Launch: what the stacks need of each photo (thousands of rows) is read on the catalog's reading thread instead of the main process, which kept the window from resizing for a moment on a cold disk.
+
+## [1.94.0] — 2026-11-29
+
+### Added
+- **Each analysis is recorded with the photo.** When Claude looks at a photo (on its own or on a contact sheet), its metadata gets “Analysis: Claude · date and time · LionPhotos version · the Claude client”, shown in Describe and written into the file with the rest of the metadata (XMP `lionphotos:Analysis`, when the metadata is written or the .xmp sidecars are kept in step).
+- **A photo is not analysed again** unless the person asks: Claude gets what is already known of it instead of the picture (it can pass `reanalyze` only when asked).
+- **A local index of what Claude saw** (`claude/index.json` in LionPhotos's data folder): after looking at photos, Claude records a factual description and keywords for each. Later questions are answered from it, as text (`lionphotos_search_index`), and the photos found — or any Claude wants to show (`lionphotos_show_photos`) — appear on the Claude tab, on the screen only: their thumbnails are never sent to Claude. The page shows how many photos the index has.
+
+### Changed
+- The connector asks Claude, in its instructions and with each picture, to use the pictures only to analyse them at that moment and not to save or upload them anywhere; the analysis lives in the local index and in the photos' metadata.
+
+## [1.93.0] — 2026-11-29
+
+### Added
+- **The Claude plugin works for real: organize large collections with Claude.** Its tab stays in the side bar; on its page, the switch *Turn on local integration with the Claude client* (off until turned on) opens a local door for the Claude app — or Claude Code — on this computer. “Add to the Claude app…” writes LionPhotos into the Claude app's connectors with the typed code (the other connectors stay; a copy of the file is kept as .bak); the configuration and the Claude Code command can also be copied.
+- Through the connector (an MCP server that LionPhotos's own program runs as Node), Claude reads the catalog (albums, projects, places, labels, keywords, examples of your texts), lists the photos and the **sessions** (the same day and folder; the ones it has seen are remembered, so it continues where it stopped), looks at **reduced copies** (1,024 px, never the originals) and **contact sheets** (up to 16 photos in one picture, with the sharpness measured on the computer), and proposes headlines, descriptions and audio descriptions (only for empty fields), keywords for whole sessions, albums (new, or photos added to an existing one), places (only for photos without one, with its confidence), labels and the best photos.
+- **The review** on the Claude tab: the proposals by kind, with the photos (enlarged on a click), editable before confirming, one by one or all at once. Confirmed, they are written the same way as by hand (descriptions can be undone); a rejected best photo is not proposed again. Nothing is written before.
+- What goes with each photo is chosen on the page: date and camera, folder and project, your names and texts; GPS and people's names off by default. The page shows what Claude has done (the activity) and how far it has gone through the collection.
+
+### Changed
+- LionPhotos itself still goes to no network: the Claude app sends what it gets to Anthropic under your account, and only after the integration is turned on and you ask Claude. The demonstration page of 1.90–1.92 is replaced by this one.
+
+## [1.92.0] — 2026-11-29
+
+### Added
+- The Claude plugin's page is now a prototype of the plan for working with Claude — still a demonstration: nothing is sent, nothing is written.
+  - **Where to start:** the tasks in the order to start with (description and keywords first, then best photos, albums, places, labels); the choice of photos takes albums and projects, and “Only those marked Great” is on by default.
+  - **What goes with each photo:** a reduced copy (1,024 px on the longer side), never the original; date and camera, folder and project, your own names and texts as a style model — GPS and people's names off by default. Only the empty fields are asked for: what a photo already has is shown and stays.
+  - **What would be sent, really prepared here:** each photo's reduced copy, its sharpness measured on this computer, and a contact sheet per session (one picture for several photos), kept in memory only; “See what would be sent” on each card shows the copy (enlarged on a click) and the context, and a line says what would have gone in all.
+  - **The review:** the suggested texts are edited in the card; a correction becomes a style example for the next requests; a rejected best photo is not suggested again; the share accepted without editing is counted, with a note under 70%.
+  - **Best photos:** the sharpest of each session, measured here, with the contact sheet Claude would look at for expression and composition.
+  - **Searching by talking:** a request (“photos of the model in 2024”) read as words and years and searched in the catalog, without sending any picture.
+
+## [1.91.0] — 2026-11-29
+
+### Added
+- The Claude plugin's page: a click on a photo of a suggestion enlarges it, to see it in detail — fitted to the screen, then zoomed (the wheel where the mouse is, a click or Z for the actual size, + and −, 0 to fit), moved by dragging, the previous and the next one with the arrows, Esc to close. Only to look: no marks, no panels, and while it is open no key reaches the rest of the app.
+- A bordeaux bar on top of the Claude plugin's page and of the enlarged photo says where one is: “Claude organizer plugin · Demonstration · nothing is changed”.
+
+## [1.90.0] — 2026-11-29
+
+### Added
+- A **Claude** plugin comes with LionPhotos, turned off. For now it is only a demonstration of how working with Claude will go: turned on in Settings › Plugins (under *Come with LionPhotos*), it gets its tab after To edit, where you simulate connecting, choose what to ask (description and keywords, labels, places, albums by context, best photos) and for which photos, watch it "look" at a few of them and review the suggestions. The page says plainly that it is a demonstration: nothing is sent, nothing is written to the photos or the catalog, and the suggestions are examples made on this computer from what the catalog already knows (folder, date, camera, labels). Confirming or rejecting changes only that page.
+
+### Changed
+- Settings › Plugins shows the plugins that come with LionPhotos apart from the ones you installed; those cannot be removed, and a package cannot take their id.
+
 ## [1.89.5] — 2026-11-29
 
 ### Changed

@@ -93,7 +93,7 @@ export class PluginsService {
   }
 
   /** The plugins with a tab in the activity bar: the enabled ones. */
-  get tabs() { return this.plugins.filter((p) => p.enabled && p.kind === 'export'); }
+  get tabs() { return this.plugins.filter((p) => p.enabled && (p.kind === 'export' || p.kind === 'claude')); }
 
   /** The enabled plugins that export this kind of label (album, project…). */
   exportersFor(type) { return this.plugins.filter((p) => p.enabled && p.kind === 'export' && (!type || p.accepts.includes(type))); }

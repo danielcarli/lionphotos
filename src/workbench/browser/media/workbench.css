@@ -73,6 +73,10 @@
   --tooltip-fg: #f3ece2;
 
   --brand-magenta: #d4145a;
+  /* the Claude plugin's bar: bordeaux */
+  --plugin-bar-bg: #6e1530;
+  --plugin-bar-fg: #fbeef2;
+  --plugin-bar-muted: #e6bfcb;
   --brand-yellow: #f4a30c;
 
   /* categorical palette (order validated for color blindness) */
@@ -3918,3 +3922,177 @@ html:root:root .selection-bar .limbo-send:hover { background: color-mix(in srgb,
    their size */
 .tile-marks .mark-btn.mark-great { padding: 0 3px; }
 .tile-marks .mark-btn.mark-great .mark-icon svg { width: 19px; height: 19px; }
+
+/* ------------------------------------------------------------------ plugins that come with LionPhotos */
+.set-plugin-group { margin: 12px 0 6px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.set-plugin-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.set-plugin-badge, .cld-badge {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 700; color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+.exp-plugin-icon.is-builtin { color: var(--accent); }
+.set-plugin-on { color: var(--text-secondary); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+
+/* ------------------------------------------------------------------ the Claude plugin */
+.cld-icon { color: var(--accent); }
+.cld-step { margin: 0 0 22px; max-width: 980px; }
+.cld-step-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+.cld-connect { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); }
+.cld-connect-text { flex: 1 1 100%; margin: 0; line-height: 1.5; }
+.cld-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; color: var(--text-secondary); }
+.cld-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tile-muted); flex: none; }
+.cld-status.is-on { color: var(--text-primary); }
+.cld-status.is-on .cld-dot { background: #2f9e5b; }
+[data-status="waiting"] .cld-dot { background: var(--warning); }
+
+/* the switch of the local integration */
+.cld-switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; position: relative; font-size: 14px; }
+.cld-switch input { position: absolute; opacity: 0; width: 46px; height: 26px; margin: 0; cursor: pointer; }
+.cld-switch-track { width: 46px; height: 26px; border-radius: 99px; background: var(--border-strong); position: relative; flex: none; transition: background .15s; }
+.cld-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s; }
+.cld-switch input:checked + .cld-switch-track { background: var(--plugin-bar-bg); }
+.cld-switch input:checked + .cld-switch-track::after { left: 23px; }
+.cld-switch input:focus-visible + .cld-switch-track { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cld-switch-track, .cld-switch-track::after { transition: none; } }
+
+/* connecting the Claude client once */
+.cld-setup { margin-top: 10px; padding: 12px 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius); display: grid; gap: 10px; }
+.cld-setup-title { margin: 0; font-size: 13.5px; font-weight: 700; }
+.cld-setup-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cld-setup-what { display: grid; gap: 2px; flex: 1 1 260px; min-width: 0; }
+.cld-ok { display: inline-flex; gap: 6px; align-items: center; color: #2f9e5b; font-weight: 600; }
+
+/* what goes with each photo */
+.cld-context { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); display: grid; gap: 10px; }
+.cld-ctx-fixed { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.cld-ctx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; }
+.cld-ctx { display: flex; gap: 8px; align-items: flex-start; line-height: 1.4; cursor: pointer; }
+.cld-ctx input { width: 16px; height: 16px; margin-top: 1px; accent-color: var(--accent); flex: none; }
+
+/* how to ask, how far */
+.cld-examples { display: grid; gap: 6px; }
+.cld-example { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--bg-subtle); }
+.cld-example > span:first-child { min-width: 0; line-height: 1.45; }
+.cld-progress { display: grid; gap: 8px; max-width: 560px; }
+.cld-run-bar { height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.cld-run-bar > span { display: block; height: 100%; width: 0; background: var(--plugin-bar-bg); }
+.cld-activity { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+.cld-activity li { display: flex; gap: 10px; }
+
+/* the review */
+.cld-review { margin: 0 0 26px; }
+.cld-review-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.cld-review-head .cld-step-title { margin: 0; }
+.cld-tabs { margin-bottom: 12px; flex-wrap: wrap; }
+.cld-empty { max-width: 640px; }
+.cld-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.cld-card { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); overflow: hidden; }
+.cld-pics { display: flex; gap: 2px; height: 150px; background: var(--tile); }
+.cld-pic { position: relative; flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; display: block; }
+.cld-pic .cld-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cld-pic-zoom {
+  position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: rgba(22, 18, 20, 0.62); color: #fff; opacity: 0; transition: opacity .15s;
+}
+.cld-pic:hover .cld-pic-zoom, .cld-pic:focus-visible .cld-pic-zoom { opacity: 1; }
+.cld-pic:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.cld-card-body { display: grid; gap: 8px; padding: 10px 12px 12px; flex: 1; align-content: start; }
+.cld-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cld-fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 10px; margin: 0; font-size: 12.5px; line-height: 1.45; }
+.cld-fields dt { color: var(--text-muted); padding-top: 6px; }
+.cld-fields dd { margin: 0; min-width: 0; }
+.cld-edit {
+  width: 100%; box-sizing: border-box; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border-strong);
+  background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 12.5px; line-height: 1.45; resize: vertical;
+}
+.cld-line { display: grid; gap: 4px; }
+.cld-conf { justify-self: start; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: var(--bg-subtle); }
+.cld-conf.is-high { color: #2f7a4d; background: color-mix(in srgb, #2f9e5b 14%, transparent); }
+.cld-conf.is-low { color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, transparent); }
+.cld-acts { display: flex; gap: 8px; margin-top: auto; }
+.cld-acts .btn { flex: 1; justify-content: center; }
+.cld-note { max-width: 860px; }
+
+/* ------------------------------------------------------------------ the Claude plugin's bar (bordeaux) */
+.cld-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 40px; padding: 6px 26px;
+  background: var(--plugin-bar-bg); color: var(--plugin-bar-fg); font-size: 13px;
+}
+.view > .cld-bar { position: sticky; top: -22px; z-index: 6; margin: -22px -26px 18px; }
+.cld-bar-icon { display: inline-flex; }
+.cld-bar-title { font-weight: 800; letter-spacing: .01em; }
+.cld-bar-demo { color: var(--plugin-bar-muted); }
+.cld-bar-demo::before { content: "·"; margin-right: 10px; color: var(--plugin-bar-muted); }
+
+/* a photo enlarged: only to look */
+.cld-lb { position: fixed; inset: 0; z-index: 1200; display: flex; flex-direction: column; background: #0d0b0c; color: #f3ece2; }
+.cld-lb .cld-bar { padding: 6px 12px 6px 18px; }
+.cld-lb-count { color: var(--plugin-bar-muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.cld-lb-zoom { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.cld-lb-btn, .cld-lb-text {
+  height: 30px; min-width: 30px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--plugin-bar-fg);
+  display: inline-flex; align-items: center; justify-content: center; font: inherit; cursor: pointer;
+}
+.cld-lb-text { padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.28); }
+.cld-lb-btn:hover, .cld-lb-text:hover { background: rgba(255, 255, 255, 0.14); }
+.cld-lb-btn.is-close { margin-left: 6px; }
+.cld-lb-btn:focus-visible, .cld-lb-text:focus-visible, .cld-lb-nav:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.cld-lb-body { position: relative; flex: 1; min-height: 0; }
+.cld-lb-stage { position: absolute; inset: 0; overflow: hidden; cursor: zoom-in; touch-action: none; }
+.cld-lb-stage.is-zoomed { cursor: grab; }
+.cld-lb-stage.is-dragging { cursor: grabbing; }
+.cld-lb-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; }
+.cld-lb-stage.is-loading::after {
+  content: ""; position: absolute; right: 16px; bottom: 16px; width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25); border-top-color: #fff; animation: cld-spin .8s linear infinite;
+}
+@keyframes cld-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cld-lb-stage.is-loading::after { animation: none; } }
+.cld-lb-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 72px; border: 0; border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.cld-lb-nav:disabled { opacity: 0; pointer-events: none; }
+.cld-lb-prev { left: 14px; }
+.cld-lb-next { right: 14px; }
+.cld-lb-foot { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; padding: 10px 18px 14px; font-size: 13px; }
+.cld-lb-caption { color: #bdb3a9; }
+.cld-shown-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+.cld-shown-pic { aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--tile); }
+.ip-analysis { display: flex; gap: 6px; align-items: center; margin: 2px 0 6px; }
+
+/* asking Claude from here */
+.cld-ask-box { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); }
+.cld-ask-hint { margin: 0; }
+.cld-ask-kinds { flex-wrap: wrap; justify-self: start; }
+.cld-ask-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.cld-ask-field { display: grid; gap: 4px; min-width: 0; }
+.cld-ask-size { min-width: 140px; }
+.cld-job { display: grid; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.cld-job-line { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.cld-job-error { margin: 0; color: var(--danger); }
+.cld-job-text { margin: 0; padding: 8px 12px; border-left: 3px solid var(--plugin-bar-bg); background: var(--bg-subtle); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; white-space: pre-wrap; line-height: 1.5; max-height: 260px; overflow: auto; }
+.cld-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--track); border-top-color: var(--plugin-bar-bg); animation: cld-spin .8s linear infinite; flex: none; }
+@media (prefers-reduced-motion: reduce) { .cld-spin { animation: none; } }
+.cld-ask-group { display: grid; gap: 8px; }
+.cld-ask-label { font-weight: 700; font-size: 13px; }
+.cld-date { height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-input); color: var(--text-primary); padding: 0 8px; font: inherit; }
+.cld-album-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 14px; max-height: 220px; overflow: auto; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.cld-ask-great { justify-self: start; }
+.cld-fill-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
+/* Claude Code not on this computer: said plainly */
+.cld-alert { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--warning) 50%, transparent); border-left: 4px solid var(--warning); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--warning) 9%, var(--bg-elevated)); }
+.cld-alert-icon { color: var(--warning); flex: none; line-height: 0; padding-top: 1px; }
+.cld-alert-body { display: grid; gap: 6px; min-width: 0; }
+.cld-alert-body p { margin: 0; }
+.cld-alert-title { font-size: 15px; }
+.cld-alert-steps { margin: 2px 0; padding-left: 20px; display: grid; gap: 6px; }
+.cld-alert-steps li { line-height: 1.5; }
+.cld-alert-cmd { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-left: 6px; }
+.cld-alert-cmd code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; padding: 2px 6px; border-radius: 4px; background: var(--bg-subtle); user-select: all; overflow-wrap: anywhere; }
+.cld-alert-or { padding-top: 8px; border-top: 1px dashed var(--border); }
+.cld-ask-why { display: flex; gap: 6px; align-items: center; margin: 0; color: var(--warning); }
+.cld-ask-why span { line-height: 0; }
+.cld-prepared { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-subtle); }
+.cld-prepared > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cld-prepared p { margin: 0; }

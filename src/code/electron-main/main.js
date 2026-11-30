@@ -6,7 +6,7 @@
 // Main process entry point (equivalent to VS Code's src/vs/code/electron-main).
 // Creates the window, registers the URL schemes that serve the UI, the thumbnails and the media,
 // and instantiates the services.
-const { app, BrowserWindow, protocol, nativeTheme, ipcMain } = require('electron');
+const { app, BrowserWindow, protocol, nativeTheme, ipcMain, screen } = require('electron');
 
 app.setName('LionPhotos');
 if (process.platform === 'win32') app.setAppUserModelId('br.dmdc.lionphotos');
@@ -20,6 +20,7 @@ const { OperationsMainService } = require('../../platform/operations/electron-ma
 const { ShellMainService } = require('../../platform/shell/electron-main/shellMainService');
 const { OpenWithMainService } = require('../../platform/openWith/electron-main/openWithMainService');
 const { PluginsMainService } = require('../../platform/plugins/electron-main/pluginsMainService');
+const { ClaudeMainService } = require('../../platform/claude/electron-main/claudeMainService');
 const { MetadataWriteMainService } = require('../../platform/library/electron-main/metadataWriteMainService');
 const { XmpSyncMainService } = require('../../platform/library/electron-main/xmpSyncMainService');
 const { EditedCopyMainService } = require('../../platform/library/electron-main/editedCopyMainService');
@@ -153,11 +154,46 @@ function quitForSure() {
   if (!quitTimer) { quitTimer = setTimeout(() => app.exit(0), QUIT_GRACE_MS); quitTimer.unref?.(); }
 }
 
+// ---- the window opens as it was left: its size and place, maximized or not. Opened at its final size from
+// the first frame, the page is laid out once — not first at a default size and then again, larger, while
+// the app is still starting (the window stayed half drawn for a moment).
+const DEFAULT_SIZE = { width: 1360, height: 860 };
+const windowStateFile = () => path.join(app.getPath('userData'), 'window-state.json');
+
+/** The size and place kept from last time, when they still fit a screen; else null. */
+function savedWindowState() {
+  let s;
+  try { s = JSON.parse(fs.readFileSync(windowStateFile(), 'utf8')); } catch { return null; }
+  const b = s?.bounds;
+  if (!b || ![b.x, b.y, b.width, b.height].every(Number.isFinite) || b.width < 400 || b.height < 300) return null;
+  // the screen it was on may be gone (a monitor unplugged): it must still be mostly on one
+  const area = screen.getDisplayMatching(b).workArea;
+  const w = Math.min(b.width, area.width); const h = Math.min(b.height, area.height);
+  const overlapX = Math.min(b.x + w, area.x + area.width) - Math.max(b.x, area.x);
+  const overlapY = Math.min(b.y + h, area.y + area.height) - Math.max(b.y, area.y);
+  const onScreen = overlapX >= Math.min(200, w) && overlapY >= Math.min(120, h);
+  return { bounds: onScreen ? { x: b.x, y: b.y, width: w, height: h } : { width: w, height: h }, maximized: !!s.maximized, fullScreen: !!s.fullScreen };
+}
+
+/** Keeps the window's size and place (its normal size when maximized), now and as it changes. */
+function rememberWindowState(win) {
+  let timer = 0;
+  const save = () => {
+    clearTimeout(timer);
+    if (win.isDestroyed() || win.isMinimized()) return;
+    try { fs.writeFileSync(windowStateFile(), JSON.stringify({ bounds: win.getNormalBounds(), maximized: win.isMaximized(), fullScreen: win.isFullScreen() })); } catch { /* not kept */ }
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(save, 800); };
+  for (const ev of ['resize', 'move', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen']) win.on(ev, later);
+  win.on('close', save);
+}
+
 function createWindow() {
   const isMac = process.platform === 'darwin';
+  const saved = savedWindowState();
   const win = new BrowserWindow({
-    width: 1360,
-    height: 860,
+    ...DEFAULT_SIZE,
+    ...(saved?.bounds || {}),
     minWidth: 960,
     minHeight: 600,
     title: 'LionPhotos',
@@ -178,6 +214,10 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
 
+  // maximized (or full screen) before it is shown and before the page loads: drawn at that size from the start
+  if (saved?.maximized) win.maximize();
+  if (saved?.fullScreen) win.setFullScreen(true);
+  rememberWindowState(win);
   win.show();
   // tools/ run the app with LIONPHOTOS_E2E=1: the page then exposes its services to the test script
   win.loadURL(`${SCHEME}://bundle/src/workbench/browser/workbench.html${process.env.LIONPHOTOS_E2E ? '?e2e=1' : ''}`);
@@ -261,8 +301,12 @@ if (gotTheLock) app.whenReady().then(() => {
   labels.recognizers = [faces, pets];
   // the tests (and benchmarks in tools/) reach the main services
   const update = new UpdateMainService(APP_ROOT, () => mainWindow?.webContents);
+  // plugins, and the Claude plugin's local door for the Claude app (only while the person allows it)
+  const plugins = new PluginsMainService(library, thumbs, ops, () => mainWindow?.webContents);
+  const claude = new ClaudeMainService(() => mainWindow?.webContents, ops, (id) => plugins.isEnabled(id));
+  plugins.onDidChangeEnabled = (id) => { if (id === 'claude') claude.pluginChanged(); };
   setTimeout(() => update.removeUsedSetups(), 30000); // the setup of an update, once its version runs
-  if (process.env.LIONPHOTOS_E2E) globalThis.__lionphotosMain = { library, thumbs, faces, pets, scenes, labels, portable, xmp, update };
+  if (process.env.LIONPHOTOS_E2E) globalThis.__lionphotosMain = { library, thumbs, faces, pets, scenes, labels, portable, xmp, update, claude };
   const services = [
     new DialogMainService(),
     library,
@@ -271,7 +315,8 @@ if (gotTheLock) app.whenReady().then(() => {
     ops,
     new ShellMainService(library),
     new OpenWithMainService(library),
-    new PluginsMainService(library, thumbs, ops, () => mainWindow?.webContents),
+    plugins,
+    claude,
     new MetadataWriteMainService(library, ops),
     xmp,
     new EditedCopyMainService(library, ops),
@@ -289,7 +334,7 @@ if (gotTheLock) app.whenReady().then(() => {
   services.forEach((s) => s.registerChannels(ipcMain));
   // closing: first stop the thumbnail work (nothing more is written), then close the catalog
   app.on('before-quit', () => { thumbs.dispose(); faces.dispose(); pets.dispose(); scenes.dispose(); });
-  app.on('will-quit', () => { thumbs.dispose(); faces.dispose(); pets.dispose(); scenes.dispose(); portable.dispose(); xmp.dispose(); library.close(); });
+  app.on('will-quit', () => { claude.dispose(); thumbs.dispose(); faces.dispose(); pets.dispose(); scenes.dispose(); portable.dispose(); xmp.dispose(); library.close(); });
 
   // Reload asked by the UI (after changing the language): the window blocks navigations started by the page.
   ipcMain.on('window:reload', (event) => event.sender.reload());

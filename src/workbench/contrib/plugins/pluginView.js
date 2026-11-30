@@ -17,6 +17,7 @@ import { textOf, WHICH } from '../../services/plugins/browser/pluginsService.js'
 import { showPluginPreview } from './pluginPreview.js';
 import { showExportDialog } from './exportDialog.js';
 import { showSettingsDialog } from '../settings/settingsDialog.js';
+import { ClaudePage } from '../claude/claudePage.js';
 
 const ORDER = ['project', 'album', 'person', 'pet', 'place'];
 
@@ -46,6 +47,12 @@ export class PluginView extends ViewPane {
   render() {
     const p = this.plugin;
     if (!p) { setChildren(this.element); return; }
+    // the Claude plugin (comes with LionPhotos): its own page — the local integration and the review
+    if (p.kind === 'claude') {
+      this.element.dataset.plugin = p.id;
+      (this.claudePage ||= new ClaudePage(this.services, this)).render(this.element, p);
+      return;
+    }
     const { labels, plugins } = this;
     const chosen = this.#chosenOf(p.id);
     const stats = labels.stats();

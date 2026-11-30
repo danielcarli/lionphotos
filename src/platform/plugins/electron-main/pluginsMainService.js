@@ -20,6 +20,13 @@ const { runExport } = require('../node/exporter');
 
 const PREVIEW = 8;
 
+/**
+ * The plugins that come with LionPhotos (nothing to install, nothing to remove; their tab shows until turned
+ * off). Claude: its page has the switch of the local integration with the Claude app (off until turned on).
+ */
+const BUILTIN = [{ id: 'claude', kind: 'claude', builtin: true, name: 'Claude', author: 'LionPhotos', accepts: [], iconName: 'claude' }];
+const BUILTIN_IDS = new Set(BUILTIN.map((b) => b.id));
+
 async function walk(dir, base = dir, out = []) {
   for (const e of await fs.promises.readdir(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -57,7 +64,8 @@ class PluginsMainService {
 
   // ------------------------------------------------------------------ installed plugins
   #state() {
-    try { const j = JSON.parse(fs.readFileSync(this.stateFile, 'utf8')); return { disabled: Array.isArray(j.disabled) ? j.disabled.filter((x) => typeof x === 'string') : [] }; } catch { return { disabled: [] }; }
+    const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+    try { const j = JSON.parse(fs.readFileSync(this.stateFile, 'utf8')); return { disabled: list(j.disabled), enabled: list(j.enabled) }; } catch { return { disabled: [], enabled: [] }; }
   }
 
   #saveState(s) { fs.writeFileSync(this.stateFile, JSON.stringify(s, null, 2)); }
@@ -65,11 +73,16 @@ class PluginsMainService {
   /** The plugins installed: { id, version, name, description, author, accepts, options, photo, enabled, icon, brand }. */
   async list() {
     const out = [];
-    const disabled = new Set(this.#state().disabled);
+    const state = this.#state();
+    const disabled = new Set(state.disabled);
+    // the ones that come with LionPhotos: listed first, with their tab until turned off (what they do — the
+    // Claude integration — has its own switch on their page, off until turned on)
+    for (const b of BUILTIN) out.push({ ...b, version: app.getVersion(), enabled: !disabled.has(b.id), icon: '', brand: null });
     let names = [];
     try { names = await fs.promises.readdir(this.dir, { withFileTypes: true }); } catch { return out; }
+    const installed = [];
     for (const e of names) {
-      if (!e.isDirectory() || e.name.endsWith('.new')) continue;
+      if (!e.isDirectory() || e.name.endsWith('.new') || BUILTIN_IDS.has(e.name)) continue;
       const dir = path.join(this.dir, e.name);
       try {
         const manifest = parseManifest(await fs.promises.readFile(path.join(dir, 'plugin.json'), 'utf8'));
@@ -91,12 +104,12 @@ class PluginsMainService {
           }
           brand = { name: manifest.brand.name, logo };
         }
-        out.push({ ...manifest, enabled: !disabled.has(manifest.id), icon, brand });
+        installed.push({ ...manifest, enabled: !disabled.has(manifest.id), icon, brand });
       } catch (err) {
         console.warn('[plugins] skipped', e.name, err?.message || err);
       }
     }
-    return out.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    return [...out, ...installed.sort((a, b) => String(a.id).localeCompare(String(b.id)))];
   }
 
   async #installed(id) {
@@ -108,10 +121,15 @@ class PluginsMainService {
   setEnabled(id, on) {
     const s = this.#state();
     s.disabled = s.disabled.filter((x) => x !== id);
+    s.enabled = s.enabled.filter((x) => x !== id);
     if (!on) s.disabled.push(id);
     this.#saveState(s);
+    this.onDidChangeEnabled?.(id, on);
     return this.list();
   }
+
+  /** Whether a plugin is on (the ones that come with LionPhotos: unless turned off). */
+  isEnabled(id) { return !this.#state().disabled.includes(id) && (BUILTIN_IDS.has(id) || fs.existsSync(path.join(this.dir, id, 'plugin.json'))); }
 
   #token(kind, value) {
     const now = Date.now();
@@ -151,6 +169,7 @@ class PluginsMainService {
   async #planInstall({ token }) {
     const { file, pkg } = this.#take(token, 'package');
     const m = pkg.manifest;
+    if (BUILTIN_IDS.has(m.id)) throw new Error(t('main.plugins.errors.builtinId', { id: m.id }));
     const current = await this.#installed(m.id).catch(() => null);
     const name = typeof m.name === 'string' ? m.name : (m.name[getLocale()] || m.name.en || Object.values(m.name)[0]);
     const bytes = pkg.files.reduce((s, f) => s + f.data.length, 0);

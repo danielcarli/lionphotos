@@ -35,7 +35,7 @@ export function showSettingsDialog(services) {
       row(t('settings.focus'), t('settings.focusHint'), h('kbd', '\\')),
       // the space LionPhotos uses (thumbnails, previews, the catalog): the details are in Tools › Overview
       row(t('settings.space'), spaceLine, h('button.btn.btn-secondary.btn-sm', { type: 'button', onclick: () => { close(); services.layout.openView('overview'); requestAnimationFrame(() => document.getElementById('lionphotos-space')?.scrollIntoView({ block: 'start' })); } }, t('settings.spaceDetails'))),
-      services.plugins ? pluginsSettings(services) : null,
+      services.plugins ? pluginsSettings(services, { close }) : null,
       h('footer.cm-actions',
         h('button.btn.btn-ghost', { onclick: () => { close(); showAboutDialog(host); } }, h('span', { html: icon('info', 14) }), t('about.title')),
         h('span.toolbar-spacer'),

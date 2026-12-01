@@ -135,3 +135,33 @@ export function peopleTreeRows(part, expanded, redraw, search) {
   if (!any) rows.push(h('p.empty-hint', q ? t('sidebar.peopleNone', { text: search.value.trim() }) : t('labels.type.person.empty')));
   return rows;
 }
+
+/**
+ * The side bar of Labels: a search field, then every label, the ones with most photos (and files) first, with
+ * the categories of their photos and how many. A click opens the label's photos; the one open is marked.
+ * @param {HTMLInputElement} search the field (kept between renders)
+ */
+export function tagTreeRows(part, search) {
+  const { labels, library, layout } = part;
+  const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+  const q = fold(search.value.trim());
+  const stats = labels.stats();
+  const openId = library.filter.labelId;
+  const n = (l) => stats.get(l.id)?.count || 0;
+  const list = labels.ofType('tag').filter((l) => !q || fold(l.name).includes(q))
+    .sort((a, b) => n(b) - n(a) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+  const rows = [h('div.side-search', h('span', { html: icon('search', 13) }), search)];
+  for (const l of list) {
+    const r = h('div.tree-row.people-row', {
+      role: 'treeitem', 'aria-selected': String(openId === l.id), style: { paddingLeft: '10px' }, title: `${l.name}\n${tn('common.items', n(l))}`, 'data-tag': String(l.id),
+      onclick: () => { library.openLabel(l.id, 'tag'); layout.openView('photos'); },
+    },
+      h('span.tree-sph', sphereMark(labels, l.id) || h('span.tree-icon', { html: icon('tag', 15) })),
+      h('span.tree-label', l.name),
+      h('span.tree-size', n(l) ? formatNumber(n(l)) : ''));
+    r.classList.toggle('selected', openId === l.id);
+    rows.push(r);
+  }
+  if (!list.length) rows.push(h('p.empty-hint', q ? t('sidebar.tagsNone', { text: search.value.trim() }) : t('labels.type.tag.empty')));
+  return rows;
+}

@@ -3155,6 +3155,37 @@ app.whenReady().then(async () => {
       check(!ui.petTab && ui.switch === 'person,pet' && ui.index && ui.lit && ui.petLit && ui.faces >= 3 && ui.pets >= 3 && ui.joint >= 1 && !ui.err && ui.again && ui.side.field && ui.side.before && ui.side.only,
         'people and pets in one tab (a switch between them, one recognition card); each photo looked at once for both — the pets found by the faces’ page', JSON.stringify(ui));
     }
+    // Labels: circles whose area follows the photos (or a list); the side bar lists them, most photos
+    // first, with a search field
+    {
+      const tg = await js(`(async () => { const s = ${S}, L = s.labels, w = (ms) => new Promise((r) => setTimeout(r, ms));
+        const free = s.library.items.filter((x) => x.kind === 1 && x.thumb === 1 && (x.mark || 0) !== 3 && !L.of(x).ids.length);
+        const ims = free.length >= 6 ? free : s.library.view().filter((x) => x.kind === 1);
+        const made = [];
+        for (const [n, k] of [['E2E big a', 6], ['E2E big b', 5], ['E2E big c', 4]]) { const id = await L.save({ type: 'tag', name: n }); made.push(id); await L.link({ ids: ims.slice(0, k).map((x) => x.id), add: [id] }); }
+        const one = await L.save({ type: 'tag', name: 'E2E one' }); made.push(one); await L.link({ ids: [ims[0].id], add: [one] });
+        s.layout.openView('tag'); await w(800);
+        const v = document.querySelector('.view-tags');
+        const modes = [...v.querySelectorAll('.coll-mode .view-mode-btn')].length;
+        const aria = [...v.querySelectorAll('svg.tag-bubbles .tag-bubble')].map((x) => x.getAttribute('aria-label') || '');
+        const mine = ['E2E big a', 'E2E big b', 'E2E big c', 'E2E one'].every((n) => aria.some((a) => a.startsWith(n + ' ')));
+        const r = (n) => { const g = [...v.querySelectorAll('.tag-bubble')].find((x) => (x.getAttribute('aria-label') || '').startsWith(n + ' ')); return g ? g.getBoundingClientRect().width : 0; };
+        const bigger = r('E2E big a') > r('E2E big c') && r('E2E big c') > r('E2E one');
+        const top = v.querySelector('.tag-bubble.is-top') ? 1 : 0, tiles = v.querySelectorAll('.tag-tile, .alb-grid').length;
+        v.querySelectorAll('.coll-mode .view-mode-btn')[1].click(); await w(400);
+        const rows = document.querySelectorAll('.view-tags .coll-list > *').length;
+        document.querySelectorAll('.view-tags .coll-mode .view-mode-btn')[0].click(); await w(400);
+        const side = [...document.querySelectorAll('.sidebar [data-tag]')].map((x) => x.textContent);
+        const order = side.findIndex((x) => x.includes('E2E big a')) < side.findIndex((x) => x.includes('E2E big c'));
+        const f = document.querySelector('.sidebar .side-search-input'); f.value = 'e2e big b'; f.dispatchEvent(new Event('input')); await w(100);
+        const found = [...document.querySelectorAll('.sidebar [data-tag]')].map((x) => x.textContent);
+        f.value = ''; f.dispatchEvent(new Event('input'));
+        for (const id of made) await L.remove(id);
+        s.layout.openView('photos'); await w(200);
+        return { modes, mine, bigger, top, tiles, rows, order, search: found.length === 1 && found[0].includes('E2E big b') }; })()`);
+      check(tg.modes === 2 && tg.mine && tg.bigger && tg.top && !tg.tiles && tg.rows >= 4 && tg.order && tg.search,
+        'Labels as circles (the area by the photos, the biggest in the middle) or a list — nothing else; the side bar lists them most photos first, with a search', JSON.stringify(tg));
+    }
     delete process.env.LIONPHOTOS_RECOGNIZE_LIMIT;
     // the country of a photo from its GPS position, worked out on this computer (Rome → IT, at sea → nothing)
     {

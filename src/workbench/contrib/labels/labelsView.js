@@ -24,6 +24,9 @@ import { PlacesMap } from './placesMap.js';
 import { showcaseMode, renderShowcase, projectEyebrow } from './showcase.js';
 import { showExportDialog } from '../plugins/exportDialog.js';
 import { todoPin } from '../todo/todoPin.js';
+import { showContextMenu } from '../../browser/contextMenu.js';
+import { dateOf } from '../../services/library/browser/libraryService.js';
+import { renderBubbles } from './tagBubbles.js';
 
 const MAP = ['map'];
 const SHOW = ['showcase'];
@@ -38,9 +41,19 @@ export class LabelsView extends ViewPane {
     this.labels.onDidChange(() => this.invalidate());
     this.library.onDidChangeData(() => this.invalidate());
     this.library.onDidUpdateItems(() => { if (this.visible) this.invalidate(); });
+    if (type === 'tag') {
+      this.element.classList.add('view-tags');
+      new ResizeObserver(() => {
+        if (!this.visible) return;
+        // the bubbles are laid out for a width: again when it changes enough
+        const host = this.element.querySelector('.tag-bubbles-host');
+        if (host && Math.abs(host.clientWidth - (this.#bubblesAt || 0)) > 40) this.#drawBubbles(host, false);
+      }).observe(this.element);
+    }
   }
 
   render() {
+    if (this.type === 'tag') { this.#renderTags(); return; }
     const { labels, type } = this;
     const list = labels.ofType(type);
     const stats = labels.stats();
@@ -90,6 +103,86 @@ export class LabelsView extends ViewPane {
           : type === 'place' && labels.autoPlaces().length ? null
             : type === 'place' && SPHERE_KEYS.includes(this.library.filter.sphere) ? this.#noPlacesHere()
             : h('div.empty-state', h('span', { html: icon(this.spec.icon, 28) }), h('h3', t(`labels.type.${type}.empty`)), h('p.muted', t(type === 'place' ? 'places.howTo' : 'labels.howTo'))));
+  }
+
+  /**
+   * Labels as bubbles: the area of each follows how many photos it has, the biggest in the middle (or as a
+   * list, most photos first).
+   */
+  #renderTags() {
+    const { labels } = this;
+    const type = 'tag';
+    const all = labels.ofType(type);
+    const items = new Map();
+    const ids = new Set(all.map((l) => l.id));
+    for (const it of this.library.items) {
+      if ((it.mark || 0) === 3) continue;
+      for (const id of labels.of(it).ids) if (ids.has(id)) { let l = items.get(id); if (!l) items.set(id, (l = [])); l.push(it); }
+    }
+    for (const l of items.values()) l.sort((a, b) => dateOf(a) - dateOf(b));
+    const n = (l) => items.get(l.id)?.length || 0;
+    const sorted = [...all].sort((a, b) => n(b) - n(a) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    const mode = modeOf(type);
+    const name = h('input.text-input', { placeholder: t(`labels.type.${type}.name`), 'aria-label': t(`labels.type.${type}.name`) });
+    const create = async () => {
+      if (!name.value.trim()) { name.focus(); return; }
+      try { await labels.save({ type, name: name.value.trim() }); } catch (err) { this.notifications.warn(String(err?.message || err)); }
+    };
+    name.addEventListener('keydown', (e) => { if (e.key === 'Enter') create(); });
+    const intro = pageIntro(type, t(`labels.type.${type}.lead`));
+    const top = this.element.scrollTop;
+    const statsOf = (l) => { const list = items.get(l.id) || []; return { count: list.length, bytes: list.reduce((k, it) => k + it.size, 0), sample: list.filter((it) => it.thumb === 1).slice(0, 1), from: list.length ? dateOf(list[0]) : 0, to: list.length ? dateOf(list[list.length - 1]) : 0 }; };
+    setChildren(this.element,
+      h('div.view-header',
+        h('div.view-title-row', h('h1.view-title', t(`labels.type.${type}.plural`)), sphereScope(this.library), intro.help),
+        intro.body),
+      h('div.lbl-create', name, h('button.btn.btn-primary', { onclick: create }, h('span', { html: icon('plus', 14) }), t(`labels.type.${type}.new`)),
+        h('span.toolbar-spacer'),
+        modeToggle(mode, (m) => { setMode(type, m); this.render(); }, [], { grid: ['cloud', t('tags.modeBubbles')] })),
+      !all.length
+        ? h('div.empty-state', h('span', { html: icon(this.spec.icon, 28) }), h('h3', t(`labels.type.${type}.empty`)), h('p.muted', t('labels.howTo')))
+        : mode === 'list'
+          ? h('div.coll-list', sorted.map((l) => this.#row(l, statsOf(l))))
+          : this.#bubblesHost(sorted, n));
+    this.element.scrollTop = top;
+    if (mode !== 'list') requestAnimationFrame(() => {
+      const host = this.element.querySelector('.tag-bubbles-host');
+      if (host) this.#drawBubbles(host, !this.#bubblesShown);
+      this.element.scrollTop = top;
+    });
+  }
+
+  #bubblesAt = 0;
+  #bubblesShown = false;
+  #bubbleEntries = [];
+
+  /** Where the bubbles go: drawn once its width is known (after the page is in place). */
+  #bubblesHost(list, n) {
+    this.#bubbleEntries = list.map((l) => ({ id: l.id, name: l.name, count: n(l), label: l }));
+    return h('div.tag-bubbles-host');
+  }
+
+  #drawBubbles(host, animate) {
+    const width = host.clientWidth;
+    if (!width) return;
+    this.#bubblesAt = width;
+    this.#bubblesShown = true;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setChildren(host, renderBubbles(this.#bubbleEntries, {
+      width, animate: animate && !reduce,
+      countText: (k) => tn('common.items', k),
+      onOpen: (e) => { this.library.openLabel(e.id, 'tag'); this.layout.openView('photos'); },
+      onMenu: (e, x, y) => this.#tagMenu(e.label, Array.from({ length: e.count }), x, y),
+    }));
+  }
+
+  #tagMenu(l, list, x, y) {
+    showContextMenu(x, y, [
+      { label: t('labels.open'), icon: 'image', disabled: !list.length, run: () => { this.library.openLabel(l.id, 'tag'); this.layout.openView('photos'); } },
+      '-',
+      { label: t('labels.editTitle'), icon: 'rename', run: () => this.#rename(l) },
+      { label: t('labels.delete'), icon: 'trash', danger: true, run: () => this.#delete(l, { count: list.length }) },
+    ]);
   }
 
   /**

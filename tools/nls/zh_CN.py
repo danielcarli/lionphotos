@@ -661,3 +661,5 @@ _merge(MESSAGES, {'views': {'person': '人物和宠物'}, 'recognize': {'auto': 
 _merge(MESSAGES, {'recognize': {'stat': {'photos': '张未分析', 'check': '条待确认', 'unnamed': '张面孔无名字'}, 'analyse': '分析', 'analyseN': '分析 {count} 张照片', 'again': '重新分析', 'againTitle': '将所有未确认的面孔与当前的人物重新比对（已确认和“不是此人”的保持不变），并分析尚未分析的照片', 'more': '更多识别选项', 'againDone': '已重新分析：{count} 张面孔有变化。', 'againNone': '已重新分析：没有变化。'}})
 
 _merge(MESSAGES, {'sidebar': {'peopleSearch': '搜索人物和宠物', 'peopleNone': '没有名为“{text}”的人物或宠物。'}})
+
+_merge(MESSAGES, {'sidebar': {'tagsSearch': '搜索标签', 'tagsNone': '没有包含“{text}”的标签。'}, 'tags': {'modeBubbles': '圆圈'}})

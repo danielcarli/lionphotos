@@ -246,7 +246,7 @@ export class LabelsService {
   #albumSpheres() {
     if (this.#spheresOfAlbums?.items === this.library.allItems && this.#spheresOfAlbums.labels === this.labels) return this.#spheresOfAlbums.map;
     // albums, projects, people and pets (the side bar and the cards show the categories of each)
-    const albums = new Set(this.labels.filter((l) => l.type === 'album' || l.type === 'project' || l.type === 'person' || l.type === 'pet').map((l) => l.id));
+    const albums = new Set(this.labels.filter((l) => l.type === 'album' || l.type === 'project' || l.type === 'person' || l.type === 'pet' || l.type === 'tag').map((l) => l.id));
     const map = new Map();
     for (const it of this.library.allItems) {
       const sphere = this.sphereOf(it);

@@ -663,3 +663,5 @@ _merge(MESSAGES, {'views': {'person': '人物とペット'}, 'recognize': {'auto
 _merge(MESSAGES, {'recognize': {'stat': {'photos': '枚 未分析', 'check': '件 要確認', 'unnamed': '件 名前なしの顔'}, 'analyse': '分析', 'analyseN': '{count} 枚を分析', 'again': '再分析', 'againTitle': '未確認の顔をすべて、現在の人物と照合し直します（確認済みや「この人ではない」はそのまま）。未分析の写真も分析します', 'more': '認識のその他のオプション', 'againDone': '再分析しました：{count} 件の顔が変わりました。', 'againNone': '再分析しました：変更はありません。'}})
 
 _merge(MESSAGES, {'sidebar': {'peopleSearch': '人物とペットを検索', 'peopleNone': '「{text}」という名前はありません。'}})
+
+_merge(MESSAGES, {'sidebar': {'tagsSearch': 'ラベルを検索', 'tagsNone': '「{text}」を含むラベルはありません。'}, 'tags': {'modeBubbles': '円'}})

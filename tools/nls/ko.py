@@ -663,3 +663,5 @@ _merge(MESSAGES, {'views': {'person': '인물과 반려동물'}, 'recognize': {'
 _merge(MESSAGES, {'recognize': {'stat': {'photos': '장 미분석', 'check': '건 확인 필요', 'unnamed': '개 이름 없는 얼굴'}, 'analyse': '분석', 'analyseN': '사진 {count}장 분석', 'again': '다시 분석', 'againTitle': '확인되지 않은 얼굴을 지금의 인물과 다시 비교합니다(확인한 것과 “아님”은 그대로). 아직 분석하지 않은 사진도 분석합니다', 'more': '인식 옵션 더 보기', 'againDone': '다시 분석함: 얼굴 {count}개가 바뀌었습니다.', 'againNone': '다시 분석함: 바뀐 것이 없습니다.'}})
 
 _merge(MESSAGES, {'sidebar': {'peopleSearch': '인물과 반려동물 검색', 'peopleNone': '“{text}” 이름이 없습니다.'}})
+
+_merge(MESSAGES, {'sidebar': {'tagsSearch': '라벨 검색', 'tagsNone': '“{text}”이(가) 들어간 라벨이 없습니다.'}, 'tags': {'modeBubbles': '원'}})

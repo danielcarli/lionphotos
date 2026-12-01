@@ -18,7 +18,7 @@ import { createAlbumsFromFolders } from '../../contrib/albums/folderAlbums.js';
 import { showContextMenu } from '../contextMenu.js';
 import { PANELS } from '../../services/layout/browser/layoutService.js';
 import { datesPanel } from './sidebarPanels.js';
-import { labelTreeRows, peopleTreeRows } from './sidebarLabels.js';
+import { labelTreeRows, peopleTreeRows, tagTreeRows } from './sidebarLabels.js';
 
 const MAX_CHILDREN = 200;
 
@@ -101,9 +101,11 @@ export class SidebarPart {
     const v = this.layout.activeView;
     if (v === 'album' || v === 'project') return v;
     if (v === 'person' || v === 'pet') return 'people';
+    if (v === 'tag') return 'tag';
     const id = v === 'photos' ? this.library.filter.labelId : null;
     const type = id ? this.labels.get(id)?.type : null;
     if (type === 'person' || type === 'pet') return 'people';
+    if (type === 'tag') return 'tag';
     return type === 'album' || type === 'project' ? type : 'folders';
   }
 
@@ -116,7 +118,7 @@ export class SidebarPart {
       const view = mode === 'people' ? 'person' : mode;
       const n = mode === 'people' ? this.labels.ofType('person').length + this.labels.ofType('pet').length : this.labels.ofType(mode).length;
       setChildren(this.head, h('button.side-collection.side-labels-title', { title: t(`views.${view}`), onclick: () => this.layout.openView(view) },
-        h('span', { html: icon(mode === 'album' ? 'album' : mode === 'people' ? 'users' : 'layers', 15) }), h('span.side-collection-name', t(`views.${view}`)), h('span.tree-size', n ? formatNumber(n) : '')), this.hideBtn);
+        h('span', { html: icon(mode === 'album' ? 'album' : mode === 'people' ? 'users' : mode === 'tag' ? 'tag' : 'layers', 15) }), h('span.side-collection-name', t(`views.${view}`)), h('span.tree-size', n ? formatNumber(n) : '')), this.hideBtn);
       return;
     }
     setChildren(this.head,
@@ -261,6 +263,14 @@ export class SidebarPart {
       const had = document.activeElement === this.peopleSearch;
       this.treeBody.append(...peopleTreeRows(this, this.labelOpen, () => this.renderTree(), this.peopleSearch));
       if (had) this.peopleSearch.focus();
+      return;
+    }
+    if (mode === 'tag') {
+      this.tagSearch ||= h('input.side-search-input', { type: 'search', placeholder: t('sidebar.tagsSearch'), 'aria-label': t('sidebar.tagsSearch'),
+        oninput: () => this.renderTree(), onkeydown: (e) => { if (e.key === 'Escape' && this.tagSearch.value) { e.stopPropagation(); this.tagSearch.value = ''; this.renderTree(); } } });
+      const had = document.activeElement === this.tagSearch;
+      this.treeBody.append(...tagTreeRows(this, this.tagSearch));
+      if (had) this.tagSearch.focus();
       return;
     }
     if (mode !== 'folders') {

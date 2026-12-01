@@ -26,7 +26,7 @@ import { editLabel } from '../albums/albumDialogs.js';
 import { modeOf, setMode, modeToggle, byYear, renderGroups, listRow, periodOf } from '../labels/collectionLayout.js';
 import { showcaseMode, renderShowcase } from '../labels/showcase.js';
 import { showContextMenu } from '../../browser/contextMenu.js';
-import { sharpenCover } from '../albums/albumCovers.js';
+import { fitMosaic, distinctCovers } from '../albums/albumMosaic.js';
 import { formatMonthRangeShort } from '../../../base/common/format.js';
 import { dateOf } from '../../services/library/browser/libraryService.js';
 
@@ -49,7 +49,7 @@ export class PeopleView extends ViewPane {
     this.body = h('div.people-body');
     this.element.append(this.body);
     // the people as the albums are shown: covers in a mosaic (the albums' tiles and their grid)
-    this.element.classList.add('view-people');
+    this.element.classList.add('view-people', 'alb-like');
     new ResizeObserver(() => { if (this.visible && !this.page) this.#fit(); }).observe(this.element);
     this.labels.onDidChange(() => this.#soon());
     this.library.onDidChangeData(() => this.#soon());
@@ -87,6 +87,8 @@ export class PeopleView extends ViewPane {
   }
 
   render() {
+    // leaving the list for a person's page (or the faces set aside): where it was, for the way back
+    if (this.page && this.onList) { this.listTop = this.element.scrollTop; this.onList = false; }
     this.#renderStatus();
     if (this.page?.personId) this.#renderPerson(this.page.personId);
     else if (this.page?.ignored) this.#renderIgnored();
@@ -203,9 +205,17 @@ export class PeopleView extends ViewPane {
 
     const intro = pageIntro(this.type, t(`${this.k}.peopleLead`));
     const items = this.#itemsOf(people);
+    // a different photo on each cover where it can be (the ones with most photos choose first)
+    this.covers = distinctCovers([...people].sort((a, b) => (items.get(b.id)?.length || 0) - (items.get(a.id)?.length || 0)), items,
+      (l, list) => (l.cover ? list.find((x) => x.path === l.cover) : null));
     const range = (l) => { const list = items.get(l.id) || []; return list.length ? { from: dateOf(list[0]), to: dateOf(list[list.length - 1]) } : null; };
     const mode = modeOf(this.type, ['showcase', 'even']);
     this.element.classList.toggle('is-even', mode === 'even');
+    // drawn again in place (more groups shown, a name saved, news from the recognition): where the person was
+    // reading stays where it was — the page is not sent back to the top
+    // (coming back from a person's page: where the list was left)
+    const top = this.onList ? this.element.scrollTop : this.listTop || 0;
+    this.onList = true;
     setChildren(this.body,
       h('div.view-header.people-header',
         h('div.people-head-main',
@@ -230,7 +240,8 @@ export class PeopleView extends ViewPane {
           this.svc.state.faces ? h('p.muted', t(`${this.k}.howToNamed`))
             : [h('p.muted', t(`labels.emptyFind.${this.type}`)), h('p.muted.small', t('labels.emptyOr'))]),
       this.svc.state.faces || this.svc.state.running ? this.#groupsSection(groups, people) : null);
-    if (mode === 'grid' || mode === 'even') requestAnimationFrame(() => this.#fit());
+    this.element.scrollTop = top;
+    if (mode === 'grid' || mode === 'even') requestAnimationFrame(() => { this.#fit(); this.element.scrollTop = top; });
   }
 
   /** The photos of each person (pet), oldest first, without the Limbo — one pass over the collection. */
@@ -246,25 +257,7 @@ export class PeopleView extends ViewPane {
   }
 
   /** The mosaic's columns and row unit, as for the albums (and each cover at the size of its card). */
-  #fit() {
-    const grid = this.element.querySelector('.alb-grid');
-    const w = grid?.clientWidth || this.element.clientWidth - 64;
-    if (w <= 0) return;
-    const even = this.element.classList.contains('is-even');
-    const cols = even ? (w >= 1500 ? 5 : w >= 1120 ? 4 : w >= 760 ? 3 : w >= 440 ? 2 : 1) : w >= 1480 ? 4 : w >= 860 ? 3 : w >= 540 ? 2 : 1;
-    const gap = 18;
-    const col = (w - gap * (cols - 1)) / cols;
-    this.element.style.setProperty('--alb-unit', `${Math.max(20, (col - gap * 3) / 4).toFixed(2)}px`);
-    this.element.dataset.cols = String(cols);
-    clearTimeout(this.sharpTimer);
-    this.sharpTimer = setTimeout(() => {
-      for (const img of this.element.querySelectorAll('.alb-grid img.alb-tile-img')) {
-        const it = this.library.byId.get(Number(img.dataset.item));
-        const r = img.getBoundingClientRect();
-        if (it && r.width) sharpenCover(this.services, it, img, r.width, r.height);
-      }
-    }, 250);
-  }
+  #fit() { fitMosaic(this.services, this.element); }
 
   /**
    * A person (a pet) as an album: their cover filling the card; on it, when, the name with their face, how
@@ -272,7 +265,7 @@ export class PeopleView extends ViewPane {
    * opens their photos; the rest is in ⋯ (and the right button).
    */
   #tile(l, list, f) {
-    const cover = this.labels.coverOf(l, list);
+    const cover = this.covers?.get(l.id) || this.labels.coverOf(l, list);
     const url = cover ? this.thumbs.thumbUrl(cover) : null;
     const open = () => { if (list.length) { this.library.openLabel(l.id, this.type); this.layout.openView('photos'); } };
     const review = () => this.openPerson(l.id);

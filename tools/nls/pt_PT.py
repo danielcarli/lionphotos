@@ -665,3 +665,5 @@ _merge(MESSAGES, {'views': {'person': 'Pessoas e animais'}, 'recognize': {'auto'
 _merge(MESSAGES, {'recognize': {'stat': {'photos': P('fotografia sem análise', 'fotografias sem análise'), 'check': P('sugestão por verificar', 'sugestões por verificar'), 'unnamed': P('rosto sem nome', 'rostos sem nome')}, 'analyse': 'Analisar', 'analyseN': P('Analisar {count} fotografia', 'Analisar {count} fotografias'), 'again': 'Analisar de novo', 'againTitle': 'Compara de novo cada rosto que ninguém confirmou com as pessoas como estão agora — o que confirmou ou disse “não é” fica — e analisa as fotografias ainda sem análise', 'more': 'Mais opções do reconhecimento', 'againDone': P('Análise refeita: {count} rosto mudou.', 'Análise refeita: {count} rostos mudaram.'), 'againNone': 'Análise refeita: nada mudou.'}})
 
 _merge(MESSAGES, {'sidebar': {'peopleSearch': 'Procurar pessoas e animais', 'peopleNone': 'Ninguém chamado “{text}”.'}})
+
+_merge(MESSAGES, {'sidebar': {'tagsSearch': 'Procurar etiquetas', 'tagsNone': 'Nenhuma etiqueta com “{text}”.'}, 'tags': {'modeBubbles': 'Círculos'}})

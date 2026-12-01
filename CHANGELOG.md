@@ -2,6 +2,34 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.108.0] — 2026-12-01
+
+### Changed
+- **Labels: circles or a list, nothing else.** The mosaic and the even grid are gone from Labels (they showed the same thing); the circles are how labels are shown, every label among them, and the list stays a click away.
+- **Plain circles**: no tail, so they no longer look like speech bubbles. Two circles side by side never share a colour.
+
+## [1.107.0] — 2026-12-01
+
+### Added
+- **Labels as speech bubbles**: a new way to see the labels (beside the mosaic, the even grid and the list). Each label is a bubble whose area follows how many photos it has; the one with most photos sits dark in the middle and the others fit around it, from the biggest to the smallest, never touching. The name breaks into up to three lines and its letters shrink until it fits; how many photos shows under it when there is room. A label keeps its colour from one time to the next and the same labels are always laid out the same way. A click opens the photos, the right button renames or deletes, Tab and Enter work too; the bubbles pop in once (not when the system asks for less motion).
+
+### Changed
+- The labels with fewer than 3 photos, under the mosaic, are bubbles too instead of a row of words.
+
+## [1.106.0] — 2026-12-01
+
+### Changed
+- **Labels shown as the albums are — by size**: the labels with most photos first, each a tile of the albums' mosaic (its cover filling it, when, its name, how many photos, the categories of its photos; ⋯ and the right button to rename or delete). The even grid and the list are a click away.
+- **A different photo on each cover**: labels given to the same photo (several words for one picture, as Claude's keywords) no longer all show that same picture — in order, each label takes a photo no label before it took. The page no longer looks full of repeated photos.
+- **The labels of one or two photos are words**, in a cloud under the mosaic (with how many photos beside each), not covers of their own.
+- **The side bar of Labels**: a search field on top, then every label, the ones with most photos first, with the categories of their photos and how many; a click opens its photos.
+- People and pets: a different photo on each cover too, where it can be.
+
+## [1.105.1] — 2026-12-01
+
+### Fixed
+- People and pets: “Show N more groups” (and any redrawing of the page — a name saved, news from the recognition) no longer sends the page back to the top; it stays where you were. Coming back from a person's page returns to where the list was left.
+
 ## [1.105.0] — 2026-12-01
 
 ### Added

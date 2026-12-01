@@ -76,6 +76,8 @@ export class FacesService {
   resume() { return this.api.resume().then((s) => { this.state = s; this.#onDidChangeState.fire(s); }); }
   stop() { return this.#after(this.api.stop()); }
   retry() { return this.#after(this.api.retry()); }
+  /** The faces nobody confirmed matched again against the people as they are now (then new photos looked at). */
+  reanalyze() { return this.#after(this.api.reanalyze()); }
   /** Restart LionPhotos with (or without) the dedicated graphics card. */
   gpuBoost(on) { return this.api.gpuBoost(!!on); }
   person(personId) { return this.api.person(personId).then((list) => this.shown(list)); }

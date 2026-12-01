@@ -4180,3 +4180,56 @@ textarea.cld-edit { min-height: calc(4.5 * 1.45em + 12px); }
 .vw-title .vw-sub { overflow: hidden; }
 .vw-title .vw-sub .vw-meta { flex: 0 1 auto; }
 .vw-title .vw-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* People and pets: the two halves of the tab */
+.people-switch { margin: 0 0 12px; }
+.people-switch .seg { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-weight: 600; }
+.people-switch .seg span { display: inline-flex; }
+.people-switch-n { min-width: 18px; padding: 0 6px; border-radius: 99px; background: var(--bg-elevated); font-size: 11.5px; font-weight: 600; color: var(--text-secondary); justify-content: center; }
+/* "People and pets" on two lines in the activity bar */
+.activity-person .activity-label { white-space: normal; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* People and pets: the albums' tiles; the recognition in the top right corner of the header */
+.people-header { display: flex; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+.people-head-main { flex: 1 1 420px; min-width: 0; }
+.rec-dock { flex: 0 1 auto; display: grid; gap: 8px; justify-items: end; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-elevated); }
+.rec-dock:empty { display: none; }
+.rec-stats { display: flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end; font-size: 12.5px; color: var(--text-secondary); }
+.rec-stat { padding: 0; border: 0; background: none; font: inherit; color: inherit; white-space: nowrap; }
+.rec-stat strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.rec-stat.has[data-stat="check"] strong { color: #9a6b00; }
+button.rec-stat { cursor: pointer; text-decoration: underline; text-decoration-color: transparent; }
+button.rec-stat:hover { text-decoration-color: currentColor; }
+.rec-run { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.rec-run .btn span, .rec-run .btn { gap: 5px; }
+.rec-bar { width: 140px; height: 6px; border-radius: 99px; background: var(--bg-subtle); overflow: hidden; }
+.rec-bar > span { display: block; height: 100%; background: var(--accent); transition: width 0.4s ease; }
+.rec-pct { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.rec-error { margin: 0; }
+.people-tools { flex-wrap: wrap; }
+.people-tools .people-switch { margin: 0; }
+.people-tools .text-input { max-width: 240px; }
+.person-tile .person-pending { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border: 0; border-radius: 99px; background: var(--brand-yellow, #f3c623); color: #1a1619; font: 700 12px var(--font-ui); cursor: pointer; position: relative; z-index: 2; }
+.person-tile .person-pending span { display: inline-flex; }
+.person-tile .alb-faces img { border-radius: 50%; }
+
+/* People and pets use the albums' mosaic */
+.view-people[data-cols="1"] { --alb-cols: 1; }
+.view-people[data-cols="2"] { --alb-cols: 2; }
+.view-people[data-cols="3"] { --alb-cols: 3; }
+.view-people[data-cols="4"] { --alb-cols: 4; }
+.view-people[data-cols="4"] .alb-tile:nth-child(10n+1), .view-people[data-cols="4"] .alb-tile:nth-child(10n+9),
+.view-people[data-cols="3"] .alb-tile:nth-child(10n+1), .view-people[data-cols="3"] .alb-tile:nth-child(10n+7),
+.view-people[data-cols="2"] .alb-tile:nth-child(5n+1) { grid-column: span 2; --alb-wide: 1; }
+.view-people[data-cols="4"] .alb-tile:is(:nth-child(10n+4), :nth-child(10n+5), :nth-child(10n+6), :nth-child(10n+7)),
+.view-people[data-cols="3"] .alb-tile:is(:nth-child(10n+3), :nth-child(10n+4), :nth-child(10n+5), :nth-child(10n+8), :nth-child(10n+9), :nth-child(10n+10)),
+.view-people[data-cols="2"] .alb-tile:is(:nth-child(5n+2), :nth-child(5n+3)) { grid-row: span 6; }
+.view-people.is-even .alb-tile { grid-column: auto !important; grid-row: span 4 !important; --alb-wide: 0; }
+.view-people.is-even .alb-name { font-size: 19px; line-height: 1.15; }
+.view-people.is-even .alb-tile-text { padding: 0 14px 12px; }
+.view-people.is-even .alb-quote { top: 50px; bottom: 96px; left: 18px; right: 18px; }
+.view-people.is-even .alb-quote > span { -webkit-line-clamp: 4; }
+/* the side bar of People and pets: a search field over the people and the pets, each with their face */
+.side-search { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; margin: 0 8px 6px; padding: 0 8px; height: 30px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-input, var(--bg-elevated)); color: var(--text-secondary); }
+.side-search span { display: inline-flex; }
+.side-search-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 13px; }
+.side-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.people-row-face { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex: none; margin-right: 6px; }

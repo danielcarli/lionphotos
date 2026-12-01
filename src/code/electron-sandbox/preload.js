@@ -18,7 +18,7 @@ function recognizer(ch) {
   const call = (name) => (...args) => ipcRenderer.invoke(`${ch}:${name}`, ...args);
   const on = (name) => (cb) => { const l = (_e, s) => cb(s); ipcRenderer.on(`${ch}:${name}`, l); return () => ipcRenderer.removeListener(`${ch}:${name}`, l); };
   return {
-    state: call('state'), start: call('start'), auto: call('auto'), pending: call('pending'), pause: call('pause'), resume: call('resume'), stop: call('stop'), retry: call('retry'), gpuBoost: call('gpuBoost'),
+    state: call('state'), start: call('start'), auto: call('auto'), pending: call('pending'), pause: call('pause'), resume: call('resume'), stop: call('stop'), retry: call('retry'), reanalyze: call('reanalyze'), gpuBoost: call('gpuBoost'),
     overview: call('overview'), person: call('person'), group: call('group'), ignored: call('ignored'), ofMedia: call('ofMedia'), of: call('of'), lookAt: call('lookAt'),
     assign: call('assign'), reject: call('reject'), ignore: call('ignore'), unignore: call('unignore'),
     onProgress: on('progress'), onChanged: on('changed'),

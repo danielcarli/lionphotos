@@ -3,8 +3,9 @@
  *  Created and conceived by Daniel Michelon De Carli.
  *  Licensed under the MIT License. See LICENSE in the project root.
  *--------------------------------------------------------------------------------------------*/
-// "People", with face recognition:
-//   - on top, face recognition for this collection: turn it on, see it work, pause it;
+// "People and pets", with face and pet recognition (one tab: a switch shows the people or the pets):
+//   - on top, the recognition of people and pets for this collection, together: turn it on, see it work,
+//     pause it — each photo is looked at once for both;
 //   - the people, each with their face as the picture and how many suggestions wait to be checked;
 //   - "Who is this?": groups of similar faces nobody has named yet — a name (new or existing) names them
 //     all, and LionPhotos then suggests that person in the other photos;
@@ -12,7 +13,7 @@
 //     "someone else".
 // Faces are found on this computer only; only the LionPhotos catalog changes.
 import { pageIntro } from '../../browser/pageIntro.js';
-import { sphereScope } from '../labels/sphereIcons.js';
+import { sphereScope, sphereIcons } from '../labels/sphereIcons.js';
 import { h, setChildren } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
 import { t, tn } from '../../../base/common/nls.js';
@@ -24,6 +25,10 @@ import { focusImage } from '../../services/thumbs/browser/thumbFocus.js';
 import { editLabel } from '../albums/albumDialogs.js';
 import { modeOf, setMode, modeToggle, byYear, renderGroups, listRow, periodOf } from '../labels/collectionLayout.js';
 import { showcaseMode, renderShowcase } from '../labels/showcase.js';
+import { showContextMenu } from '../../browser/contextMenu.js';
+import { sharpenCover } from '../albums/albumCovers.js';
+import { formatMonthRangeShort } from '../../../base/common/format.js';
+import { dateOf } from '../../services/library/browser/libraryService.js';
 
 const GROUPS_PAGE = 24;
 const GROUP_FACES = 8;
@@ -42,12 +47,28 @@ export class PeopleView extends ViewPane {
     this.icon = type === 'pet' ? 'paw' : 'users';
     this.status = h('div.faces-status');
     this.body = h('div.people-body');
-    this.element.append(this.body); // the face recognition card goes under the title, in the list
+    this.element.append(this.body);
+    // the people as the albums are shown: covers in a mosaic (the albums' tiles and their grid)
+    this.element.classList.add('view-people');
+    new ResizeObserver(() => { if (this.visible && !this.page) this.#fit(); }).observe(this.element);
     this.labels.onDidChange(() => this.#soon());
     this.library.onDidChangeData(() => this.#soon());
     this.library.onDidUpdateItems(() => { if (this.visible && !this.page) this.#soon(); });
     this.svc.onDidChange(() => this.#soon());
-    this.svc.onDidChangeState(() => { if (this.visible) this.#renderStatus(); });
+    // the recognition card is for both: people's faces and pets
+    this.both = [services.faces, services.pets].filter(Boolean);
+    for (const r of this.both) r.onDidChangeState(() => { if (this.visible) this.#renderStatus(); });
+  }
+
+  /** People | Pets: the two halves of the tab, each with how many there are. */
+  #switch() {
+    return h('div.segmented.people-switch', { role: 'tablist', 'aria-label': t('views.person') }, [['person', 'users'], ['pet', 'paw']].map(([type, ic]) => {
+      const n = this.labels.ofType(type).length;
+      return h('button.seg', {
+        type: 'button', role: 'tab', 'aria-selected': String(type === this.type), class: `seg${type === this.type ? ' active' : ''}`, 'data-type': type,
+        onclick: () => { if (type !== this.type) this.layout.openView(type); },
+      }, h('span', { html: icon(ic, 14) }), t(`labels.type.${type}.plural`), n ? h('span.people-switch-n', formatNumber(n)) : null);
+    }));
   }
 
   /** Redraw soon — but not under the person's fingers while they type a name. */
@@ -62,7 +83,7 @@ export class PeopleView extends ViewPane {
 
   show() {
     super.show();
-    this.svc.refresh();
+    for (const r of this.both) r.refresh();
   }
 
   render() {
@@ -99,32 +120,69 @@ export class PeopleView extends ViewPane {
           : null));
       return;
     }
-    const busy = s.running && s.total > 0;
-    const pct = busy ? Math.min(100, Math.round((s.done / s.total) * 100)) : 0;
-    const pending = this.svc.pending;
-    const sw = h('button.switch', {
-      role: 'switch', 'aria-checked': String(!!s.auto), class: `switch${s.auto ? ' on' : ''}`, title: t(`${this.k}.autoHint`),
-      onclick: () => this.svc.setAuto(!s.auto),
-    }, h('span.switch-knob'));
-    setChildren(this.status, h('div.card.faces-card', { class: `card faces-card${busy ? ' is-busy' : ''}` },
-      h('div.faces-row',
-        h('label.faces-auto', sw,
-          h('span.faces-auto-text', h('strong', t(`${this.k}.auto`)), h('span.small.muted', s.auto ? t(`${this.k}.autoOn`) : t(`${this.k}.autoOff`)))),
-        h('span.toolbar-spacer'),
-        busy
-          ? h('div.faces-card-actions',
-            h('button.btn.btn-secondary.btn-sm', { onclick: () => (s.paused ? this.svc.resume() : this.svc.pause()) },
-              h('span', { html: icon(s.paused ? 'play' : 'pause', 13) }), s.paused ? t(`${this.k}.resume`) : t(`${this.k}.pause`)),
-            h('button.btn.btn-ghost.btn-sm', { onclick: () => this.svc.stop() }, t(`${this.k}.stopRun`)))
-          : h('button', { class: `btn btn-sm ${pending ? 'btn-primary' : 'btn-secondary'}`, title: t(`${this.k}.indexNowTitle`), onclick: () => this.svc.start() },
-            h('span', { html: icon('face', 14) }), pending ? tn(`${this.k}.indexNowCount`, pending) : t(`${this.k}.indexNow`)),
-        h('span.faces-last', { title: t(`${this.k}.lastTitle`) }, s.lastAt ? t(`${this.k}.last`, { when: formatDateTime(s.lastAt) }) : t(`${this.k}.never`))),
-      busy ? h('div.faces-progress',
-        h('div.progress-bar', h('span', { style: { width: `${pct}%` } })),
-        h('span.small.muted', `${s.paused ? t(`${this.k}.paused`) + ' · ' : ''}${t(`${this.k}.progress`, { done: formatNumber(s.done), total: formatNumber(s.total), faces: formatNumber(s.faces) })}`)) : null,
-      !busy && s.faces ? h('span.small.muted', t(`${this.k}.summary`, { photos: formatNumber(s.photos), faces: formatNumber(s.faces) })) : null,
-      s.error ? h('p.field-error', t(`${this.k}.error`, { error: s.error })) : null,
-      h('p.small.faces-private', h('span', { html: icon('shield', 13) }), t(`${this.k}.private`))));
+    setChildren(this.status); // supported: the recognition is in the corner of the header (#dock)
+    if (!this.page) { const d = this.body.querySelector('.rec-dock'); if (d) d.replaceWith(this.#dock()); }
+  }
+
+  /**
+   * The recognition, in the top right corner, for people and pets together: what is left to do (photos not
+   * analysed yet, faces suggested waiting for a check, faces without a name), "Analyse N photos" (or how far a
+   * run is, with Pause and Stop), "Analyse again" and, in ⋯, automatic analysis and the faces set aside.
+   */
+  #dock() {
+    const all = this.both.map((r) => r.state || {});
+    if (all[0]?.support?.supported === false) return h('div.rec-dock');
+    const running = all.some((x) => x.running);
+    const total = all.reduce((n, x) => Math.max(n, x.running ? x.total || 0 : 0), 0);
+    const done = running ? Math.min(total, Math.min(...all.filter((x) => x.running && x.total).map((x) => x.done || 0))) : 0;
+    const busy = running && total > 0;
+    const pct = busy ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    const paused = all.some((x) => x.running && x.paused);
+    const auto = all.length && all.every((x) => x.auto);
+    const pending = Math.max(0, ...this.both.map((r) => r.pending || 0));
+    const toCheck = [...this.svc.people().values()].reduce((n, p) => n + p.suggested.length, 0);
+    const unnamed = this.svc.groups().reduce((n, g) => n + g.faces.length, 0);
+    const lastAt = Math.min(...all.map((x) => x.lastAt || 0)) || null;
+    const errors = all.map((x) => x.error).filter(Boolean);
+    const each = (fn) => Promise.all(this.both.map(fn));
+    const stat = (n, key, act, title) => h(act ? 'button.rec-stat' : 'span.rec-stat', { class: `rec-stat${n ? ' has' : ''}`, onclick: act || null, title: title || null, 'data-stat': key },
+      h('strong', formatNumber(n)), ' ', tn(`recognize.stat.${key}`, n));
+    const more = (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      showContextMenu(r.right - 260, r.bottom + 4, [
+        { label: t('recognize.auto'), checked: !!auto, run: () => each((x) => x.setAuto(!auto)) },
+        '-',
+        { label: t('recognize.again'), icon: 'refresh', run: () => this.#again() },
+        this.svc.overview?.ignored ? { label: tn(`${this.k}.ignoredLink`, this.svc.overview.ignored), icon: 'face', run: () => { this.page = { ignored: true }; this.render(); } } : null,
+        '-',
+        { label: lastAt ? t('faces.last', { when: formatDateTime(lastAt) }) : t('faces.never'), disabled: true, why: t('faces.private') },
+      ].filter(Boolean));
+    };
+    return h('div.rec-dock', { class: `rec-dock${busy ? ' is-busy' : ''}` },
+      h('div.rec-stats',
+        stat(pending, 'photos', null, t('recognize.indexNowTitle')),
+        stat(toCheck, 'check', toCheck ? () => this.body.querySelector('.person-pending')?.click() : null, t(`${this.k}.reviewShort`)),
+        stat(unnamed, 'unnamed', unnamed ? () => this.body.querySelector('.faces-groups')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : null)),
+      busy
+        ? h('div.rec-run',
+          h('div.rec-bar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(done), title: t('recognize.progress', { done: formatNumber(done), total: formatNumber(total), faces: formatNumber(all[0]?.faces || 0), pets: formatNumber(all[1]?.faces || 0) }) },
+            h('span', { style: { width: `${pct}%` } })),
+          h('span.rec-pct', paused ? t('recognize.paused') : `${pct}% · ${formatNumber(done)} / ${formatNumber(total)}`),
+          h('button.btn.btn-secondary.btn-sm', { onclick: () => each((r) => (paused ? r.resume() : r.pause())) }, h('span', { html: icon(paused ? 'play' : 'pause', 13) }), paused ? t('faces.resume') : t('faces.pause')),
+          h('button.btn.btn-ghost.btn-sm', { onclick: () => each((r) => r.stop()) }, t('faces.stopRun')))
+        : h('div.rec-run',
+          h('button', { class: `btn btn-sm ${pending ? 'btn-primary' : 'btn-secondary'}`, 'data-act': 'indexBoth', title: t('recognize.indexNowTitle'), onclick: () => each((r) => r.start()) },
+            h('span', { html: icon('face', 14) }), pending ? tn('recognize.analyseN', pending) : t('recognize.analyse')),
+          h('button.btn.btn-ghost.btn-sm', { 'data-act': 'again', title: t('recognize.againTitle'), onclick: () => this.#again() }, h('span', { html: icon('refresh', 13) }), t('recognize.again')),
+          h('button.icon-button', { title: t('recognize.more'), 'aria-label': t('recognize.more'), 'aria-haspopup': 'menu', html: icon('more', 16), onclick: more })),
+      errors.length ? h('p.field-error.rec-error', t('faces.error', { error: errors[0] })) : null);
+  }
+
+  /** "Analyse again": who-is-who worked out again with the people as they are now; then new photos looked at. */
+  async #again() {
+    const res = await Promise.all(this.both.map((r) => r.reanalyze().catch(() => null)));
+    const n = res.reduce((k, r) => k + (r?.changed || 0), 0);
+    this.notifications?.info?.(n ? tn('recognize.againDone', n) : t('recognize.againNone'));
   }
 
   // ------------------------------------------------------------------ the people and the groups
@@ -144,58 +202,111 @@ export class PeopleView extends ViewPane {
     const toCheck = [...faces.values()].reduce((n, p) => n + p.suggested.length, 0);
 
     const intro = pageIntro(this.type, t(`${this.k}.peopleLead`));
+    const items = this.#itemsOf(people);
+    const range = (l) => { const list = items.get(l.id) || []; return list.length ? { from: dateOf(list[0]), to: dateOf(list[list.length - 1]) } : null; };
+    const mode = modeOf(this.type, ['showcase', 'even']);
+    this.element.classList.toggle('is-even', mode === 'even');
     setChildren(this.body,
-      h('div.view-header',
-        h('div.view-title-row', h('h1.view-title', t(`labels.type.${this.type}.plural`)), sphereScope(this.library), intro.help),
-        intro.body),
+      h('div.view-header.people-header',
+        h('div.people-head-main',
+          h('div.view-title-row', h('h1.view-title', t('views.person')), sphereScope(this.library), intro.help),
+          intro.body),
+        this.#dock()),
       this.status,
-      h('div.lbl-create', name, h('button.btn.btn-primary', { onclick: create }, h('span', { html: icon('plus', 14) }), t(`labels.type.${this.type}.new`)),
-        h('span.toolbar-spacer'), modeToggle(modeOf(this.type, ['showcase']), (m) => { setMode(this.type, m); this.render(); }, [showcaseMode()])),
-      toCheck ? h('p.faces-tocheck', h('span', { html: icon('face', 14) }), tn(`${this.k}.toCheck`, toCheck)) : null,
-      people.length && modeOf(this.type, ['showcase']) === 'showcase'
+      h('div.lbl-create.people-tools',
+        this.#switch(),
+        h('span.toolbar-spacer'),
+        name, h('button.btn.btn-primary', { onclick: create }, h('span', { html: icon('plus', 14) }), t(`labels.type.${this.type}.new`)),
+        modeToggle(mode, (m) => { setMode(this.type, m); this.render(); }, [showcaseMode()], { grid: ['mosaic', t('albums.modeMosaic')], beside: [['even', 'grid', t('albums.modeEven')]] })),
+      people.length && mode === 'showcase'
         ? renderShowcase(this.services, { type: this.type, labels: people, picks: labels.picks(this.type), counts: stats, emptyIcon: this.icon, onAll: () => { setMode(this.type, 'grid'); this.render(); } })
         : people.length
         ? renderGroups({
-          mode: modeOf(this.type), groups: byYear(people, (l) => stats.get(l.id)), 
-          card: (l) => this.#personCard(l, stats.get(l.id), faces.get(l.id)), row: (l) => this.#personRow(l, stats.get(l.id), faces.get(l.id)),
+          mode, groups: byYear(people, range, (l) => l.name), grid: 'alb-grid',
+          card: (l) => this.#tile(l, items.get(l.id) || [], faces.get(l.id)), row: (l) => this.#personRow(l, stats.get(l.id), faces.get(l.id)),
         })
-        // nothing yet: the natural way in is to let the app look ("Index now"); creating one by hand comes second
+        // nothing yet: the natural way in is to let the app look ("Analyse"); creating one by hand comes second
         : h('div.empty-state', h('span', { html: icon(this.icon, 28) }), h('h3', t(`labels.type.${this.type}.empty`)),
           this.svc.state.faces ? h('p.muted', t(`${this.k}.howToNamed`))
-            : [h('p.muted', t(`labels.emptyFind.${this.type}`)),
-              this.svc.state.support?.supported === false || this.svc.state.running ? null
-                : h('button.btn.btn-primary.empty-index', { onclick: () => this.svc.start() }, h('span', { html: icon('face', 14) }), t(`${this.k}.indexNow`)),
-              h('p.muted.small', t('labels.emptyOr'))]),
-      this.svc.state.faces || this.svc.state.running ? this.#groupsSection(groups, people) : null,
-      this.svc.overview?.ignored ? h('button.btn.btn-ghost.btn-sm.faces-ignored-link', { onclick: () => { this.page = { ignored: true }; this.render(); } },
-        tn(`${this.k}.ignoredLink`, this.svc.overview.ignored)) : null);
+            : [h('p.muted', t(`labels.emptyFind.${this.type}`)), h('p.muted.small', t('labels.emptyOr'))]),
+      this.svc.state.faces || this.svc.state.running ? this.#groupsSection(groups, people) : null);
+    if (mode === 'grid' || mode === 'even') requestAnimationFrame(() => this.#fit());
   }
 
-  /** A person (a pet): the same card as a project or an album — its photos, its name, open shows them; the
-   *  faces found (and the suggestions to check) are one button away. */
-  #personCard(l, s, f) {
-    const open = () => { this.library.openLabel(l.id, this.type); this.layout.openView('photos'); };
+  /** The photos of each person (pet), oldest first, without the Limbo — one pass over the collection. */
+  #itemsOf(people) {
+    const ids = new Set(people.map((l) => l.id));
+    const m = new Map();
+    for (const it of this.library.items) {
+      if ((it.mark || 0) === 3) continue;
+      for (const id of this.labels.of(it).ids) if (ids.has(id)) { let l = m.get(id); if (!l) m.set(id, (l = [])); l.push(it); }
+    }
+    for (const l of m.values()) l.sort((a, b) => dateOf(a) - dateOf(b));
+    return m;
+  }
+
+  /** The mosaic's columns and row unit, as for the albums (and each cover at the size of its card). */
+  #fit() {
+    const grid = this.element.querySelector('.alb-grid');
+    const w = grid?.clientWidth || this.element.clientWidth - 64;
+    if (w <= 0) return;
+    const even = this.element.classList.contains('is-even');
+    const cols = even ? (w >= 1500 ? 5 : w >= 1120 ? 4 : w >= 760 ? 3 : w >= 440 ? 2 : 1) : w >= 1480 ? 4 : w >= 860 ? 3 : w >= 540 ? 2 : 1;
+    const gap = 18;
+    const col = (w - gap * (cols - 1)) / cols;
+    this.element.style.setProperty('--alb-unit', `${Math.max(20, (col - gap * 3) / 4).toFixed(2)}px`);
+    this.element.dataset.cols = String(cols);
+    clearTimeout(this.sharpTimer);
+    this.sharpTimer = setTimeout(() => {
+      for (const img of this.element.querySelectorAll('.alb-grid img.alb-tile-img')) {
+        const it = this.library.byId.get(Number(img.dataset.item));
+        const r = img.getBoundingClientRect();
+        if (it && r.width) sharpenCover(this.services, it, img, r.width, r.height);
+      }
+    }, 250);
+  }
+
+  /**
+   * A person (a pet) as an album: their cover filling the card; on it, when, the name with their face, how
+   * many photos — and, in yellow, how many suggestions wait for a check (a click shows them). The whole card
+   * opens their photos; the rest is in ⋯ (and the right button).
+   */
+  #tile(l, list, f) {
+    const cover = this.labels.coverOf(l, list);
+    const url = cover ? this.thumbs.thumbUrl(cover) : null;
+    const open = () => { if (list.length) { this.library.openLabel(l.id, this.type); this.layout.openView('photos'); } };
     const review = () => this.openPerson(l.id);
     const pending = f?.suggested.length || 0;
-    const folders = this.labels.foldersOf(l.id);
-    return h('div.card.lbl-card.person-card',
-      h('button.lbl-thumbs', { onclick: open, title: t('labels.open'), disabled: !s?.count },
-        s?.sample.length
-          ? s.sample.map((it) => focusImage(this.thumbs.shown(h('img', { alt: '', draggable: false }), it), it))
-          : h('span.lbl-thumbs-empty', { html: icon(this.icon, 26) })),
-      pending ? h('button.person-pending', { title: tn(`${this.k}.pendingTitle`, pending), onclick: review }, formatNumber(pending)) : null,
-      h('div.lbl-card-body',
-        h('div.lbl-name', l.name),
-        l.notes ? h('p.lbl-notes', { title: l.notes }, l.notes) : null,
-        h('div.lbl-stats', s?.count ? `${tn('common.items', s.count)} · ${formatBytes(s.bytes)}` : t('labels.noItems')),
-        folders.length ? h('div.small.muted.lbl-folders', { title: folders.join('\n') }, h('span', { html: icon('folder', 12) }), ' ',
-          folders.slice(0, 2).map((x) => x || t('common.rootFolder')).join(', ') + (folders.length > 2 ? '…' : '')) : null,
-        pending ? h('div.small.person-pending-text', tn(`${this.k}.pendingTitle`, pending)) : null),
-      h('div.lbl-actions',
-        h('button.btn.btn-secondary.btn-sm', { onclick: open, disabled: !s?.count }, t('labels.open')),
-        f ? h('button.btn.btn-ghost.btn-sm', { title: t(`${this.k}.review`), onclick: review }, h('span', { html: icon('face', 13) }), t(`${this.k}.reviewShort`)) : null,
-        h('button.icon-button', { title: t('labels.editTitle'), html: icon('rename', 15), onclick: () => this.#rename(l) }),
-        h('button.icon-button.danger', { title: t('labels.delete'), html: icon('trash', 15), onclick: () => this.#delete(l, s) })));
+    const period = list.length ? formatMonthRangeShort(dateOf(list[0]), dateOf(list[list.length - 1])) : '';
+    const face = f ? (f.confirmed[0] || f.suggested[0]) : null;
+    const menu = (x, y) => showContextMenu(x, y, [
+      { label: t('labels.open'), icon: 'image', disabled: !list.length, run: open },
+      f ? { label: pending ? tn(`${this.k}.pendingTitle`, pending) : t(`${this.k}.review`), icon: 'face', run: review } : null,
+      '-',
+      { label: t('labels.editTitle'), icon: 'rename', run: () => this.#rename(l) },
+      { label: t('labels.delete'), icon: 'trash', danger: true, run: () => this.#delete(l, { count: list.length }) },
+    ].filter(Boolean));
+    const img = url ? focusImage(this.thumbs.shown(h('img.alb-tile-img', { alt: '', draggable: false, decoding: 'async', 'data-item': String(cover.id) }), cover), cover) : null;
+    return h(`article.alb-card.alb-tile.person-tile${img ? '' : '.is-empty'}`, {
+      'data-person': String(l.id),
+      oncontextmenu: (e) => { e.preventDefault(); menu(e.clientX, e.clientY); },
+    },
+      img || h('span.alb-tile-empty', { html: icon(this.icon, 40) }),
+      h('span.alb-tile-shade'),
+      h('button.alb-open', { onclick: open, disabled: !list.length, 'aria-label': `${t('labels.open')}: ${l.name}` }),
+      h('div.alb-tile-top',
+        pending ? h('button.person-pending', { title: tn(`${this.k}.pendingTitle`, pending), onclick: review }, h('span', { html: icon('face', 12) }), formatNumber(pending)) : null,
+        h('span.alb-tile-gap'),
+        // the categories of their photos, as on the albums' covers
+        list.length ? h('span.alb-sph', sphereIcons(this.labels, l.id)) : null,
+        h('button.alb-more', { title: t('albums.more'), 'aria-label': `${t('albums.more')}: ${l.name}`, 'aria-haspopup': 'menu', html: icon('more', 18),
+          onclick: (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(r.right - 220, r.bottom + 4); } })),
+      h('div.alb-tile-text',
+        period ? h('div.alb-eyebrow', h('span', period)) : null,
+        h('h3.alb-name', { title: l.name }, l.name),
+        h('div.alb-tile-foot',
+          face ? h('span.alb-faces', h('img', { src: this.svc.faceUrl(face.id), alt: l.name, draggable: false })) : null,
+          h('span.alb-meta', list.length ? tn('common.items', list.length) : t('labels.noItems')))));
   }
 
   #personRow(l, s, f) {

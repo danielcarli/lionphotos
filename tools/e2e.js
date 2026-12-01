@@ -1540,7 +1540,7 @@ app.whenReady().then(async () => {
         res.open = !side.hidden && !side.classList.contains('is-collapsed') && !!side.querySelector('.side-head .side-hide');
         side.querySelector('.side-head .side-hide').click(); await wait(200);
         res.folded = !side.hidden && side.classList.contains('is-collapsed') && side.getBoundingClientRect().width < 40 && getComputedStyle(side.querySelector('.tree-wrap')).display === 'none';
-        s.layout.openView('person'); await wait(300); res.noneElsewhere = side.hidden;
+        s.layout.openView('place'); await wait(300); res.noneElsewhere = side.hidden;
         s.layout.openView('album'); await wait(300);
         side.querySelector('.side-show').click(); await wait(200);
         res.back = !side.classList.contains('is-collapsed') && side.getBoundingClientRect().width > 150;
@@ -2136,8 +2136,8 @@ app.whenReady().then(async () => {
     // 13c) People: the face recognition card is there (switch, Index now — or why this computer cannot)
     await js(`${S}.layout.openView('person'); true`);
     await wait(600);
-    const fc = await js(`({ card: !!document.querySelector('.view-labels-person .faces-card'), sw: !!document.querySelector('.view-labels-person .switch'), state: ${S}.faces.state })`);
-    check(fc.card && fc.sw && fc.state.auto === false, 'People shows face recognition, automatic off by default', fc.state.support ? (fc.state.support.supported ? 'supported' : `not supported here: ${fc.state.support.reason}`) : '');
+    const fc = await js(`({ card: !!document.querySelector('.view-labels-person .rec-dock [data-act=indexBoth]'), sw: !!document.querySelector('.view-labels-person .rec-dock [data-act=again]'), tiles: !!document.querySelector('.view-labels-person .alb-grid, .view-labels-person .empty-state'), state: ${S}.faces.state })`);
+    check(fc.card && fc.sw && fc.tiles && fc.state.auto === false, 'People: the recognition in the top right corner (Analyse, Analyse again), the people as album tiles; automatic off by default', fc.state.support ? (fc.state.support.supported ? 'supported' : `not supported here: ${fc.state.support.reason}`) : '');
     // 13c') a person's faces: taking one out (×) keeps the page where it was, even when the faces above
     // change (new suggestions) — the one after it takes its place
     const zp = await js(`(async () => {
@@ -2156,9 +2156,9 @@ app.whenReady().then(async () => {
     await wait(700);
     const zr = await js(`(async () => {
       const view = document.querySelector('.view-labels-person');
-      const card = [...view.querySelectorAll('.person-card')].find((c) => c.textContent.includes('Zé Faces'));
-      // like a project: the card opens the person's photos, under the People tab
-      card.querySelector('.lbl-thumbs').click();
+      const card = [...view.querySelectorAll('.person-tile')].find((c) => c.textContent.includes('Zé Faces'));
+      // like an album: the card opens the person's photos, under the People tab
+      card.querySelector('.alb-open').click();
       await new Promise((r) => setTimeout(r, 400));
       const asProject = { view: ${S}.layout.activeView, label: ${S}.library.filter.labelId === window.__zp, tab: document.querySelector('.activity-item.active')?.dataset.view };
       // and from there, "Check faces" leads to their faces
@@ -2184,7 +2184,7 @@ app.whenReady().then(async () => {
 
     await js(`${S}.layout.openView('pet'); true`);
     await wait(600);
-    const pc = await js(`({ card: !!document.querySelector('.view-labels-pet .faces-card'), state: ${S}.pets.state })`);
+    const pc = await js(`({ card: !!document.querySelector('.view-labels-pet .rec-dock [data-act=indexBoth]'), state: ${S}.pets.state })`);
     check(pc.card && pc.state.auto === false, 'Pets shows pet recognition, automatic off by default');
     await js(`${S}.layout.openView('photos'); true`);
 
@@ -3122,6 +3122,38 @@ app.whenReady().then(async () => {
         })()`);
         check(r.has && r.translated && r.row && r.groups.length > 1, 'searching by what a photo shows (its category name in the app’s language) finds it, in Photos and in the title bar', JSON.stringify(r));
       }
+    }
+    // people and pets: one tab, one card; "Index now" looks at each photo once for both (the faces' page finds
+    // the pets too — the pets' own page is never opened)
+    {
+      const M = globalThis.__lionphotosMain;
+      const ui = await js(`(async () => { const s = ${S}; s.layout.openView('person'); await new Promise((r) => setTimeout(r, 400));
+        const v = document.querySelector('.activitybar');
+        return { petTab: !!v.querySelector('[data-view="pet"]'), switch: [...document.querySelectorAll('.people-switch .seg')].filter((b) => b.offsetParent).map((b) => b.dataset.type).join(','),
+          index: !!document.querySelector('[data-act=indexBoth]'), lit: v.querySelector('[data-view="person"]')?.classList.contains('active') }; })()`);
+      // the side bar lists the people and the pets, with a search field over them
+      ui.side = await js(`(async () => { const s = ${S}; const w = (ms) => new Promise((r) => setTimeout(r, ms));
+        const id = await s.labels.save({ type: 'person', name: 'Zuleica Side' }); await w(300);
+        const f = document.querySelector('.sidebar .side-search-input'); const rows = () => [...document.querySelectorAll('.sidebar .people-row')].map((r) => r.textContent);
+        const before = rows().some((x) => x.includes('Zuleica Side'));
+        f.value = 'zulei'; f.dispatchEvent(new Event('input')); await w(150);
+        const only = rows(); f.value = ''; f.dispatchEvent(new Event('input'));
+        await s.labels.remove(id); await w(200);
+        return { field: !!f, before, only: only.length === 1 && only[0].includes('Zuleica Side') }; })()`);
+      await js(`(async () => { const s = ${S}; [...document.querySelectorAll('.people-switch [data-type=pet]')].find((b) => b.offsetParent).click(); await new Promise((r) => setTimeout(r, 300)); return true; })()`);
+      ui.petLit = await js(`(() => { const s = ${S}; return s.layout.activeView === 'pet' && document.querySelector('.activitybar [data-view="person"]')?.classList.contains('active'); })()`);
+      process.env.LIONPHOTOS_RECOGNIZE_LIMIT = '3';
+      await js(`(async () => { [...document.querySelectorAll('[data-act=indexBoth]')].find((b) => b.offsetParent).click(); return true; })()`);
+      let st = null;
+      for (let i = 0; i < 360; i++) { st = await js(`Promise.all([host.faces.state(), host.pets.state()])`); if (!st[0].running && !st[1].running && st[0].photos >= 3 && st[1].photos >= 3) break; await wait(500); }
+      delete process.env.LIONPHOTOS_RECOGNIZE_LIMIT;
+      ui.faces = st[0].photos; ui.pets = st[1].photos; ui.joint = M.pets.joint || 0; ui.petPage = !!M.pets.host; ui.err = st[0].error || st[1].error || null;
+      // "Analyse again": who-is-who worked out again, nothing confirmed lost
+      const again = await js(`Promise.all([host.faces.reanalyze(), host.pets.reanalyze()])`);
+      ui.again = again.every((r) => Number.isInteger(r?.changed));
+      await js(`(async () => { const s = ${S}; s.layout.openView('photos'); return true; })()`);
+      check(!ui.petTab && ui.switch === 'person,pet' && ui.index && ui.lit && ui.petLit && ui.faces >= 3 && ui.pets >= 3 && ui.joint >= 1 && !ui.err && ui.again && ui.side.field && ui.side.before && ui.side.only,
+        'people and pets in one tab (a switch between them, one recognition card); each photo looked at once for both — the pets found by the faces’ page', JSON.stringify(ui));
     }
     delete process.env.LIONPHOTOS_RECOGNIZE_LIMIT;
     // the country of a photo from its GPS position, worked out on this computer (Rome → IT, at sea → nothing)

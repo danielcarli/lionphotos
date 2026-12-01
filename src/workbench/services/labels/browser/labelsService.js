@@ -242,11 +242,11 @@ export class LabelsService {
     return c.personal || c.professional ? (c.professional > c.personal ? 'professional' : 'personal') : 'none';
   }
 
-  /** album (or project) id → { personal, professional, none }: how many of its items are in each. */
+  /** album (project, person, pet) id → { personal, professional, none }: how many of its items are in each. */
   #albumSpheres() {
     if (this.#spheresOfAlbums?.items === this.library.allItems && this.#spheresOfAlbums.labels === this.labels) return this.#spheresOfAlbums.map;
-    // albums and projects (the side bar shows the categories of both)
-    const albums = new Set(this.labels.filter((l) => l.type === 'album' || l.type === 'project').map((l) => l.id));
+    // albums, projects, people and pets (the side bar and the cards show the categories of each)
+    const albums = new Set(this.labels.filter((l) => l.type === 'album' || l.type === 'project' || l.type === 'person' || l.type === 'pet').map((l) => l.id));
     const map = new Map();
     for (const it of this.library.allItems) {
       const sphere = this.sphereOf(it);

@@ -18,7 +18,7 @@ import { createAlbumsFromFolders } from '../../contrib/albums/folderAlbums.js';
 import { showContextMenu } from '../contextMenu.js';
 import { PANELS } from '../../services/layout/browser/layoutService.js';
 import { datesPanel } from './sidebarPanels.js';
-import { labelTreeRows } from './sidebarLabels.js';
+import { labelTreeRows, peopleTreeRows } from './sidebarLabels.js';
 
 const MAX_CHILDREN = 200;
 
@@ -72,6 +72,8 @@ export class SidebarPart {
     this.layout.onDidChangeView(showSide);
     this.library.onDidChangeFilter(showSide);
     this.labels.onDidChange(() => { if (this.#mode() !== 'folders') this.renderHead(); this.renderTree(); });
+    // the faces on the people's rows
+    for (const r of [this.faces, this.pets]) r?.onDidChange?.(() => { if (this.#mode() === 'people') this.renderTree(); });
     this.renderHead();
     this.renderControls();
     this.renderTree();
@@ -98,8 +100,10 @@ export class SidebarPart {
   #mode() {
     const v = this.layout.activeView;
     if (v === 'album' || v === 'project') return v;
+    if (v === 'person' || v === 'pet') return 'people';
     const id = v === 'photos' ? this.library.filter.labelId : null;
     const type = id ? this.labels.get(id)?.type : null;
+    if (type === 'person' || type === 'pet') return 'people';
     return type === 'album' || type === 'project' ? type : 'folders';
   }
 
@@ -109,9 +113,10 @@ export class SidebarPart {
     const mode = this.#mode();
     this.element.dataset.mode = mode;
     if (mode !== 'folders') {
-      const n = this.labels.ofType(mode).length;
-      setChildren(this.head, h('button.side-collection.side-labels-title', { title: t(`views.${mode}`), onclick: () => this.layout.openView(mode) },
-        h('span', { html: icon(mode === 'album' ? 'album' : 'layers', 15) }), h('span.side-collection-name', t(`views.${mode}`)), h('span.tree-size', n ? formatNumber(n) : '')), this.hideBtn);
+      const view = mode === 'people' ? 'person' : mode;
+      const n = mode === 'people' ? this.labels.ofType('person').length + this.labels.ofType('pet').length : this.labels.ofType(mode).length;
+      setChildren(this.head, h('button.side-collection.side-labels-title', { title: t(`views.${view}`), onclick: () => this.layout.openView(view) },
+        h('span', { html: icon(mode === 'album' ? 'album' : mode === 'people' ? 'users' : 'layers', 15) }), h('span.side-collection-name', t(`views.${view}`)), h('span.tree-size', n ? formatNumber(n) : '')), this.hideBtn);
       return;
     }
     setChildren(this.head,
@@ -249,6 +254,15 @@ export class SidebarPart {
     const { library } = this;
     clear(this.treeBody);
     const mode = this.#mode();
+    if (mode === 'people') {
+      // the search field stays the same element between renders: it keeps the focus and what is typed
+      this.peopleSearch ||= h('input.side-search-input', { type: 'search', placeholder: t('sidebar.peopleSearch'), 'aria-label': t('sidebar.peopleSearch'),
+        oninput: () => this.renderTree(), onkeydown: (e) => { if (e.key === 'Escape' && this.peopleSearch.value) { e.stopPropagation(); this.peopleSearch.value = ''; this.renderTree(); } } });
+      const had = document.activeElement === this.peopleSearch;
+      this.treeBody.append(...peopleTreeRows(this, this.labelOpen, () => this.renderTree(), this.peopleSearch));
+      if (had) this.peopleSearch.focus();
+      return;
+    }
     if (mode !== 'folders') {
       this.treeBody.append(...labelTreeRows(this, mode, this.labelOpen, () => this.renderTree()));
       return;

@@ -657,3 +657,9 @@ _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': '前へ', 'nextSuggestio
 _merge(MESSAGES, {'common': {'back': '戻る', 'backTitle': '元の画面に戻る'}})
 
 _merge(MESSAGES, {'claude': {'page': {'ask': {'step': {'overview': 'コレクションを読み込み中', 'list_sessions': 'セッションを選択中', 'list_photos': '写真を一覧中', 'contact_sheet': 'セッションのコンタクトシートを確認中', 'get_photos': '写真を詳しく確認中', 'record_analysis': '見た内容を記録中', 'propose_descriptions': '見出しと説明を提案中', 'propose_keywords': 'ラベルを提案中', 'propose_albums': 'アルバムを提案中', 'propose_places': '場所を提案中', 'propose_labels': 'ラベルを提案中', 'propose_best': 'ベストを選択中', 'search_index': 'インデックスを検索中', 'show_photos': '写真を表示中'}, 'working': 'Claude が分析中', 'progress': '{count} 枚中 {n} 枚を確認', 'progressSessions': '{count} セッション', 'progressNotes': '{count} 件のメモ', 'lookingNow': '確認中', 'sheetNow': 'セッションのコンタクトシート', 'lookedAt': '確認済み'}}}})
+
+_merge(MESSAGES, {'views': {'person': '人物とペット'}, 'recognize': {'auto': '人物とペットを自動で探す', 'autoOn': 'オン：更新のたびに新しい写真を確認します。', 'autoOff': 'オフ：顔とペットは「今すぐインデックス」を選んだときだけ探します。', 'autoHint': 'オン：更新のたびに、新しい写真や変更された写真から顔とペットをバックグラウンドで探します。各写真は両方のために 1 回だけ確認します。', 'indexNowTitle': 'このコレクションのまだ確認していない写真から顔とペットを探します。各写真は両方のために 1 回だけ確認します', 'lastTitle': 'このコレクションの写真から顔とペットを最後に探した日時', 'paused': '認識を一時停止中', 'progress': '{total} 枚中 {done} 枚 · 顔 {faces} · 動物 {pets}', 'summary': '{photos} 枚を確認 · 顔 {faces} · 動物 {pets}。新しい写真は更新のたびに確認します。'}})
+
+_merge(MESSAGES, {'recognize': {'stat': {'photos': '枚 未分析', 'check': '件 要確認', 'unnamed': '件 名前なしの顔'}, 'analyse': '分析', 'analyseN': '{count} 枚を分析', 'again': '再分析', 'againTitle': '未確認の顔をすべて、現在の人物と照合し直します（確認済みや「この人ではない」はそのまま）。未分析の写真も分析します', 'more': '認識のその他のオプション', 'againDone': '再分析しました：{count} 件の顔が変わりました。', 'againNone': '再分析しました：変更はありません。'}})
+
+_merge(MESSAGES, {'sidebar': {'peopleSearch': '人物とペットを検索', 'peopleNone': '「{text}」という名前はありません。'}})

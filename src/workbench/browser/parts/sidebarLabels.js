@@ -82,3 +82,56 @@ export function labelTreeRows(part, type, expanded, redraw) {
   }
   return rows;
 }
+
+/**
+ * The side bar of People and pets: a search field, then the people and the pets (each a folder that opens),
+ * in alphabetical order, each with the categories of their photos (as the albums) and how many photos. A click opens their photos; the one open
+ * is marked. Typing in the field keeps only the names that contain what is typed (accents and case aside).
+ * @param {object} part the side bar (labels, library, layout, faces, pets)
+ * @param {Set<string>} expanded the open nodes ("people:person", "people:pet")
+ * @param {() => void} redraw
+ * @param {HTMLInputElement} search the field (kept between renders, so it keeps the focus)
+ * @returns {Node[]} the rows
+ */
+export function peopleTreeRows(part, expanded, redraw, search) {
+  const { labels, library, layout } = part;
+  const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+  const q = fold(search.value.trim());
+  const stats = labels.stats();
+  const openId = library.filter.labelId;
+  const rows = [h('div.side-search', h('span', { html: icon('search', 13) }), search)];
+  let any = false;
+  for (const [type, ic] of [['person', 'users'], ['pet', 'paw']]) {
+    const all = labels.ofType(type).slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    const list = q ? all.filter((l) => fold(l.name).includes(q)) : all;
+    if (q && !list.length) continue;
+    any = true;
+    const key = `people:${type}`;
+    if (!expanded.has(`seen:${key}`)) { expanded.add(`seen:${key}`); expanded.add(key); }
+    const isOpen = q || expanded.has(key);
+    const toggle = () => { if (expanded.has(key)) expanded.delete(key); else expanded.add(key); redraw(); };
+    rows.push(h('div.tree-row', { role: 'treeitem', 'aria-expanded': String(!!isOpen), style: { paddingLeft: '8px' }, onclick: toggle, title: t(`labels.type.${type}.plural`) },
+      h('span.tree-twistie', { html: icon(isOpen ? 'chevronDown' : 'chevronRight', 14) }),
+      h('span.tree-icon', { html: icon(ic, 15) }),
+      h('span.tree-label', t(`labels.type.${type}.plural`)),
+      h('span.tree-size', formatNumber(list.length))));
+    if (!isOpen) continue;
+    for (const l of list) {
+      const n = stats.get(l.id)?.count || 0;
+      const r = h('div.tree-row.people-row', {
+        role: 'treeitem', 'aria-selected': String(openId === l.id), style: { paddingLeft: '20px' }, title: `${l.name}\n${tn('common.items', n)}`, 'data-person': String(l.id),
+        onclick: () => { library.openLabel(l.id, type); layout.openView('photos'); },
+      },
+        h('span.tree-twistie'),
+        // as for the albums: one mark for the categories of their photos (a disc split in the share of
+        // personal, professional and not categorized when they mix) in place of the icon
+        h('span.tree-sph', sphereMark(labels, l.id) || h('span.tree-icon', { html: icon(ic, 15) })),
+        h('span.tree-label', l.name),
+        h('span.tree-size', n ? formatNumber(n) : ''));
+      r.classList.toggle('selected', openId === l.id);
+      rows.push(r);
+    }
+  }
+  if (!any) rows.push(h('p.empty-hint', q ? t('sidebar.peopleNone', { text: search.value.trim() }) : t('labels.type.person.empty')));
+  return rows;
+}

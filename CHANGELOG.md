@@ -2,6 +2,33 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.105.0] — 2026-12-01
+
+### Added
+- **The categories of each person's (pet's) photos, as for the albums**: in the side bar, in place of the person's icon, the mark of their only category, or a disc split in the share of personal, professional and not categorized when their photos mix them (the counts on the mouse); on their tile, the icons of the categories at the top right, as on the albums' covers.
+
+## [1.104.0] — 2026-12-01
+
+### Added
+- **The side bar of People and pets**: as the folders and the albums have theirs — a search field on top, then the people and the pets (each opens and folds), in alphabetical order, each with their face and how many photos. A click opens their photos (the one open is marked); typing keeps only the names that contain it, accents and case aside (Esc clears it).
+
+## [1.103.0] — 2026-12-01
+
+### Changed
+- **People and pets shown as the albums are**: each person (each pet) is a tile of the albums' mosaic — their cover filling it, when, their name with their face, how many photos; the whole tile opens their photos, and the suggestions waiting for a check are a yellow badge on it (a click shows them). Rename, delete and check the faces are in ⋯ (and the right button). The even grid, the list and the highlights are a click away, as in Albums.
+- **The recognition in the top right corner**, small and always in the same place: how many photos are not analysed yet, how many suggestions wait for a check and how many faces have no name (a click on these goes to them); “Analyse N photos” (or how far a run is, with Pause and Stop); “Analyse again”; and in ⋯ automatic analysis, the faces set aside and when the photos were last analysed. The big recognition card is gone.
+- The switch People | Pets, the field to add one and the layout buttons share one line.
+
+### Added
+- **Analyse again**: every face nobody confirmed is matched again against the people as they are now — a face nobody knew may now be suggested (the more faces you confirm, the more it finds), a suggestion that no longer holds goes back to the faces without a name, and those are grouped again. What you confirmed, said “not them” to, or set aside stays as it is; the photos not analysed yet are analysed after.
+
+## [1.102.0] — 2026-12-01
+
+### Changed
+- **People and pets in one tab**: “People and pets” in the activity bar, with a switch at the top between the people and the pets (each with how many there are); Ctrl+7 opens the people, Ctrl+8 the pets, in the same tab.
+- **One recognition for both**: one card — “Look for people and pets automatically”, one “Index now”, one progress (photos looked at, faces and animals found), pause and stop for both.
+- **Each photo is looked at once for both**: the recognition page has the face and the pet models together; it decodes a photo (or the JPEG inside a raw file) once, turns it upright once, and finds its faces and its animals in the same pass. The pets' recognizer waits while the faces' one goes through the photos, and only looks at what is left (photos already looked at for faces). The other file of the same shot (raw + JPEG) still gives its faces and pets without looking again. Before, each photo was decoded twice, in two pages, one after the other.
+
 ## [1.101.3] — 2026-11-30
 
 ### Fixed

@@ -292,6 +292,7 @@ if (gotTheLock) app.whenReady().then(() => {
   const gate = { owner: null };
   const faces = new FacesMainService(library, thumbs, SCHEME, () => mainWindow?.webContents, { kind: 'face', channel: 'faces', labelType: 'person', gate });
   const pets = new FacesMainService(library, thumbs, SCHEME, () => mainWindow?.webContents, { kind: 'pet', channel: 'pets', labelType: 'pet', gate });
+  faces.pairWith(pets); // people and pets looked for together: each photo decoded once for both
   const scenes = new FacesMainService(library, thumbs, SCHEME, () => mainWindow?.webContents, { kind: 'scene', channel: 'scenes', labelType: null, gate });
   // the catalog kept with the collection, in its .lionphotos folder
   const portable = new PortableCatalogMainService(library, () => mainWindow?.webContents, app.getVersion());

@@ -655,3 +655,9 @@ _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': '上一条', 'nextSugges
 _merge(MESSAGES, {'common': {'back': '返回', 'backTitle': '返回之前的位置'}})
 
 _merge(MESSAGES, {'claude': {'page': {'ask': {'step': {'overview': '正在读取收藏', 'list_sessions': '正在选择场次', 'list_photos': '正在列出照片', 'contact_sheet': '正在查看场次的联系表', 'get_photos': '正在仔细查看照片', 'record_analysis': '正在记录所见', 'propose_descriptions': '正在建议标题和描述', 'propose_keywords': '正在建议标签', 'propose_albums': '正在建议相册', 'propose_places': '正在建议地点', 'propose_labels': '正在建议标签', 'propose_best': '正在挑选最佳照片', 'search_index': '正在搜索索引', 'show_photos': '正在显示照片'}, 'working': 'Claude 正在分析', 'progress': '已查看 {count} 张中的 {n} 张', 'progressSessions': '{count} 个场次', 'progressNotes': '{count} 条记录', 'lookingNow': '正在查看', 'sheetNow': '场次联系表', 'lookedAt': '已查看'}}}})
+
+_merge(MESSAGES, {'views': {'person': '人物和宠物'}, 'recognize': {'auto': '自动查找人物和宠物', 'autoOn': '开启：每次刷新时查看新照片。', 'autoOff': '关闭：只有选择“立即索引”时才查找面孔和宠物。', 'autoHint': '开启：每次刷新时在后台查找新照片和已更改照片中的面孔和宠物——每张照片只查看一次，两者同时完成。', 'indexNowTitle': '在此收藏中尚未查看的照片里查找面孔和宠物——每张照片只查看一次，两者同时完成', 'lastTitle': '上次在此收藏的照片中查找面孔和宠物的时间', 'paused': '识别已暂停', 'progress': '{total} 张中的 {done} 张 · {faces} 张面孔 · {pets} 只动物', 'summary': '已查看 {photos} 张照片 · {faces} 张面孔 · {pets} 只动物。每次刷新时会查看新照片。'}})
+
+_merge(MESSAGES, {'recognize': {'stat': {'photos': '张未分析', 'check': '条待确认', 'unnamed': '张面孔无名字'}, 'analyse': '分析', 'analyseN': '分析 {count} 张照片', 'again': '重新分析', 'againTitle': '将所有未确认的面孔与当前的人物重新比对（已确认和“不是此人”的保持不变），并分析尚未分析的照片', 'more': '更多识别选项', 'againDone': '已重新分析：{count} 张面孔有变化。', 'againNone': '已重新分析：没有变化。'}})
+
+_merge(MESSAGES, {'sidebar': {'peopleSearch': '搜索人物和宠物', 'peopleNone': '没有名为“{text}”的人物或宠物。'}})

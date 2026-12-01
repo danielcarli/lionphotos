@@ -657,3 +657,9 @@ _merge(MESSAGES, {'claude': {'page': {'prevSuggestion': '이전', 'nextSuggestio
 _merge(MESSAGES, {'common': {'back': '뒤로', 'backTitle': '있던 곳으로 돌아가기'}})
 
 _merge(MESSAGES, {'claude': {'page': {'ask': {'step': {'overview': '컬렉션 읽는 중', 'list_sessions': '세션 고르는 중', 'list_photos': '사진 목록 만드는 중', 'contact_sheet': '세션 밀착 인화 보는 중', 'get_photos': '사진을 자세히 보는 중', 'record_analysis': '본 내용 기록 중', 'propose_descriptions': '제목과 설명 제안 중', 'propose_keywords': '라벨 제안 중', 'propose_albums': '앨범 제안 중', 'propose_places': '장소 제안 중', 'propose_labels': '라벨 제안 중', 'propose_best': '가장 좋은 사진 고르는 중', 'search_index': '색인 검색 중', 'show_photos': '사진 보여 주는 중'}, 'working': 'Claude가 분석 중', 'progress': '{count}장 중 {n}장 확인', 'progressSessions': '세션 {count}개', 'progressNotes': '메모 {count}개', 'lookingNow': '지금 보는 사진', 'sheetNow': '세션 밀착 인화', 'lookedAt': '이미 본 사진'}}}})
+
+_merge(MESSAGES, {'views': {'person': '인물과 반려동물'}, 'recognize': {'auto': '인물과 반려동물 자동으로 찾기', 'autoOn': '켜짐: 새로 고칠 때마다 새 사진을 확인합니다.', 'autoOff': '꺼짐: “지금 색인”을 선택할 때만 얼굴과 반려동물을 찾습니다.', 'autoHint': '켜짐: 새로 고칠 때마다 새 사진과 바뀐 사진에서 얼굴과 반려동물을 백그라운드로 찾습니다. 사진마다 한 번만 확인합니다.', 'indexNowTitle': '이 컬렉션에서 아직 확인하지 않은 사진에서 얼굴과 반려동물을 찾습니다. 사진마다 한 번만 확인합니다', 'lastTitle': '이 컬렉션의 사진에서 얼굴과 반려동물을 마지막으로 찾은 때', 'paused': '인식 일시 중지됨', 'progress': '{total}장 중 {done}장 · 얼굴 {faces} · 동물 {pets}', 'summary': '사진 {photos}장 확인 · 얼굴 {faces} · 동물 {pets}. 새로 고칠 때마다 새 사진을 확인합니다.'}})
+
+_merge(MESSAGES, {'recognize': {'stat': {'photos': '장 미분석', 'check': '건 확인 필요', 'unnamed': '개 이름 없는 얼굴'}, 'analyse': '분석', 'analyseN': '사진 {count}장 분석', 'again': '다시 분석', 'againTitle': '확인되지 않은 얼굴을 지금의 인물과 다시 비교합니다(확인한 것과 “아님”은 그대로). 아직 분석하지 않은 사진도 분석합니다', 'more': '인식 옵션 더 보기', 'againDone': '다시 분석함: 얼굴 {count}개가 바뀌었습니다.', 'againNone': '다시 분석함: 바뀐 것이 없습니다.'}})
+
+_merge(MESSAGES, {'sidebar': {'peopleSearch': '인물과 반려동물 검색', 'peopleNone': '“{text}” 이름이 없습니다.'}})

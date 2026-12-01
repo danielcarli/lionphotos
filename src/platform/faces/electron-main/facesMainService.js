@@ -133,7 +133,9 @@ class FacesMainService {
     this.db = library.db;
     this.thumbs = thumbs;
     this.uiContents = uiContents;
+    this.appScheme = appScheme;
     this.hostUrl = `${appScheme}://bundle/src/platform/faces/electron-sandbox/faceHost.html?mode=${kind}`;
+    this.partner = null; // faces ↔ pets: looked for together, one photo decoded once (pairWith)
     this.index = new FaceIndex(this.db, kind);
     this.queue = [];
     this.queueRoot = null;
@@ -160,6 +162,28 @@ class FacesMainService {
     library.onDidScan((s) => { if (s.rootId === library.rootId && this.#auto(s.rootId) && can()) this.#fill(); });
   }
 
+  /**
+   * People's faces and pets are looked for together: the faces' recognizer, as it goes, also finds the pets of
+   * the photos the pets' recognizer is waiting for (one decoding, one page with both models), and the pets'
+   * recognizer waits while the faces' one has photos to look at — then does only what is left.
+   */
+  pairWith(pets) {
+    if (this.kind !== 'face' || pets?.kind !== 'pet') return;
+    this.partner = pets;
+    pets.partner = this;
+    this.hostUrl = `${this.appScheme}://bundle/src/platform/faces/electron-sandbox/faceHost.html?mode=both`;
+  }
+
+  /** The pets' recognizer is waiting for this photo: taken from its queue, to be looked at with the faces. */
+  #takeForPets(id) {
+    const p = this.partner;
+    if (!p || this.kind !== 'face' || p.paused || p.support?.supported === false || p.queueRoot !== this.library.rootId) return false;
+    const i = p.queue.indexOf(id);
+    if (i < 0) return false;
+    p.queue.splice(i, 1);
+    return true;
+  }
+
   // ------------------------------------------------------------------ on / off, per collection
   #autoRoots() {
     try { return new Set(JSON.parse(this.db.setting(`${this.channel}.auto`) || '[]')); } catch { return new Set(); }
@@ -184,6 +208,8 @@ class FacesMainService {
     ipc.handle(`${this.channel}:resume`, () => { this.paused = false; this.#pump(); this.#emitProgress(); return this.state(); });
     ipc.handle(`${this.channel}:stop`, () => this.stop());
     ipc.handle(`${this.channel}:retry`, () => this.retry());
+    // "Analyse again": the faces nobody confirmed matched again (and the photos not looked at yet, looked at)
+    ipc.handle(`${this.channel}:reanalyze`, () => this.reanalyze());
     ipc.handle(`${this.channel}:gpuBoost`, (_e, on) => setGpuBoost(!!on));
     ipc.handle(`${this.channel}:overview`, () => (this.library.rootId ? this.index.overview(this.library.rootId) : { people: [], groups: [], ignored: 0 }));
     ipc.handle(`${this.channel}:person`, (_e, personId) => this.index.ofPerson(Number(personId), this.library.rootId));
@@ -274,6 +300,14 @@ class FacesMainService {
     return this.start();
   }
 
+  /** Who-is-who worked out again for the faces nobody confirmed; then the photos not looked at yet. */
+  reanalyze() {
+    const rootId = this.library.rootId;
+    if (!rootId || this.kind === 'scene') return { changed: 0, state: this.state() };
+    const { changed } = this.#change(() => this.index.reanalyze(rootId));
+    return { changed, state: this.start() };
+  }
+
   /** "Index now": the photos of this collection not looked at yet, once. */
   start() {
     if (!this.library.rootId || this.support?.supported === false) return this.state();
@@ -359,7 +393,9 @@ class FacesMainService {
     if (!rootId) return;
     const seq = (this.fillSeq = (this.fillSeq || 0) + 1);
     const model = this.#contentModel();
+    this.filling = true; // (the pets' recognizer waits for the faces' list too)
     this.library.reader.faceCandidates(rootId, this.kind, model).catch(() => this.db.faceCandidates(rootId, this.kind, model)).then((list) => {
+      if (seq === this.fillSeq) this.filling = false;
       if (seq !== this.fillSeq || rootId !== this.library.rootId || this.disposed) return;
       const running = this.busy ? this.current : null;
       this.queue = list.filter((id) => id !== running);
@@ -385,7 +421,9 @@ class FacesMainService {
       return;
     }
     // thumbnails first (the person is looking at the grid); and one recognizer at a time on the graphics card
-    if (this.thumbs.status().thumbPending > 0 || (this.gate.owner && this.gate.owner !== this)) {
+    const facesFirst = this.kind === 'pet' && this.partner && (this.partner.queue.length || this.partner.filling) && !this.partner.paused && this.partner.support?.supported !== false;
+    if (facesFirst && this.gate.owner === this) { this.gate.owner = null; this.#idleClose(); } // the graphics card to the faces' one
+    if (this.thumbs.status().thumbPending > 0 || (this.gate.owner && this.gate.owner !== this) || facesFirst) {
       clearTimeout(this.timers.wait);
       this.timers.wait = setTimeout(() => this.#pump(), WAIT_THUMBS_MS);
       return;
@@ -415,10 +453,16 @@ class FacesMainService {
     const size = st.size;
     const mtime = Math.round(st.mtimeMs);
     const how = thumbDecoder(row.ext);
-    // the other file of the same shot (raw + JPEG) already looked at: its faces, without looking again
-    const known = this.db.facesOfTwin(row, this.kind, (ext) => thumbDecoder(ext) === 'raw');
-    if (known) { this.reused = (this.reused || 0) + 1; return this.#keep(id, row, size, mtime, known); }
-    const job = { url: `lionmedia://f/${row.id}` };
+    const isRaw = (ext) => thumbDecoder(ext) === 'raw';
+    // the pets of this photo too, when their recognizer is waiting for it (one decoding for both)
+    const pet = this.#takeForPets(id) ? this.partner : null;
+    // the other file of the same shot (raw + JPEG) already looked at: its faces (its pets), without looking again
+    const known = this.db.facesOfTwin(row, this.kind, isRaw);
+    const knownPets = pet ? this.db.facesOfTwin(row, 'pet', isRaw) : null;
+    if (pet && knownPets) { pet.#keep(id, row, size, mtime, knownPets); pet.#joint(); }
+    const wantPets = !!pet && !knownPets;
+    if (known && !wantPets) { this.reused = (this.reused || 0) + 1; return this.#keep(id, row, size, mtime, known); }
+    const job = { url: `lionmedia://f/${row.id}`, faces: !known, pets: wantPets };
     let res = null;
     if (how === 'raw') {
       // the large JPEG the camera keeps inside the raw file
@@ -429,6 +473,8 @@ class FacesMainService {
       res = await this.#hostJob({ ...job, kind: how, max: 1280, noEmbedded: true });
     }
     if (this.disposed || this.db.closed) return;
+    // the pets' part goes back to their recognizer when this photo is not done here
+    if (wantPets && (res?.aborted || res?.fatal)) { pet.queue.unshift(id); }
     if (res?.aborted) { if (this.support?.supported !== false) this.queue.push(id); return; } // the page was closed meanwhile: later
     if (res?.fatal) {
       // the recognition engine could not start (models missing, no memory…): stop and say so
@@ -441,8 +487,21 @@ class FacesMainService {
     }
     if (res && !res.ok) console.warn(`faces ${row.path}: ${res.error}`);
     if (res?.backend) this.backend = res.backend;
-    const faces = res?.ok ? res.faces.map((f) => ({ ...f, descriptor: Buffer.from(f.descriptor), crop: f.crop ? Buffer.from(f.crop) : null })) : null;
-    this.#keep(id, row, size, mtime, faces);
+    const buffers = (list) => list.map((f) => ({ ...f, descriptor: Buffer.from(f.descriptor), crop: f.crop ? Buffer.from(f.crop) : null }));
+    if (wantPets) {
+      pet.#keep(id, row, size, mtime, res?.ok && res.pets ? buffers(res.pets) : null);
+      pet.#joint();
+    }
+    if (known) { this.#keep(id, row, size, mtime, known); return; }
+    this.#keep(id, row, size, mtime, res?.ok && res.faces ? buffers(res.faces) : null);
+  }
+
+  /** A photo of this (pets') recognizer was looked at by the faces' one: counted as done here. */
+  #joint() {
+    this.counts.done++;
+    this.joint = (this.joint || 0) + 1;
+    if (this.run && !this.queue.length && !this.busy) this.#finished();
+    else this.#emitProgress();
   }
 
   /** The faces of a photo into the catalog and the index (people suggested at once). */

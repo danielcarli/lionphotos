@@ -3,7 +3,8 @@
  *  Created and conceived by Daniel Michelon De Carli.
  *  Licensed under the MIT License. See LICENSE in the project root.
  *--------------------------------------------------------------------------------------------*/
-// The hidden recognition page — for people's faces (?mode=face), for pets (?mode=pet, petDetector.js) or for
+// The hidden recognition page — for people's faces and pets together (?mode=both: the photo decoded once, both
+// looked for in it), for people's faces (?mode=face), for pets (?mode=pet, petDetector.js) or for
 // what the photos show (?mode=scene, sceneDetector.js: from the thumbnails, for album suggestions). Runs
 // only while it works through a collection, and is closed when it is done (the models and the GPU memory go
 // with it). For each photo the main process sends:
@@ -21,7 +22,7 @@ import { loadPetModels, findPets } from './petDetector.js';
 import { readScene } from './sceneDetector.js';
 import { loadContentModel, readContent } from './contentModel.js';
 
-const MODE = ({ pet: 'pet', scene: 'scene' })[new URLSearchParams(location.search).get('mode')] || 'face';
+const MODE = ({ pet: 'pet', scene: 'scene', both: 'both' })[new URLSearchParams(location.search).get('mode')] || 'face';
 
 const host = window.faceHost;
 const MAX = 1280;           // longest side analysed
@@ -66,6 +67,7 @@ function setup() {
       await faceapi.nets.ssdMobilenetv1.loadFromUri(MODELS);
       await faceapi.nets.faceLandmark68Net.loadFromUri(MODELS);
       await faceapi.nets.faceRecognitionNet.loadFromUri(MODELS);
+      if (MODE === 'both') await loadPetModels();
     }
     return backend;
   })();
@@ -89,6 +91,43 @@ async function cropOf(canvas, box, room = 1.45) {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** The animals of an upright picture, each with its 512 numbers and a small picture. */
+async function petsOf(canvas) {
+  const pets = [];
+  for (const p of await findPets(canvas)) {
+    pets.push({
+      x: p.x / canvas.width, y: p.y / canvas.height, w: p.w / canvas.width, h: p.h / canvas.height,
+      score: p.score, species: p.species,
+      descriptor: new Uint8Array(Float32Array.from(p.descriptor).buffer),
+      crop: await cropOf(canvas, { x: p.x, y: p.y, width: p.w, height: p.h }, 1.1),
+    });
+  }
+  return pets;
+}
+
+/** The faces of an upright picture, each with its 128 numbers and a small picture. */
+async function facesOf(canvas, keep) {
+  const ctx = canvas.getContext('2d');
+  const input = faceapi.tf.browser.fromPixels(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  keep(input); // disposed by the caller, also on an error
+  const found = await faceapi
+    .detectAllFaces(input, new faceapi.SsdMobilenetv1Options({ minConfidence: MIN_SCORE, maxResults: 60 }))
+    .withFaceLandmarks()
+    .withFaceDescriptors();
+  const faces = [];
+  for (const f of found) {
+    const b = f.detection.box;
+    if (Math.min(b.width, b.height) < MIN_FACE) continue;
+    faces.push({
+      x: b.x / canvas.width, y: b.y / canvas.height, w: b.width / canvas.width, h: b.height / canvas.height,
+      score: f.detection.score,
+      descriptor: new Uint8Array(Float32Array.from(f.descriptor).buffer),
+      crop: await cropOf(canvas, b),
+    });
+  }
+  return faces;
+}
+
 async function facesJob(job) {
   let input = null;
   try {
@@ -108,37 +147,13 @@ async function facesJob(job) {
       host.done({ jobId: job.jobId, ok: true, scene, content: seen, backend });
       return;
     }
-    if (MODE === 'pet') {
-      const pets = [];
-      for (const p of await findPets(canvas)) {
-        pets.push({
-          x: p.x / canvas.width, y: p.y / canvas.height, w: p.w / canvas.width, h: p.h / canvas.height,
-          score: p.score, species: p.species,
-          descriptor: new Uint8Array(Float32Array.from(p.descriptor).buffer),
-          crop: await cropOf(canvas, { x: p.x, y: p.y, width: p.w, height: p.h }, 1.1),
-        });
-      }
-      host.done({ jobId: job.jobId, ok: true, faces: pets, width: canvas.width, height: canvas.height, backend });
-      return;
-    }
-    const ctx = canvas.getContext('2d');
-    input = faceapi.tf.browser.fromPixels(ctx.getImageData(0, 0, canvas.width, canvas.height));
-    const found = await faceapi
-      .detectAllFaces(input, new faceapi.SsdMobilenetv1Options({ minConfidence: MIN_SCORE, maxResults: 60 }))
-      .withFaceLandmarks()
-      .withFaceDescriptors();
-    const faces = [];
-    for (const f of found) {
-      const b = f.detection.box;
-      if (Math.min(b.width, b.height) < MIN_FACE) continue;
-      faces.push({
-        x: b.x / canvas.width, y: b.y / canvas.height, w: b.width / canvas.width, h: b.height / canvas.height,
-        score: f.detection.score,
-        descriptor: new Uint8Array(Float32Array.from(f.descriptor).buffer),
-        crop: await cropOf(canvas, b),
-      });
-    }
-    host.done({ jobId: job.jobId, ok: true, faces, width: canvas.width, height: canvas.height, backend });
+    // what this photo is asked for: its faces, its pets, or both (one decoding, one upright picture)
+    const wantFaces = MODE === 'face' || (MODE === 'both' && job.faces !== false);
+    const wantPets = MODE === 'pet' || (MODE === 'both' && !!job.pets);
+    const pets = wantPets ? await petsOf(canvas) : null;
+    const faces = wantFaces ? await facesOf(canvas, (x) => { input = x; }) : null;
+    if (MODE === 'pet') { host.done({ jobId: job.jobId, ok: true, faces: pets, width: canvas.width, height: canvas.height, backend }); return; }
+    host.done({ jobId: job.jobId, ok: true, faces, pets, width: canvas.width, height: canvas.height, backend });
   } catch (err) {
     host.done({ jobId: job.jobId, ok: false, error: String(err?.message || err), backend });
   } finally {

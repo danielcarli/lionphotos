@@ -251,6 +251,28 @@ class FaceIndex {
     return changed;
   }
 
+  /**
+   * "Analyse again": every face of the collection nobody confirmed is matched again against all the people's
+   * confirmed faces as they are now — a face nobody knew may now be suggested, a suggestion that no longer
+   * holds goes back to the groups — and the groups of faces waiting for a name are made again. What the person
+   * confirmed, rejected ("not them") or set aside stays as it is. @returns {object[]} changed rows
+   */
+  reanalyze(rootId) {
+    this.load();
+    const refs = this.#refs();
+    const changed = [];
+    const open = [...this.faces.values()].filter((f) => f.rootId === rootId && (f.status === STATUS.unknown || f.status === STATUS.suggested));
+    for (const f of open) this.#leave(f);
+    for (const f of open) {
+      const before = `${f.personId}|${f.status}|${f.cluster}`;
+      const p = refs.length ? this.#suggest(f, refs) : null;
+      if (p) { f.personId = p; f.status = STATUS.suggested; } else { f.personId = null; f.status = STATUS.unknown; this.#group(f); }
+      if (`${f.personId}|${f.status}|${f.cluster}` !== before) changed.push(f);
+    }
+    this.#save(changed);
+    return changed;
+  }
+
   #save(list) {
     this.db.updateFaces(list.map((f) => ({ id: f.id, personId: f.personId, status: f.status, cluster: f.cluster, rejected: [...f.rejected].join(',') })));
   }

@@ -85,7 +85,9 @@ export class ActivitybarPart {
     // an album or a project opened from To edit belongs to To edit (Back returns there)
     if (id && this.library.labelReturn?.view === 'todo') return 'todo';
     const type = id && this.labels?.get(id)?.type;
-    return type && VIEWS.some((v) => v.id === type && v.group === 'library') ? type : view;
+    // a view inside another tab (the pets, inside People and pets) lights that tab
+    const tab = (v) => (VIEWS.find((x) => x.id === v)?.group === 'person' ? 'person' : v);
+    return tab(type && VIEWS.some((v) => v.id === type && (v.group === 'library' || v.group === 'person')) ? type : view);
   }
 
   render() {

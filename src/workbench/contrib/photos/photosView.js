@@ -382,7 +382,7 @@ export class PhotosView extends ViewPane {
         // its name and description: edited right beside the name
         label.auto ? h('span.small.muted.label-back-auto', { title: t('places.fromPhotoTitle') }, h('span', { html: icon('pin', 12) }), t('places.fromPhoto')) : h('button.icon-button.label-back-edit', { title: t('labels.editTitle'), 'aria-label': t('labels.editTitle'), html: icon('rename', 15), onclick: async () => {
           const res = await editLabel(label, { icon: typeIcon, eyebrow: t(`labels.type.${label.type}.one`), title: t('labels.editTitle'), nameLabel: t(`labels.type.${label.type}.name`) });
-          if (res) await this.labels.save({ id: label.id, type: label.type, name: res.name, parentId: label.parentId, notes: res.notes });
+          if (res) try { await this.labels.save({ id: label.id, type: label.type, name: res.name, parentId: label.parentId, notes: res.notes }); } catch (err) { this.services.notifications.warn(String(err?.message || err)); }
         } }),
         // the pencil of "to edit": put on while looking at the photos, taken off when they are done
         album || label.type === 'project' ? todoPin(this.services, label, 'row') : null,

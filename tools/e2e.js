@@ -2890,6 +2890,34 @@ app.whenReady().then(async () => {
       return res; } catch (e) { return { error: String(e?.stack || e) }; } })()`);
     check(man.off && man.apart && man.item === 'Stack the selected' && man.on && man.together && man.count === 2 && man.badge && man.kept === 2 && man.toast && man.unstacked && man.toast2 && man.back && man.few,
       '"Stack photos" (menu and Ctrl+G): two photos far apart put in one stack by hand (stacking turned on, kept in the catalog); Ctrl+Shift+G unstacks it, the notice brings it back; one photo alone: a word on what to do', JSON.stringify(man));
+    // a label taken off a photo standing for a stack goes off the whole stack (the photos behind it would
+    // otherwise keep it and show up alone); no two labels of a kind with the same name
+    const stk = await js(`(async () => { try { const s = ${S}, lib = s.library, L = s.labels, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      s.layout.openView('photos'); lib.setFilter({ day: '', year: 0, folder: '', recursive: true, labelId: 0, query: '' }); await wait(300);
+      const pool = lib.view('main').filter((x) => x.kind === 1 && !s.similar.groupOf(x.id) && !(x.mark || 0));
+      const [a, b] = [pool[3], pool[pool.length - 4]];
+      const tag = await L.save({ type: 'tag', name: 'E2E stacked tag' });
+      await L.link({ ids: [a.id, b.id], add: [tag] });
+      s.similar.setMode('stacks'); await wait(300);
+      await s.similar.stackPhotos([a, b]);
+      for (let i = 0; i < 60 && !s.similar.groupOf(a.id); i++) await wait(100);
+      const g = s.similar.groupOf(a.id); const res = { stacked: !!g && g === s.similar.groupOf(b.id) };
+      lib.setSelection([g.top]); await wait(500);
+      const x = [...document.querySelectorAll('.ip-tags .sel-chip-x')].find((e) => (e.title || '').includes('E2E stacked tag'));
+      res.chip = !!x; x?.click(); await wait(500);
+      res.offBoth = !L.of(a).ids.has(tag) && !L.of(b).ids.has(tag);
+      lib.setSelection([a.id]); await s.similar.unstackPhotos([a]); lib.clearSelection();
+      // the same name again: the label there is; another renamed to it: refused
+      res.same = (await L.save({ type: 'tag', name: 'e2e STACKED tag' })) === tag;
+      const other = await L.save({ type: 'tag', name: 'E2E other tag' });
+      try { await L.save({ id: other, type: 'tag', name: 'E2E Stacked Tag' }); res.renamed = true; } catch { res.renamed = false; }
+      res.kinds = (await L.save({ type: 'album', name: 'E2E stacked tag' })) !== tag;
+      res.count = L.ofType('tag').filter((l) => /stacked tag/i.test(l.name)).length;
+      for (const id of [tag, other, ...L.ofType('album').filter((l) => l.name === 'E2E stacked tag').map((l) => l.id)]) await L.remove(id);
+      s.similar.setMode('all'); await wait(300);
+      return res; } catch (e) { return { error: String(e?.stack || e) }; } })()`);
+    check(stk.stacked && stk.chip && stk.offBoth && stk.same && stk.renamed === false && stk.kinds && stk.count === 1,
+      'a label taken off the photo standing for a stack goes off every photo of the stack; a label made with a name there is (any case) is the one there is, renaming one to it is refused, another kind may share it', JSON.stringify(stk));
     // the viewer's editing panel: the same sections; typing in a field does not reach the viewer's keys; a
     // photo moved to a category the filter does not show stays in view, greyed, with a note naming it
     const vw = await js(`(async () => {

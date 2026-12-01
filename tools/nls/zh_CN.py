@@ -663,3 +663,5 @@ _merge(MESSAGES, {'recognize': {'stat': {'photos': '张未分析', 'check': '条
 _merge(MESSAGES, {'sidebar': {'peopleSearch': '搜索人物和宠物', 'peopleNone': '没有名为“{text}”的人物或宠物。'}})
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': '搜索标签', 'tagsNone': '没有包含“{text}”的标签。'}, 'tags': {'modeBubbles': '圆圈'}})
+_merge(MESSAGES, {'labels': {'existsShown': '“{name}”已存在，就是这个。'}})
+_merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '已有名为“{name}”的项目。'}}}})

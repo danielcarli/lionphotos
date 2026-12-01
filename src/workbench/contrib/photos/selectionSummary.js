@@ -123,7 +123,20 @@ export function dayLink(s, items, { onLeave } = {}) {
 /** What the organization lines are made of, shared by the info panel and the short form of other places. */
 function organizeKit(s, items, { title } = {}) {
   const { labels, library, layout } = s;
-  const ids = items.map((it) => it.id);
+  // what is done to a photo standing for a stack is done to the whole stack (and to a JPEG's raw file): the
+  // photos hidden behind it would otherwise keep a label taken off, and show up alone where it was
+  const sim = s.similar;
+  const withHidden = (list) => {
+    const out = new Set();
+    for (const it of list) {
+      out.add(it.id);
+      if (!sim?.active) continue;
+      if (sim.stackOf(it.id)) for (const id of sim.filesOf([it])) out.add(id);
+      else for (const f of sim.pairOf(it.id)?.files || []) out.add(f.id);
+    }
+    return [...out];
+  };
+  const ids = withHidden(items);
   const total = items.length;
   const all = tally(labels, items);
 
@@ -142,8 +155,8 @@ function organizeKit(s, items, { title } = {}) {
       ? h('button.sel-chip-x', { title: t('selection.removeTitle', { name: e.label.name, n: formatNumber(onRemove.n) }), 'aria-label': t('selection.remove'), html: icon('close', 11), onclick: onRemove.run })
       : h('span.sel-chip-x.fixed', { title: t('selection.fromFolder'), html: icon('folder', 11) }));
   // taking a label off: only from the items that have it themselves (a folder's label stays with the folder)
-  const removeLabel = (e) => (e.own.length ? { n: e.own.length, run: () => labels.link({ ids: e.own.map((it) => it.id), remove: [e.label.id] }) } : null);
-  const removeAlbum = (e) => ({ n: e.items.length, run: () => removeFromAlbum(s, e.label.id, e.items) });
+  const removeLabel = (e) => (e.own.length ? { n: e.own.length, run: () => labels.link({ ids: withHidden(e.own), remove: [e.label.id] }) } : null);
+  const removeAlbum = (e) => ({ n: e.items.length, run: () => removeFromAlbum(s, e.label.id, withHidden(e.items).map((id) => library.byId.get(id)).filter(Boolean)) });
 
   // the person's own labels: always there, with a field to write one (Enter adds it; a new word makes the label)
   const tags = all.filter((e) => e.label.type === 'tag');

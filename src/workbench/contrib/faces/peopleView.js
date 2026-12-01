@@ -475,7 +475,7 @@ export class PeopleView extends ViewPane {
   // ------------------------------------------------------------------ rename, delete
   async #rename(l) {
     const res = await editLabel(l, { icon: this.icon, eyebrow: t(`labels.type.${this.type}.one`), title: t('labels.editTitle'), nameLabel: t(`labels.type.${this.type}.name`) });
-    if (res) await this.labels.save({ id: l.id, type: this.type, name: res.name, parentId: l.parentId, notes: res.notes });
+    if (res) try { await this.labels.save({ id: l.id, type: this.type, name: res.name, parentId: l.parentId, notes: res.notes }); } catch (err) { this.notifications.warn(String(err?.message || err)); }
   }
 
   async #delete(l, s) {

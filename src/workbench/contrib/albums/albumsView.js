@@ -236,7 +236,7 @@ export class AlbumsView extends ViewPane {
 
   async #edit(a) {
     const res = await editAlbum(a, this.labels.ofType('project'));
-    if (res) await this.labels.save({ id: a.id, type: 'album', name: res.name, notes: res.notes, parentId: res.parentId });
+    if (res) try { await this.labels.save({ id: a.id, type: 'album', name: res.name, notes: res.notes, parentId: res.parentId }); } catch (err) { this.notifications.warn(String(err?.message || err)); }
   }
 
   async #delete(a, list) {

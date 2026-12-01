@@ -667,3 +667,5 @@ _merge(MESSAGES, {'recognize': {'stat': {'photos': P('foto sin analizar', 'fotos
 _merge(MESSAGES, {'sidebar': {'peopleSearch': 'Buscar personas y mascotas', 'peopleNone': 'Nadie se llama “{text}”.'}})
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': 'Buscar etiquetas', 'tagsNone': 'Ninguna etiqueta con “{text}”.'}, 'tags': {'modeBubbles': 'Círculos'}})
+_merge(MESSAGES, {'labels': {'existsShown': '“{name}” ya existe: aquí está.'}})
+_merge(MESSAGES, {'main': {'labels': {'errors': {'exists': 'Ya existe uno llamado “{name}”.'}}}})

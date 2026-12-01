@@ -665,3 +665,5 @@ _merge(MESSAGES, {'recognize': {'stat': {'photos': '枚 未分析', 'check': '�
 _merge(MESSAGES, {'sidebar': {'peopleSearch': '人物とペットを検索', 'peopleNone': '「{text}」という名前はありません。'}})
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': 'ラベルを検索', 'tagsNone': '「{text}」を含むラベルはありません。'}, 'tags': {'modeBubbles': '円'}})
+_merge(MESSAGES, {'labels': {'existsShown': '「{name}」はすでにあります。こちらです。'}})
+_merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '「{name}」という名前はすでにあります。'}}}})

@@ -2,6 +2,14 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.109.0] — 2026-12-01
+
+### Fixed
+- **A label taken off a stack goes off the whole stack**: taking a person (or a label, an album, a place…) off the photo standing for a stack took it off that photo alone; the photos behind it kept it and, no longer stacked with it, showed up alone in the person's page. Adding works the same way: what is done to the photo standing for a stack is done to every photo in it (and to a JPEG's raw file).
+
+### Changed
+- **No two labels of a kind with the same name.** Making a label, a person, a pet, an album, a place or a project whose name is already there (in any case) gives the one there is — in the photo's panel it is the one selected; on the pages of Labels, People, Albums… it is shown, with a word saying it already exists. Renaming one to the name of another of its kind is refused, with a word saying so.
+
 ## [1.108.0] — 2026-12-01
 
 ### Changed

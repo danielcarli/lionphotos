@@ -665,3 +665,5 @@ _merge(MESSAGES, {'recognize': {'stat': {'photos': '장 미분석', 'check': '�
 _merge(MESSAGES, {'sidebar': {'peopleSearch': '인물과 반려동물 검색', 'peopleNone': '“{text}” 이름이 없습니다.'}})
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': '라벨 검색', 'tagsNone': '“{text}”이(가) 들어간 라벨이 없습니다.'}, 'tags': {'modeBubbles': '원'}})
+_merge(MESSAGES, {'labels': {'existsShown': '“{name}”은(는) 이미 있습니다. 여기 있어요.'}})
+_merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '“{name}”(이)라는 이름이 이미 있습니다.'}}}})

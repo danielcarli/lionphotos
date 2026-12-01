@@ -162,6 +162,13 @@ class LabelsMainService {
     const all = this.db.labels();
     const kind = id ? all.find((l) => l.id === Number(id))?.type : type;
     // an album can belong to a project (a project groups albums); nothing else has a parent any more
+    // no two of a kind with the same name (in this collection): making one that exists gives the one there is;
+    // renaming one to the name of another is refused
+    const root = this.library.currentRoot || null;
+    const same = all.find((l) => l.type === kind && l.id !== Number(id || 0) && (l.root == null || root == null || l.root === root)
+      && l.name.localeCompare(n, undefined, { sensitivity: 'accent' }) === 0);
+    if (same && !id) return { ...this.state(), id: same.id, existed: true };
+    if (same) throw new Error(t('main.labels.errors.exists', { name: same.name }));
     const parent = parentId ? all.find((l) => l.id === Number(parentId)) : null;
     const parentOk = kind === 'album' && parent?.type === 'project' ? parent.id : null;
     const newId = this.db.saveLabel({ id: id ? Number(id) : null, type, name: n, parentId: parentOk, notes: cleanText(notes, 2000) || null, root: this.library.currentRoot || null,

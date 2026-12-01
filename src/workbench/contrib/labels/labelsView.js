@@ -60,7 +60,7 @@ export class LabelsView extends ViewPane {
     const name = h('input.text-input', { placeholder: t(`labels.type.${type}.name`), 'aria-label': t(`labels.type.${type}.name`) });
     const create = async () => {
       if (!name.value.trim()) { name.focus(); return; }
-      try { await labels.save({ type, name: name.value.trim() }); } catch (err) { this.notifications.warn(String(err?.message || err)); }
+      await this.#create(type, name);
     };
     name.addEventListener('keydown', (e) => { if (e.key === 'Enter') create(); });
     const shown = type === 'project' && this.statusFilter ? list.filter((l) => labels.sheetOf(l).status === this.statusFilter) : list;
@@ -126,7 +126,7 @@ export class LabelsView extends ViewPane {
     const name = h('input.text-input', { placeholder: t(`labels.type.${type}.name`), 'aria-label': t(`labels.type.${type}.name`) });
     const create = async () => {
       if (!name.value.trim()) { name.focus(); return; }
-      try { await labels.save({ type, name: name.value.trim() }); } catch (err) { this.notifications.warn(String(err?.message || err)); }
+      await this.#create(type, name);
     };
     name.addEventListener('keydown', (e) => { if (e.key === 'Enter') create(); });
     const intro = pageIntro(type, t(`labels.type.${type}.lead`));
@@ -150,6 +150,20 @@ export class LabelsView extends ViewPane {
       if (host) this.#drawBubbles(host, !this.#bubblesShown);
       this.element.scrollTop = top;
     });
+  }
+
+  /** A new label of this kind; one with that name already there is not made again: it is shown instead. */
+  async #create(type, field) {
+    const name = field.value.trim();
+    const same = this.labels.ofType(type).find((l) => l.name.localeCompare(name, undefined, { sensitivity: 'accent' }) === 0);
+    if (same) {
+      this.notifications.info(t('labels.existsShown', { name: same.name }));
+      field.value = '';
+      const el = this.element.querySelector(`.tag-bubble[data-tag="${same.id}"], [data-label="${same.id}"], [data-id="${same.id}"]`);
+      if (el) { el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); el.focus?.({ preventScroll: true }); }
+      return;
+    }
+    try { await this.labels.save({ type, name }); field.value = ''; } catch (err) { this.notifications.warn(String(err?.message || err)); }
   }
 
   #bubblesAt = 0;
@@ -354,7 +368,7 @@ export class LabelsView extends ViewPane {
   async #rename(l) {
     const res = await editLabel(l, { icon: this.spec.icon, eyebrow: t(`labels.type.${this.type}.one`), title: t('labels.editTitle'), nameLabel: t(`labels.type.${this.type}.name`) });
     if (!res) return;
-    await this.labels.save({ id: l.id, type: this.type, name: res.name, parentId: l.parentId, notes: res.notes });
+    try { await this.labels.save({ id: l.id, type: this.type, name: res.name, parentId: l.parentId, notes: res.notes }); } catch (err) { this.notifications.warn(String(err?.message || err)); }
   }
 
   async #delete(l, s) {

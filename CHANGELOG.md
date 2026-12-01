@@ -2,6 +2,11 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.109.1] — 2026-12-01
+
+### Fixed
+- The end-to-end check of "no face or pet recognition on this computer" failed now and then (it did on the build of 1.109.0): the recognition, looking at photos at that moment, put its real state back in the middle of the check. The check now holds the state it pretends for as long as it lasts. Nothing changes in the app.
+
 ## [1.109.0] — 2026-12-01
 
 ### Fixed

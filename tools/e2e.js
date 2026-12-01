@@ -3835,13 +3835,15 @@ app.whenReady().then(async () => {
       lib.setFilter({ day: '', year: 0, folder: '', recursive: true, labelId: 0, query: '' }); lib.clearSelection(); s.layout.openView('photos');
       const mode = sim.mode; sim.setMode('stacks'); await wait(600);
       const before = { off: sim.whoOff.join(), note: !!document.querySelector('.view-photos .stack-note') };
-      const keep = [s.faces.state, s.pets.state];
-      s.faces.state = { ...keep[0], support: { supported: false, reason: 'gpu', detail: 'WebGL: off' } };
-      s.pets.state = { ...keep[1], support: { supported: false, reason: 'gpu', detail: 'WebGL: off' } };
+      // held for the whole check: news of the recognition (it may be looking at photos right now) would put the
+      // real state back in the middle of it
+      const real = { faces: s.faces.state, pets: s.pets.state };
+      for (const k of ['faces', 'pets']) Object.defineProperty(s[k], 'state', { configurable: true, enumerable: true,
+        get: () => ({ ...real[k], support: { supported: false, reason: 'gpu', detail: 'WebGL: off' } }), set: (v) => { real[k] = v; } });
       sim.regroupNow(); await wait(900);
       const note = document.querySelector('.view-photos .stack-note');
       const res = { before, off: sim.whoOff.join(), note: note?.textContent || '', title: note?.title || '', stacks: !!document.querySelector('.view-photos .tile-stack'), who: sim.whoCounts() };
-      s.faces.state = keep[0]; s.pets.state = keep[1];
+      for (const k of ['faces', 'pets']) Object.defineProperty(s[k], 'state', { configurable: true, enumerable: true, writable: true, value: real[k] });
       sim.regroupNow(); await wait(600);
       res.back = !document.querySelector('.view-photos .stack-note');
       sim.setMode(mode); await wait(300);

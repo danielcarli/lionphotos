@@ -2918,6 +2918,42 @@ app.whenReady().then(async () => {
       return res; } catch (e) { return { error: String(e?.stack || e) }; } })()`);
     check(stk.stacked && stk.chip && stk.offBoth && stk.same && stk.renamed === false && stk.kinds && stk.count === 1,
       'a label taken off the photo standing for a stack goes off every photo of the stack; a label made with a name there is (any case) is the one there is, renaming one to it is refused, another kind may share it', JSON.stringify(stk));
+    // to the Limbo, a photo in a stack: this photo alone or the whole stack — the photo large, the stack's
+    // photos small under it
+    const lst = await js(`(async () => { try { const s = ${S}, lib = s.library, sim = s.similar, v = window.__lionphotos.views, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      s.layout.openView('photos'); lib.setFilter({ day: '', year: 0, folder: '', recursive: true, labelId: 0, query: '' }); await wait(300);
+      try { localStorage.removeItem('lionphotos.limbo.stack'); } catch {}
+      sim.setMode('stacks'); await wait(300);
+      const pool = lib.view('main').filter((x) => x.kind === 1 && x.thumb === 1 && !sim.groupOf(x.id) && !(x.mark || 0));
+      const three = [pool[2], pool[5], pool[pool.length - 3]];
+      await sim.stackPhotos(three);
+      for (let i = 0; i < 60 && !sim.groupOf(three[0].id); i++) await wait(100);
+      const g = sim.groupOf(three[0].id); const res = { stacked: !!g && g.units.length === 3 };
+      const ask = async () => { lib.setSelection([sim.groupOf(three[0].id).top]); await wait(200); v.photos.scroller.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); await wait(400); return document.querySelector('.limbo-stack'); };
+      const inLimbo = () => three.filter((x) => (lib.byId.get(x.id).mark || 0) === 3).length;
+      let d = await ask();
+      res.dialog = !!d; res.big = !!d?.querySelector('img.limbo-stack-big'); res.cells = d?.querySelectorAll('.limbo-stack-cell').length;
+      res.mine = d?.querySelectorAll('.limbo-stack-cell.is-mine').length; res.dimmed = d?.querySelectorAll('.limbo-stack-cell.is-out').length;
+      const radios = d ? [...d.querySelectorAll('.limbo-stack-opt input')] : [];
+      res.defaultOne = radios[0]?.checked === true;
+      d?.querySelector('.btn-primary').click(); await wait(500);
+      res.onlyOne = inLimbo();
+      lib.setMark(three.map((x) => x.id).filter((id) => (lib.byId.get(id).mark || 0) === 3), 0); await wait(500);
+      await sim.stackPhotos(three); await wait(600);
+      d = await ask();
+      const r2 = d ? [...d.querySelectorAll('.limbo-stack-opt input')] : [];
+      r2[1]?.click(); await wait(100);
+      res.litAll = d?.querySelectorAll('.limbo-stack-cell.is-out').length === 0;
+      d?.querySelector('.btn-primary').click(); await wait(500);
+      res.whole = inLimbo();
+      res.pref = localStorage.getItem('lionphotos.limbo.stack');
+      lib.setMark(three.map((x) => x.id), 0); await wait(400);
+      lib.setSelection([three[0].id]); await sim.unstackPhotos(three).catch(() => {}); lib.clearSelection();
+      try { localStorage.removeItem('lionphotos.limbo.stack'); } catch {}
+      sim.setMode('all'); await wait(300);
+      return res; } catch (e) { return { error: String(e?.stack || e) }; } })()`);
+    check(lst.stacked && lst.dialog && lst.big && lst.cells === 3 && lst.mine === 1 && lst.dimmed === 2 && lst.defaultOne && lst.onlyOne === 1 && lst.litAll && lst.whole === 3 && lst.pref === 'all',
+      'to the Limbo, a photo in a stack: asked — this photo alone (as it comes) or the whole stack — with the photo large and the photos of the stack small under it; the answer is kept', JSON.stringify(lst));
     // the viewer's editing panel: the same sections; typing in a field does not reach the viewer's keys; a
     // photo moved to a category the filter does not show stays in view, greyed, with a note naming it
     const vw = await js(`(async () => {

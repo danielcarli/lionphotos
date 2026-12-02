@@ -667,5 +667,6 @@ _merge(MESSAGES, {'recognize': {'stat': {'photos': P('Foto nicht analysiert', 'F
 _merge(MESSAGES, {'sidebar': {'peopleSearch': 'Personen und Haustiere suchen', 'peopleNone': 'Niemand heißt „{text}“.'}})
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': 'Labels suchen', 'tagsNone': 'Kein Label mit „{text}“.'}, 'tags': {'modeBubbles': 'Kreise'}})
+_merge(MESSAGES, {'limbo': {'stackOne': 'Dieses Foto liegt in einem Stapel mit {n} Fotos.', 'stackMany': '{n} weitere Fotos sind mit den ausgewählten gestapelt.', 'stackPhotos': 'Die Fotos des Stapels', 'stackOnlyOne': 'Nur dieses Foto', 'stackOnlyMany': 'Nur die {n} ausgewählten', 'stackWhole': 'Den ganzen Stapel ({n} Fotos)'}})
 _merge(MESSAGES, {'labels': {'existsShown': '„{name}“ gibt es schon — hier ist es.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': 'Es gibt schon eines namens „{name}“.'}}}})

@@ -37,6 +37,7 @@ import { BrandService } from '../services/brand/browser/brandService.js';
 import { PeopleView } from '../contrib/faces/peopleView.js';
 import { FacesService } from '../services/faces/browser/facesService.js';
 import { SimilarService } from '../contrib/similar/similarService.js';
+import { setStackSource } from '../contrib/limbo/sendToLimbo.js';
 import { BackupView } from '../contrib/backup/backupView.js';
 import { PluginsService, textOf } from '../services/plugins/browser/pluginsService.js';
 import { ClaudeService } from '../services/claude/browser/claudeService.js';
@@ -75,6 +76,7 @@ services.content = new ContentService(services); // what the photos show (after 
 services.faces = new FacesService(services, { api: 'faces' });
 services.pets = new FacesService(services, { api: 'pets' });
 services.similar = new SimilarService(services); // similar photos: the window, and Photos grouped
+setStackSource(services.similar);
 services.backup = new BackupService(services);
 services.portable = new PortableService(services);
 services.xmp = new XmpSyncService(services);

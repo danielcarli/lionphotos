@@ -150,7 +150,7 @@ export class DuplicatesView extends ViewPane {
   async #send(groups) {
     const ids = this.duplicates.extraIds(groups);
     if (!ids.length) return;
-    const done = await applyMark(this.library, ids, 'reject');
+    const done = await applyMark(this.library, ids, 'reject', { stack: false });
     if (done !== null) for (const g of groups) this.checked.delete(g.hash);
   }
 

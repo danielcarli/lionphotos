@@ -665,5 +665,6 @@ _merge(MESSAGES, {'recognize': {'stat': {'photos': '枚 未分析', 'check': '�
 _merge(MESSAGES, {'sidebar': {'peopleSearch': '人物とペットを検索', 'peopleNone': '「{text}」という名前はありません。'}})
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': 'ラベルを検索', 'tagsNone': '「{text}」を含むラベルはありません。'}, 'tags': {'modeBubbles': '円'}})
+_merge(MESSAGES, {'limbo': {'stackOne': 'この写真は {n} 枚のスタックに入っています。', 'stackMany': '選択した写真と一緒に、ほかに {n} 枚がスタックされています。', 'stackPhotos': 'スタックの写真', 'stackOnlyOne': 'この写真だけ', 'stackOnlyMany': '選択した {n} 枚だけ', 'stackWhole': 'スタック全体（{n} 枚）'}})
 _merge(MESSAGES, {'labels': {'existsShown': '「{name}」はすでにあります。こちらです。'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '「{name}」という名前はすでにあります。'}}}})

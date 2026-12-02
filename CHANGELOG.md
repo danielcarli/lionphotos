@@ -2,6 +2,11 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.110.0] — 2026-12-02
+
+### Added
+- **To the Limbo, a photo in a stack: this photo alone or the whole stack?** Sending to the Limbo a photo that stands for a stack (or is inside one) now asks which: "Only this photo" or "The whole stack (N photos)". The dialog shows the photo large and, under it, the photos of its stack small — the ones that will go lit, the others dimmed, following the choice. The answer is remembered for the next time; the option to send the RAW or JPG of the same shot follows the choice too. With several photos selected, the same question covers the stacks among them. Not asked in the window of repeated files, where the files are chosen one by one.
+
 ## [1.109.1] — 2026-12-01
 
 ### Fixed

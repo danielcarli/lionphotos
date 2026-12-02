@@ -663,5 +663,6 @@ _merge(MESSAGES, {'recognize': {'stat': {'photos': '张未分析', 'check': '条
 _merge(MESSAGES, {'sidebar': {'peopleSearch': '搜索人物和宠物', 'peopleNone': '没有名为“{text}”的人物或宠物。'}})
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': '搜索标签', 'tagsNone': '没有包含“{text}”的标签。'}, 'tags': {'modeBubbles': '圆圈'}})
+_merge(MESSAGES, {'limbo': {'stackOne': '这张照片在一个有 {n} 张照片的堆叠中。', 'stackMany': '还有 {n} 张照片与所选照片堆叠在一起。', 'stackPhotos': '堆叠中的照片', 'stackOnlyOne': '仅这张照片', 'stackOnlyMany': '仅所选的 {n} 张', 'stackWhole': '整个堆叠（{n} 张）'}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}”已存在，就是这个。'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '已有名为“{name}”的项目。'}}}})

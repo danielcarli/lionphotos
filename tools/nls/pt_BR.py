@@ -667,5 +667,6 @@ _merge(MESSAGES, {'recognize': {'stat': {'photos': P('foto sem análise', 'fotos
 _merge(MESSAGES, {'sidebar': {'peopleSearch': 'Buscar pessoas e pets', 'peopleNone': 'Ninguém chamado “{text}”.'}})
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': 'Buscar rótulos', 'tagsNone': 'Nenhum rótulo com “{text}”.'}, 'tags': {'modeBubbles': 'Círculos'}})
+_merge(MESSAGES, {'limbo': {'stackOne': 'Esta foto está numa pilha de {n} fotos.', 'stackMany': 'Há mais {n} fotos empilhadas com as selecionadas.', 'stackPhotos': 'As fotos da pilha', 'stackOnlyOne': 'Só esta foto', 'stackOnlyMany': 'Só as {n} selecionadas', 'stackWhole': 'A pilha inteira ({n} fotos)'}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}” já existe — está aqui.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': 'Já existe um com o nome “{name}”.'}}}})

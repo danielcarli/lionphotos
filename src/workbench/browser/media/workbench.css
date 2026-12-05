@@ -4272,3 +4272,93 @@ button.rec-stat:hover { text-decoration-color: currentColor; }
 .limbo-stack-opts { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 0; }
 .limbo-stack-opt { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary); cursor: pointer; }
 .limbo-stack .cm-message { margin: 12px 0 10px; font-size: 13px; }
+
+/* ================================================================================================
+   Rangefinder — a theme after the classic cameras: a top plate of metal, a body of black leather,
+   engravings filled with paint. Two of them: chrome (the light theme with its colours) and black
+   paint (the dark one). One main colour (ink, or brass), amber for the focus and the frame of the
+   selected photo (the bright lines of the viewfinder), red for the dot and the Limbo only.
+   ================================================================================================ */
+/* Telêmetro · Cromo — silver top plate, black leatherette body, baryta paper */
+:root[data-palette="rangefinder"][data-theme="light"] {
+  --bg-editor: #f1ede4; --bg-elevated: #faf7f0; --bg-subtle: #e8e3d8; --bg-input: #fdfbf6;
+  --border: #dcd6ca; --border-strong: #c4bcae;
+  --text-primary: #1a1917; --text-secondary: #55504a; --text-muted: #6f695f;
+  --accent: #1a1917; --accent-hover: #000; --accent-soft: rgba(26, 25, 23, 0.10); --accent-softer: rgba(26, 25, 23, 0.05);
+  --btn-primary-bg: #1a1917; --btn-primary-fg: #f4f1ea; --btn-primary-hover: #33312d;
+  --focus: #a87300; --brand-magenta: #1a1917; --brand-yellow: #e0a100; --danger: #c4161c; --danger-ink: #c4161c;
+  --tile: #e6e1d6; --track: #e0dacd; --plugin-bar-bg: #1a1917; --plugin-bar-fg: #f4f1ea; --plugin-bar-muted: #b9b3a7;
+}
+/* the top plate and the base plate: satin chrome, engraved in black */
+:root[data-palette="rangefinder"][data-theme="light"] :is(.part.titlebar, .part.statusbar) {
+  --accent: #1a1917; --accent-soft: rgba(0,0,0,.10); --focus: #7a5400;
+  color-scheme: light;
+  --bg-titlebar: #cfcdc8; --bg-status: #cfcdc8; --bg-input: #e9e7e2; --bg-elevated: #e4e2dd; --bg-subtle: #c3c1bb;
+  --border: #b1aea7; --border-strong: #96938b; --text-primary: #161513; --text-secondary: #3d3b37; --text-muted: #4f4c47;
+  --hover: rgba(0, 0, 0, 0.07); --active: rgba(0, 0, 0, 0.12);
+  background-image: linear-gradient(180deg, #dedcd7 0%, #cbc9c3 55%, #bcbab4 100%) !important;
+  color: var(--text-primary);
+}
+:root[data-palette="rangefinder"][data-theme="light"] .part.titlebar { box-shadow: inset 0 -1px 0 #8f8c85, inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+:root[data-palette="rangefinder"][data-theme="light"] .part.statusbar { box-shadow: inset 0 1px 0 #8f8c85; }
+/* the body: black vulcanite */
+:root[data-palette="rangefinder"][data-theme="light"] :is(.part.activitybar, .part.sidebar) {
+  color-scheme: dark;
+  --bg-activity: #1b1a19; --bg-sidebar: #201f1d; --bg-elevated: #2a2927; --bg-subtle: #2a2927; --bg-input: #161514;
+  --border: #33312e; --border-strong: #4a4743; --text-primary: #f1ede4; --text-secondary: #cbc5b9; --text-muted: #958f84;
+  --hover: rgba(255, 255, 255, 0.06); --active: rgba(255, 255, 255, 0.10);
+  --accent: #f0b323; --accent-soft: rgba(240, 179, 35, 0.16); --accent-softer: rgba(240, 179, 35, 0.08); --focus: #f0b323; --track: #33312e; --brand-magenta: #f0b323; --btn-primary-bg: #f1ede4; --btn-primary-fg: #161513;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1.2px), radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1.2px) !important;
+  background-size: 5px 5px, 5px 5px !important; background-position: 0 0, 2.5px 2.5px !important;
+  color: var(--text-primary);
+}
+:root[data-palette="rangefinder"][data-theme="light"] .part.activitybar { background-color: #1b1a19 !important; }
+:root[data-palette="rangefinder"][data-theme="light"] .part.sidebar { background-color: #201f1d !important; }
+:root[data-palette="rangefinder"][data-theme="light"] .part.activitybar .activity-item { color: #b9b3a7; }
+:root[data-palette="rangefinder"][data-theme="light"] .part.activitybar .activity-item.active { background: #f1ede4; color: #161513; }
+:root[data-palette="rangefinder"][data-theme="light"] .part.activitybar .activity-item.active::after { content: ""; position: absolute; top: 7px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: #d3151c; }
+:root[data-palette="rangefinder"][data-theme="light"] .part.activitybar .activity-item { position: relative; }
+/* the selected photo: the bright-line frame of the viewfinder */
+:root[data-palette="rangefinder"][data-theme="light"] .tile.is-selected { box-shadow: 0 0 0 2px #1a1917, 0 0 0 5px #f0b323; }
+:root[data-palette="rangefinder"][data-theme="light"] .tile.is-selected .tile-check { background: #1a1917; }
+:root[data-palette="rangefinder"][data-theme="light"] :is(.sphere-btn, .sphere-choice, .view-mode-btn).active, :root[data-palette="rangefinder"][data-theme="light"] .tile-sphere.is-professional { background: #1a1917; color: #f4f1ea; }
+:root[data-palette="rangefinder"][data-theme="light"] .vw-adj-badge, :root[data-palette="rangefinder"][data-theme="light"] .vw-title .vw-chip-icon { background: #1a1917; }
+/* counters as the frame counter: figures engraved */
+:root[data-palette="rangefinder"][data-theme="light"] .crumb-meta, :root[data-palette="rangefinder"][data-theme="light"] .coll-year-count, :root[data-palette="rangefinder"][data-theme="light"] .statusbar { font-variant-numeric: tabular-nums; }
+:root[data-palette="rangefinder"][data-theme="light"] .coll-year-label, :root[data-palette="rangefinder"][data-theme="light"] .photos-year, :root[data-palette="rangefinder"][data-theme="light"] h2.year { letter-spacing: 0.02em; }
+
+/* Telêmetro · Preto — black paint with brass showing at the edges */
+:root[data-palette="rangefinder"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg-titlebar: #121110; --bg-activity: #121110; --bg-sidebar: #171614; --bg-status: #121110;
+  --bg-editor: #1b1a18; --bg-elevated: #242220; --bg-subtle: #211f1d; --bg-input: #131211;
+  --border: #33302b; --border-strong: #5b4f37;
+  --text-primary: #efe9dc; --text-secondary: #c8c0b0; --text-muted: #8f8778;
+  --accent: #d9b56c; --accent-hover: #e8c98a; --accent-soft: rgba(217, 181, 108, 0.18); --accent-softer: rgba(217, 181, 108, 0.09);
+  --btn-primary-bg: #c9a561; --btn-primary-fg: #17130a; --btn-primary-hover: #dcbb7a;
+  --hover: rgba(201, 165, 97, 0.10); --active: rgba(201, 165, 97, 0.17);
+  --focus: #f0b323; --brand-magenta: #d9b56c; --brand-yellow: #f0b323; --danger: #ff5a52; --danger-ink: #ff6b63;
+  --tile: #2a2825; --tile-muted: #211f1d; --track: #302d29; --chart-grid: #33302b;
+  --tooltip-bg: #efe9dc; --tooltip-fg: #17130a; --ink-card: #0e0d0c;
+  --plugin-bar-bg: #2b2418; --plugin-bar-fg: #f1e3c4; --plugin-bar-muted: #b7a57f;
+}
+:root[data-palette="rangefinder"][data-theme="dark"] .part.titlebar, :root[data-palette="rangefinder"][data-theme="dark"] .part.statusbar { box-shadow: inset 0 -1px 0 #6b5a36; }
+:root[data-palette="rangefinder"][data-theme="dark"] .part.statusbar { box-shadow: inset 0 1px 0 #6b5a36; }
+:root[data-palette="rangefinder"][data-theme="dark"] .part.activitybar, :root[data-palette="rangefinder"][data-theme="dark"] .part.sidebar {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1.2px), radial-gradient(rgba(0, 0, 0, 0.4) 1px, transparent 1.2px) !important;
+  background-size: 5px 5px, 5px 5px !important; background-position: 0 0, 2.5px 2.5px !important;
+}
+:root[data-palette="rangefinder"][data-theme="dark"] .part.activitybar .activity-item { color: #b3ab9b; }
+:root[data-palette="rangefinder"][data-theme="dark"] .part.activitybar .activity-item.active { background: rgba(201, 165, 97, 0.16); color: #e7c98b; box-shadow: inset 0 0 0 1px #6b5a36; }
+:root[data-palette="rangefinder"][data-theme="dark"] .tile.is-selected { box-shadow: 0 0 0 2px #121110, 0 0 0 5px #f0b323; }
+:root[data-palette="rangefinder"][data-theme="dark"] .tile.is-selected .tile-check { background: #d9b56c; color: #17130a; }
+:root[data-palette="rangefinder"][data-theme="dark"] :is(.sphere-btn, .sphere-choice, .view-mode-btn).active, :root[data-palette="rangefinder"][data-theme="dark"] .tile-sphere.is-professional { background: #d9b56c; color: #17130a; }
+:root[data-palette="rangefinder"][data-theme="dark"] .vw-adj-badge, :root[data-palette="rangefinder"][data-theme="dark"] .vw-title .vw-chip-icon { background: #d9b56c; color: #17130a; }
+:root[data-palette="rangefinder"][data-theme="dark"] .part.activitybar .activity-item { position: relative; }
+:root[data-palette="rangefinder"][data-theme="dark"] .part.activitybar .activity-item.active::after { content: ""; position: absolute; top: 7px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: #e0261f; }
+:root[data-palette="rangefinder"][data-theme="dark"] .crumb-meta, :root[data-palette="rangefinder"][data-theme="dark"] .coll-year-count, :root[data-palette="rangefinder"][data-theme="dark"] .statusbar { font-variant-numeric: tabular-nums; }
+
+/* the labels' circles: the colours of the filters in the bag */
+:root[data-palette="rangefinder"][data-theme="light"] .tag-bubbles { --bub-0: #9a6a00; --bub-1: #a8322b; --bub-2: #4f6b3a; --bub-3: #3d5878; --bub-4: #7a5a3a; --bub-top: #1a1917; }
+:root[data-palette="rangefinder"][data-theme="dark"] .tag-bubbles { --bub-0: #a2740c; --bub-1: #b8473f; --bub-2: #5f7d47; --bub-3: #4c6c91; --bub-4: #8c6a45; --bub-top: #efe9dc; }
+:root[data-palette="rangefinder"][data-theme="dark"] .tag-bubble.is-top text { fill: #17130a; }

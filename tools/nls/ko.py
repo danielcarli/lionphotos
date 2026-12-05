@@ -666,5 +666,6 @@ _merge(MESSAGES, {'sidebar': {'peopleSearch': '인물과 반려동물 검색', '
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': '라벨 검색', 'tagsNone': '“{text}”이(가) 들어간 라벨이 없습니다.'}, 'tags': {'modeBubbles': '원'}})
 _merge(MESSAGES, {'limbo': {'stackOne': '이 사진은 {n}장으로 된 스택에 들어 있습니다.', 'stackMany': '선택한 사진과 함께 {n}장이 더 스택되어 있습니다.', 'stackPhotos': '스택의 사진', 'stackOnlyOne': '이 사진만', 'stackOnlyMany': '선택한 {n}장만', 'stackWhole': '스택 전체({n}장)'}})
+_merge(MESSAGES, {'statusbar': {'themeRangefinder': '레인지파인더', 'themeRangefinderTitle': '레인지파인더 테마 — 새틴 크롬, 검은 가죽, 인화지. 클래식 카메라처럼', 'themeRangefinderDark': '레인지파인더 블랙', 'themeRangefinderDarkTitle': '레인지파인더 블랙 테마 — 황동이 비치는 블랙 페인트. 오래 쓴 클래식 카메라처럼'}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}”은(는) 이미 있습니다. 여기 있어요.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '“{name}”(이)라는 이름이 이미 있습니다.'}}}})

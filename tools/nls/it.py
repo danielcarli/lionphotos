@@ -667,5 +667,6 @@ _merge(MESSAGES, {'sidebar': {'peopleSearch': 'Cerca persone e animali', 'people
 
 _merge(MESSAGES, {'sidebar': {'tagsSearch': 'Cerca etichette', 'tagsNone': 'Nessuna etichetta con “{text}”.'}, 'tags': {'modeBubbles': 'Cerchi'}})
 _merge(MESSAGES, {'limbo': {'stackOne': 'Questa foto è in una pila di {n} foto.', 'stackMany': 'Altre {n} foto sono impilate con quelle selezionate.', 'stackPhotos': 'Le foto della pila', 'stackOnlyOne': 'Solo questa foto', 'stackOnlyMany': 'Solo le {n} selezionate', 'stackWhole': 'L’intera pila ({n} foto)'}})
+_merge(MESSAGES, {'statusbar': {'themeRangefinder': 'Telemetro', 'themeRangefinderTitle': 'Tema Telemetro — cromo satinato, pelle nera e carta, come una fotocamera classica', 'themeRangefinderDark': 'Telemetro nero', 'themeRangefinderDarkTitle': 'Tema Telemetro nero — vernice nera con l’ottone a vista, come una fotocamera classica vissuta'}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}” esiste già: eccolo.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': 'Ne esiste già uno chiamato “{name}”.'}}}})

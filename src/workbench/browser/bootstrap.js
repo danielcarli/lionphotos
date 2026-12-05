@@ -12,6 +12,7 @@ import { bootStatus, bootDone } from './boot.js';
 try {
   const theme = localStorage.getItem('lionphotos.theme') || 'city'; // City blue by default
   if (theme === 'light' || theme === 'dark' || theme === 'teal') document.documentElement.setAttribute('data-theme', theme);
+  if (theme === 'rangefinder' || theme === 'rangefinder-dark') { document.documentElement.setAttribute('data-theme', theme === 'rangefinder' ? 'light' : 'dark'); document.documentElement.setAttribute('data-palette', 'rangefinder'); }
   if (theme === 'city') { document.documentElement.setAttribute('data-theme', 'teal'); document.documentElement.setAttribute('data-palette', 'city'); }
 } catch { /* storage unavailable */ }
 

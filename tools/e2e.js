@@ -627,6 +627,27 @@ app.whenReady().then(async () => {
     check(th.melon.theme === 'teal' && !th.melon.palette && th.melon.bar === 'rgb(1, 135, 163)' && th.city.theme === 'teal' && th.city.palette === 'city'
       && th.city.bar === 'rgb(27, 63, 148)' && th.city.status === 'rgb(243, 246, 252)' && /Watermelon/.test(th.city.labels) && /City blue/.test(th.city.labels) && th.city.button === 'City blue' && th.city.buttons === 1,
       'themes: Watermelon (teal frame, the default) and City blue (cobalt frame, coral status bar, the same white content), behind one theme button in the status bar', JSON.stringify(th));
+    // Rangefinder (1.111.0): the light theme and the dark one with the colours of a classic camera — a chrome
+    // top plate over a black body, or black paint with brass
+    const rfT = await js(`(async () => {
+      const L = ${S}.layout, wait = (ms) => new Promise((r) => setTimeout(r, ms)), root = document.documentElement;
+      const css = (sel, p) => getComputedStyle(document.querySelector(sel))[p];
+      const v = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+      const before = L.themePreference;
+      const read = () => ({ theme: root.getAttribute('data-theme'), palette: root.getAttribute('data-palette'), dark: L.isDark, accent: v('--accent'), page: v('--bg-editor'),
+        side: css('.part.sidebar', 'backgroundColor'), sideText: css('.part.sidebar', 'color'), title: css('.part.titlebar', 'color'), button: document.querySelector('.theme-menu-btn')?.textContent.trim() });
+      L.setTheme('rangefinder'); await wait(150); const chrome = read();
+      L.setTheme('rangefinder-dark'); await wait(150); const black = read();
+      const labels = document.querySelector('.theme-menu-btn')?.title || '';
+      L.setTheme('light'); await wait(100); const plain = { palette: root.getAttribute('data-palette'), accent: v('--accent') };
+      L.setTheme(before); await wait(100);
+      return { chrome, black, plain, labels, kept: localStorage.getItem('lionphotos.theme') === before };
+    })()`);
+    check(rfT.chrome.theme === 'light' && rfT.chrome.palette === 'rangefinder' && !rfT.chrome.dark && rfT.chrome.accent === '#1a1917' && rfT.chrome.page === '#f1ede4'
+      && rfT.chrome.side === 'rgb(32, 31, 29)' && rfT.chrome.sideText === 'rgb(241, 237, 228)' && rfT.chrome.title === 'rgb(22, 21, 19)' && rfT.chrome.button === 'Rangefinder'
+      && rfT.black.theme === 'dark' && rfT.black.palette === 'rangefinder' && rfT.black.dark && rfT.black.accent === '#d9b56c' && rfT.black.page === '#1b1a18' && rfT.black.button === 'Rangefinder black'
+      && !rfT.plain.palette && rfT.plain.accent !== '#1a1917' && /Rangefinder · Rangefinder black/.test(rfT.labels) && rfT.kept,
+      'themes: Rangefinder (chrome plate with black engraving, black leather side, paper content, ink accent) and Rangefinder black (black paint, brass accent), in the theme menu; the light theme is itself again after', JSON.stringify(rfT));
     // new versions (1.39.0): the version in the bottom-right corner (as in LionOrganizer) opens the window that checks GitHub — only then;
     // updating downloads the package of this kind of install, checks it against the release's SHA256SUMS and opens it
     process.env.LIONPHOTOS_UPDATE_URL = `http://127.0.0.1:${updServer.address().port}`;

@@ -2,6 +2,15 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.111.0] — 2026-12-04
+
+### Added
+- **Two themes after the classic cameras: Rangefinder and Rangefinder black** (the theme button in the status bar). Each part of the window is a part of the camera:
+  - **Rangefinder** (light): the title bar and the status bar are the top plate, satin chrome engraved in black; the activity bar and the side bar are the body, black with a fine grain, the tab in use a light plate with a red dot; the photos lie on a warm paper white.
+  - **Rangefinder black** (dark): black paint everywhere, with brass showing — on the lines where the plates meet, on what is selected and on the main buttons (their text dark, for contrast).
+  - In both: one main colour (ink, or brass); amber, the colour of the distance scale, for the focus and for the frame of the selected photo (the bright lines of the viewfinder); red only for the dot and the Limbo. Counts and dates in figures of one width. The labels' circles take the colours of photographic filters (amber, red, green, cold blue, brown).
+  - The app's own fonts; no new file. The window's buttons (Windows, Linux) follow the theme, and the window opens in it the next time.
+
 ## [1.110.0] — 2026-12-02
 
 ### Added

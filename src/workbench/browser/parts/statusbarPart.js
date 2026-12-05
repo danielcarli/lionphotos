@@ -166,6 +166,8 @@ const THEMES = [
   { id: 'dark', label: 'statusbar.themeDark', icon: 'moon', title: 'statusbar.themeDarkTitle' },
   { id: 'teal', label: 'statusbar.themeTeal', icon: 'drop', title: 'statusbar.themeTealTitle' },
   { id: 'city', label: 'statusbar.themeCity', icon: 'map', title: 'statusbar.themeCityTitle' },
+  { id: 'rangefinder', label: 'statusbar.themeRangefinder', icon: 'camera', title: 'statusbar.themeRangefinderTitle' },
+  { id: 'rangefinder-dark', label: 'statusbar.themeRangefinderDark', icon: 'camera', title: 'statusbar.themeRangefinderDarkTitle' },
 ];
 
 function item(iconName, text, { spin = false, title, cls } = {}) {

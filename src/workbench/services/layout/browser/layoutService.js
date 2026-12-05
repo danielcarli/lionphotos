@@ -42,7 +42,7 @@ const THEME_KEY = 'lionphotos.theme';
 const DETAILS_KEY = 'lionphotos.tileDetails';
 // auto (follows the system), light, dark; teal — Watermelon: the teal of the logo with the pink of the cover it
 // came from; city — City blue: the same frame in the cobalt and coral of an urban plan (theme-city.css)
-const THEMES = ['auto', 'light', 'dark', 'teal', 'city'];
+const THEMES = ['auto', 'light', 'dark', 'teal', 'city', 'rangefinder', 'rangefinder-dark'];
 export const DEFAULT_THEME = 'city'; // City blue, unless the person chose another (1.38.0)
 
 export class LayoutService {
@@ -116,10 +116,10 @@ export class LayoutService {
   }
 
   get isDark() {
-    return this.themePreference === 'dark' || (this.themePreference === 'auto' && this.media.matches);
+    return this.themePreference === 'dark' || this.themePreference === 'rangefinder-dark' || (this.themePreference === 'auto' && this.media.matches);
   }
 
-  /** @param {'auto'|'light'|'dark'|'teal'|'city'} pref */
+  /** @param {'auto'|'light'|'dark'|'teal'|'city'|'rangefinder'|'rangefinder-dark'} pref */
   setTheme(pref) {
     if (!THEMES.includes(pref) || pref === this.themePreference) return;
     this.themePreference = pref;
@@ -132,9 +132,11 @@ export class LayoutService {
     const pref = this.themePreference;
     if (pref === 'auto') root.removeAttribute('data-theme');
     // City blue is Watermelon's frame with its own colours
-    else root.setAttribute('data-theme', pref === 'city' ? 'teal' : pref);
-    if (pref === 'city') root.setAttribute('data-palette', 'city'); else root.removeAttribute('data-palette');
-    this.host.setTheme(pref === 'teal' || pref === 'city' ? pref : this.isDark);
+    // Rangefinder (chrome, and black paint) is the light or the dark theme with its own colours
+    else root.setAttribute('data-theme', pref === 'city' ? 'teal' : pref === 'rangefinder' ? 'light' : pref === 'rangefinder-dark' ? 'dark' : pref);
+    const palette = pref === 'city' ? 'city' : pref.startsWith('rangefinder') ? 'rangefinder' : '';
+    if (palette) root.setAttribute('data-palette', palette); else root.removeAttribute('data-palette');
+    this.host.setTheme(['teal', 'city', 'rangefinder', 'rangefinder-dark'].includes(pref) ? pref : this.isDark);
     this.#onDidChangeTheme.fire(this.isDark);
   }
 }

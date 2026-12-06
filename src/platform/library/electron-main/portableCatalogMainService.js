@@ -211,7 +211,8 @@ class PortableCatalogMainService {
         const who = (await this.#readJson(f.collection))?.updatedBy || '';
         this.status = { state: 'imported', folder: f.dir, at: catalog.updatedAt, by: who, ...res, ids: undefined, keptAside: localChanges };
         this.ready = true;
-        this.#tell({ imported: true });
+        // merged: read back after "Sync with the master" wrote it here (said by that tool, not as news from elsewhere)
+        this.#tell({ imported: true, ...(this.merging ? { merged: true } : {}) });
         return;
       }
       this.ready = true;
@@ -219,6 +220,40 @@ class PortableCatalogMainService {
       if (!catalog ? this.#hasLocalData() : this.#dirtyAt() || this.#dirtyAt('portable.facesDirty')) await this.#write({ faces: true, gen });
       else { this.status = { state: 'synced', folder: f.dir, at: catalog?.updatedAt || null }; this.#tell(); }
     }
+  }
+
+  // ------------------------------------------------------------------ for "Sync with the master"
+  /** Can the open collection's folder be read and written now (the catalog in the folder on, no other computer on it)? */
+  get usable() { return !!this.root && this.enabled && this.ready && !this.lockedBy && !this.db.closed; }
+
+  /** What this computer has not written yet goes to the folder now. */
+  flush() { return this.#writeNow({ force: true }); }
+
+  /**
+   * The open collection's catalog changed from outside, in one step no other write gets into: what this computer
+   * has goes to the folder, `fn(catalog, faces)` gives the new { catalog, faces } (faces null: left as they
+   * are), it is written with the next revision and read back as this computer's.
+   * @returns {Promise<any>} what fn returned
+   */
+  mergeFromOutside(fn) {
+    return this.#queue(async (gen) => {
+      if (!this.usable) throw Object.assign(new Error('the catalog of the open collection cannot be written now'), { code: 'PORTABLE_BUSY' });
+      await this.#write({ faces: true, gen });
+      if (gen !== this.gen || !this.usable) throw Object.assign(new Error('the collection changed meanwhile'), { code: 'PORTABLE_BUSY' });
+      const f = this.#files();
+      const catalog = await this.#readJson(f.catalog);
+      const faces = await this.#readJson(f.faces);
+      const out = await fn(catalog, faces);
+      if (!out?.catalog) return out;
+      out.catalog.rev = Math.max(catalog?.rev || 0, this.#synced()) + 1;
+      await this.#ensureDir(f);
+      await this.#atomic(f.catalog, JSON.stringify(out.catalog));
+      if (out.faces) await this.#atomic(f.faces, JSON.stringify(out.faces));
+      await this.#atomic(f.collection, JSON.stringify(await this.#collectionInfo(f, out.catalog.updatedAt), null, 2));
+      this.merging = true;
+      try { await this.#syncNow(gen); } finally { this.merging = false; }
+      return out;
+    });
   }
 
   // ------------------------------------------------------------------ writing it
@@ -309,7 +344,7 @@ class PortableCatalogMainService {
 
   #info(old, at) {
     return {
-      app: 'LionPhotos', format: FORMAT, id: old?.id || crypto.randomUUID(), name: path.basename(this.root),
+      app: 'LionPhotos', format: 1, id: old?.id || crypto.randomUUID(), name: path.basename(this.root),
       createdAt: old?.createdAt || at, updatedAt: at, updatedBy: os.hostname(), appVersion: this.appVersion,
       files: { catalog: 'catalog.json', faces: 'faces.json' },
     };

@@ -18,8 +18,12 @@
 // Plain JSON, documented in README.txt, so other programs can read it too.
 'use strict';
 const path = require('path');
+const { parseEditions } = require('./libraryDatabase');
 
-const FORMAT = 1;
+// 2: photos may carry other editions kept beside the one in use (an editing conflict). A catalog without any
+// is still written as 1, so an older LionPhotos goes on reading it; one with some is 2, and an older LionPhotos
+// leaves it alone (it would lose them).
+const FORMAT = 2;
 const ITEM_FIELDS = [['mark', 'mark'], ['caption', 'caption'], ['alt', 'alt_text'], ['credit', 'credit']];
 
 /** A path inside the collection, as written in the folder: relative, with "/", Unicode NFC. */
@@ -84,8 +88,9 @@ function exportCatalog(db, root, rootId) {
   });
   // each photo's own data (only those that have some)
   const items = {};
-  const rows = db.prepare(`SELECT path, mark, caption, alt_text, credit, meta_edit, adjust FROM media WHERE root_id = ?
-    AND (mark != 0 OR caption IS NOT NULL OR alt_text IS NOT NULL OR credit IS NOT NULL OR meta_edit IS NOT NULL OR adjust IS NOT NULL)`).all(rootId);
+  const rows = db.prepare(`SELECT path, mark, caption, alt_text, credit, meta_edit, adjust, edited_at, editions FROM media WHERE root_id = ?
+    AND (mark != 0 OR caption IS NOT NULL OR alt_text IS NOT NULL OR credit IS NOT NULL OR meta_edit IS NOT NULL OR adjust IS NOT NULL OR editions IS NOT NULL)`).all(rootId);
+  let format = 1;
   for (const r of rows) {
     const rel = relOf(root, r.path);
     if (!rel) continue;
@@ -95,10 +100,15 @@ function exportCatalog(db, root, rootId) {
     if (edit) o.edit = edit;
     const adjust = json(r.adjust);
     if (adjust) o.adjust = adjust;
+    // when it was last changed (to tell the most recent edition), and the other editions kept beside it
+    if (r.edited_at) o.at = r.edited_at;
+    const kept = parseEditions(r.editions);
+    if (kept?.list.length) { o.editions = kept.list; if (kept.cur) o.from = kept.cur; format = FORMAT; }
+    if (kept?.settled.length) o.settled = kept.settled;
     items[rel] = o;
   }
   const now = Date.now();
-  const catalog = { format: FORMAT, updatedAt: now, labels: outLabels, links: outLinks, items };
+  const catalog = { format, updatedAt: now, labels: outLabels, links: outLinks, items };
   // faces: where, the descriptor, the small picture, who; and which photos were looked at
   const faces = {};
   for (const f of faceRows) {
@@ -120,7 +130,7 @@ function exportCatalog(db, root, rootId) {
       if (rel) out[rel] = table === 'scene_scans' ? [r.size, r.mtime, r.faces, r.data ?? null] : [r.size, r.mtime, r.faces];
     }
   }
-  return { catalog, faces: { format: FORMAT, updatedAt: now, faces, scans } };
+  return { catalog, faces: { format: 1, updatedAt: now, faces, scans } };
 }
 
 /**
@@ -183,14 +193,17 @@ function importCatalog(db, root, rootId, catalog, facesFile = null) {
       if ((linkedHere.has(l.id) || wasHere.has(l.id)) && !usedElsewhere.has(l.id) && !facesElsewhere.has(l.id) && !parents.has(l.id)) db.prepare('DELETE FROM labels WHERE id = ?').run(l.id);
     }
     // each photo's data
-    const clear = db.prepare('UPDATE media SET mark = 0, caption = NULL, alt_text = NULL, credit = NULL, meta_edit = NULL, adjust = NULL WHERE id = ?');
-    const had = db.prepare(`SELECT id FROM media WHERE root_id = ? AND (mark != 0 OR caption IS NOT NULL OR alt_text IS NOT NULL OR credit IS NOT NULL OR meta_edit IS NOT NULL OR adjust IS NOT NULL)`).all(rootId);
+    const clear = db.prepare('UPDATE media SET mark = 0, caption = NULL, alt_text = NULL, credit = NULL, meta_edit = NULL, adjust = NULL, edited_at = NULL, editions = NULL WHERE id = ?');
+    const had = db.prepare(`SELECT id FROM media WHERE root_id = ? AND (mark != 0 OR caption IS NOT NULL OR alt_text IS NOT NULL OR credit IS NOT NULL OR meta_edit IS NOT NULL OR adjust IS NOT NULL OR editions IS NOT NULL)`).all(rootId);
     for (const r of had) { clear.run(r.id); out.ids.push(r.id); }
-    const set = db.prepare('UPDATE media SET mark = ?, caption = ?, alt_text = ?, credit = ?, meta_edit = ?, adjust = ? WHERE id = ?');
+    const set = db.prepare('UPDATE media SET mark = ?, caption = ?, alt_text = ?, credit = ?, meta_edit = ?, adjust = ?, edited_at = ?, editions = ? WHERE id = ?');
     for (const [rel, o] of Object.entries(catalog.items || {})) {
       const m = index.find(rel);
       if (!m) { out.missing++; continue; }
-      set.run(Number(o.mark) || 0, o.caption || null, o.alt || null, o.credit || null, o.edit ? JSON.stringify(o.edit) : null, o.adjust ? JSON.stringify(o.adjust) : null, m.id);
+      const kept = Array.isArray(o.editions) ? o.editions.filter((e) => e && typeof e === 'object' && e.data) : [];
+      const settled = Array.isArray(o.settled) ? o.settled.filter((x) => typeof x === 'string') : [];
+      set.run(Number(o.mark) || 0, o.caption || null, o.alt || null, o.credit || null, o.edit ? JSON.stringify(o.edit) : null, o.adjust ? JSON.stringify(o.adjust) : null,
+        Number(o.at) || null, kept.length || settled.length ? JSON.stringify({ cur: String(o.from || ''), list: kept, settled }) : null, m.id);
       out.items++;
       out.ids.push(m.id);
     }
@@ -250,7 +263,9 @@ places, categories, marks, descriptions, adjustments and crops. Nothing here cha
                    every computer; their links to folders and files (paths relative to this collection, "/"
                    separated, Unicode NFC); and each photo's own data: mark (1 great, 2 OK, 3 delete
                    candidate), caption, alt (audio description), credit, edit (headline, place, keywords…),
-                   adjust (exposure, contrast… and the crop)
+                   adjust (exposure, contrast… and the crop), at (when it was last changed) and, when two
+                   folders edited the same photo differently, editions: the other editions kept beside the one
+                   in use, each { at, from, data } (the catalog's format is then 2)
   faces.json       the faces found in each photo: box (0..1 of the upright picture), descriptor (128 float32,
                    base64), crop (a small WebP, base64), person (a label id) and status (0 unknown, 1 suggested,
                    2 confirmed, 3 ignored); and which photos were already looked at

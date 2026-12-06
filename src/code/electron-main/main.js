@@ -31,6 +31,8 @@ const { DialogMainService } = require('../../platform/dialogs/electron-main/dial
 const { LabelsMainService } = require('../../platform/labels/electron-main/labelsMainService');
 const { FacesMainService } = require('../../platform/faces/electron-main/facesMainService');
 const { BackupMainService } = require('../../platform/backup/electron-main/backupMainService');
+const { SyncMainService } = require('../../platform/backup/electron-main/syncMainService');
+const { ContentIndexMainService } = require('../../platform/library/electron-main/contentIndexMainService');
 const { UpdateMainService } = require('../../platform/update/electron-main/updateMainService');
 const { SCHEMES, registerMediaProtocols, setHeifCacheDir } = require('../../platform/media/electron-main/mediaProtocol');
 const { setLocale } = require('../../platform/nls/common/nls');
@@ -289,6 +291,8 @@ if (gotTheLock) app.whenReady().then(() => {
     tick = Date.now();
     if (late > 1000) console.warn(`main process was blocked for ${late} ms; last request: ${lastCall.channel || '-'} (${lastCall.ms} ms); thumbnails:`, JSON.stringify(thumbs.status()));
   }, 500).unref();
+  // what each file is (its hashes), kept with the collection: a sync, or another computer, does not read it again
+  const contentIndex = new ContentIndexMainService(library, thumbs, () => mainWindow?.webContents);
   const ops = new OperationsMainService(library, thumbs);
   const backup = new BackupMainService(library);
   // people's faces, pets and what the photos show (album suggestions): recognizers sharing the graphics card,
@@ -311,7 +315,7 @@ if (gotTheLock) app.whenReady().then(() => {
   const claude = new ClaudeMainService(() => mainWindow?.webContents, ops, (id) => plugins.isEnabled(id));
   plugins.onDidChangeEnabled = (id) => { if (id === 'claude') claude.pluginChanged(); };
   setTimeout(() => update.removeUsedSetups(), 30000); // the setup of an update, once its version runs
-  if (process.env.LIONPHOTOS_E2E) globalThis.__lionphotosMain = { library, thumbs, faces, pets, scenes, labels, portable, xmp, update, claude };
+  if (process.env.LIONPHOTOS_E2E) globalThis.__lionphotosMain = { library, thumbs, contentIndex, faces, pets, scenes, labels, portable, xmp, update, claude };
   const services = [
     new DialogMainService(),
     library,
@@ -330,6 +334,8 @@ if (gotTheLock) app.whenReady().then(() => {
     new ExportMainService(library, ops),
     labels,
     backup,
+    new SyncMainService(library, portable, ops, () => mainWindow?.webContents, app.getVersion(), contentIndex), // Sync with the master
+    contentIndex,
     faces,
     pets,
     scenes,
@@ -339,7 +345,7 @@ if (gotTheLock) app.whenReady().then(() => {
   services.forEach((s) => s.registerChannels(ipcMain));
   // closing: first stop the thumbnail work (nothing more is written), then close the catalog
   app.on('before-quit', () => { thumbs.dispose(); faces.dispose(); pets.dispose(); scenes.dispose(); });
-  app.on('will-quit', () => { claude.dispose(); thumbs.dispose(); faces.dispose(); pets.dispose(); scenes.dispose(); portable.dispose(); xmp.dispose(); library.close(); });
+  app.on('will-quit', () => { claude.dispose(); thumbs.dispose(); contentIndex.dispose(); faces.dispose(); pets.dispose(); scenes.dispose(); portable.dispose(); xmp.dispose(); library.close(); });
 
   // Reload asked by the UI (after changing the language): the window blocks navigations started by the page.
   ipcMain.on('window:reload', (event) => event.sender.reload());

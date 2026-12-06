@@ -15,6 +15,7 @@ import { THUMB_ADJUSTED } from '../../adjust/browser/adjustService.js';
 export class ThumbsService {
   #onDidChangeStatus = new Emitter();
   onDidChangeStatus = this.#onDidChangeStatus.event;
+  index = null;     // { total, done, pending, paused, battery, running, entries, writable }
   status = { thumbTotal: 0, thumbDone: 0, thumbFailed: 0, thumbPending: 0, previewTotal: 0, previewDone: 0, previewFailed: 0, previewPending: 0, currentPreview: null };
 
   constructor(services) {
@@ -24,6 +25,9 @@ export class ThumbsService {
     this.notifications = services.notifications;
     this.host.thumbs.onReady((rows) => this.library.updateItems(rows));
     this.host.thumbs.onProgress((s) => { this.status = s; this.#onDidChangeStatus.fire(s); });
+    // the content index of the collection, worked out in the background (shown in the status bar)
+    this.host.contentIndex?.onProgress((s) => { this.index = s; this.#onDidChangeStatus.fire(this.status); });
+    this.host.contentIndex?.status().then((s) => { this.index = s; this.#onDidChangeStatus.fire(this.status); }, () => {});
     this.#sendVisible = debounce((ids) => this.host.thumbs.visible(ids), 60);
   }
 
@@ -116,4 +120,8 @@ export class ThumbsService {
   }
 
   cancelPreviews() { return this.host.previews.cancel(); }
+
+  /** Pauses (or resumes) the content index of the collection. */
+  async setIndexPaused(on) { this.index = await this.host.contentIndex.setPaused(on); this.#onDidChangeStatus.fire(this.status); }
+
 }

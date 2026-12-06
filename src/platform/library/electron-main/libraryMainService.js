@@ -131,6 +131,12 @@ class LibraryMainService {
       if (![0, 1, 2, 3].includes(mark) || this.db.closed) return [];
       return this.db.setMark(list, mark);
     });
+    // a photo's editions (an editing conflict kept by "Sync with the master"): see them, use another, settle it —
+    // only the catalog changes
+    const oneId = (id) => (Number.isInteger(Number(id)) && Number(id) > 0 && !this.db.closed ? Number(id) : 0);
+    ipc.handle('library:editions', (_e, id) => (oneId(id) ? this.db.editionsOf(oneId(id)) : null));
+    ipc.handle('library:useEdition', (_e, id, index) => (oneId(id) && Number.isInteger(index) && index >= 0 ? this.db.useEdition(oneId(id), index) : []));
+    ipc.handle('library:dropEditions', (_e, id) => (oneId(id) ? this.db.dropEditions(oneId(id)) : []));
     // a photo's description, audio description and author: only the catalog changes, no confirmation code
     ipc.handle('library:describe', (e, ids, patch) => {
       const list = (Array.isArray(ids) ? ids : []).map(Number).filter((id) => Number.isInteger(id) && id > 0).slice(0, 200000);

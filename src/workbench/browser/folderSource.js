@@ -26,3 +26,10 @@ export function sourceTag(source) {
   if (source?.kind === 'network') return t('source.networkShort');
   return '';
 }
+
+/** The short name of where a folder is, for every kind: "This computer", "External disk", "Google Drive", "Network". */
+export function sourceName(source) {
+  if (!source) return '';
+  if (source.kind === 'cloud') return source.service || t('source.cloudShort');
+  return t(`source.name.${source.kind}`);
+}

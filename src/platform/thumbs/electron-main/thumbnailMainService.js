@@ -496,6 +496,8 @@ class ThumbnailMainService {
     }
     this.thumbDone.add(row.id);
     this.#ready(row.id);
+    // the file was just read whole to make its thumbnail: the content index hashes it now, from memory
+    if (res?.ok && !raw) { try { this.onThumbMade?.({ ...row, size: st.size, mtime: st.mtime }, how); } catch { /* only a head start */ } }
   }
 
   /**

@@ -31,7 +31,8 @@ export class PortableService {
       await this.library.scan();
       await this.labels.refresh();
       const when = s.at ? formatDate(s.at) : '';
-      this.notifications.info(s.keptAside ? t('portable.importedKept', { when, by: s.by || '?' }) : t('portable.imported', { when, by: s.by || '?' }), 9000);
+      // read back after "Sync with the master" wrote it: that tool says what it brought
+      if (!s.merged) this.notifications.info(s.keptAside ? t('portable.importedKept', { when, by: s.by || '?' }) : t('portable.imported', { when, by: s.by || '?' }), 9000);
     }
     if (s?.state === 'newer') this.notifications.warn(t('portable.newer'), 12000);
     // open on another computer: said once, when found

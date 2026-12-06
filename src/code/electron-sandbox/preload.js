@@ -62,6 +62,10 @@ contextBridge.exposeInMainWorld('host', {
     items: (ids) => ipcRenderer.invoke('library:items', ids),
     details: (id) => ipcRenderer.invoke('library:details', id),
     mark: (ids, mark) => ipcRenderer.invoke('library:mark', ids, mark),
+    // a photo's editions (an editing conflict): see them, use another one, keep only the one in use
+    editions: (id) => ipcRenderer.invoke('library:editions', id),
+    useEdition: (id, index) => ipcRenderer.invoke('library:useEdition', id, index),
+    dropEditions: (id) => ipcRenderer.invoke('library:dropEditions', id),
     describe: (ids, patch) => ipcRenderer.invoke('library:describe', ids, patch),
     roots: () => ipcRenderer.invoke('library:roots'),
     hideRoot: (rootPath, hidden) => ipcRenderer.invoke('library:hideRoot', rootPath, hidden),
@@ -106,6 +110,18 @@ contextBridge.exposeInMainWorld('host', {
     cacheStats: () => ipcRenderer.invoke('cache:stats'),
     onReady: on('thumbs:ready'),
     onProgress: on('thumbs:progress'),
+  },
+  // the content index of the collection (what each file is), kept in its folder; worked out in the background
+  contentIndex: {
+    status: () => ipcRenderer.invoke('contentIndex:status'),
+    setPaused: (on) => ipcRenderer.invoke('contentIndex:setPaused', !!on),
+    rebuild: (folders) => ipcRenderer.invoke('contentIndex:rebuild', folders),
+    cancelRebuild: () => ipcRenderer.invoke('contentIndex:cancelRebuild'),
+    pauseRebuild: () => ipcRenderer.invoke('contentIndex:pauseRebuild'),
+    rebuildState: () => ipcRenderer.invoke('contentIndex:rebuildState'),
+    forgetRebuild: () => ipcRenderer.invoke('contentIndex:forgetRebuild'),
+    onRebuildProgress: on('contentIndex:rebuildProgress'),
+    onProgress: on('contentIndex:progress'),
   },
   previews: {
     estimate: (scope) => ipcRenderer.invoke('previews:estimate', scope),
@@ -189,6 +205,20 @@ contextBridge.exposeInMainWorld('host', {
   },
 
   // operations with a confirmation code (Recycle Bin, organize, undo, clear cache)
+  // Sync with the master: what another folder has that the master has not (only reads); syncing goes through ops,
+  // then the catalogs are merged
+  sync: {
+    analyze: (opts) => ipcRenderer.invoke('sync:analyze', opts),
+    cancel: () => ipcRenderer.invoke('sync:cancel'),
+    merge: (session) => ipcRenderer.invoke('sync:merge', session),
+    simulate: (session) => ipcRenderer.invoke('sync:simulate', session),
+    indexState: (folders) => ipcRenderer.invoke('sync:indexState', folders),
+    sources: (folders) => ipcRenderer.invoke('sync:sources', folders),
+    history: () => ipcRenderer.invoke('sync:history'),
+    report: (id) => ipcRenderer.invoke('sync:report', id),
+    onProgress: on('sync:progress'),
+    onCopy: on('sync:copy'),
+  },
   // backup by folders: compare a master and a backup folder (only reads); copying goes through ops
   backup: {
     compare: (opts) => ipcRenderer.invoke('backup:compare', opts),

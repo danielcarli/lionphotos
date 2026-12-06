@@ -136,7 +136,7 @@ export class LibraryService {
     this.host = host;
     this.settings = loadSettings();
     // sphere: '' every photo · 'personal' · 'professional' · 'none' (not categorized) — chosen in the title bar, kept
-    this.filter = { folder: '', recursive: this.settings.recursive, kind: this.settings.kind, query: '', sort: this.settings.sort, year: 0, day: '', category: '', labelId: 0, mark: '', noAlbum: false, sphere: ['personal', 'professional', 'none'].includes(this.settings.sphere) ? this.settings.sphere : '' };
+    this.filter = { folder: '', recursive: this.settings.recursive, kind: this.settings.kind, query: '', sort: this.settings.sort, year: 0, day: '', category: '', labelId: 0, mark: '', noAlbum: false, conflict: false, sphere: ['personal', 'professional', 'none'].includes(this.settings.sphere) ? this.settings.sphere : '' };
     host.library.onProgress((p) => { this.progress = p; this.#onDidProgress.fire(p); });
     try { this.lastRoot = localStorage.getItem(ROOT_KEY) || null; } catch { this.lastRoot = null; }
   }
@@ -321,6 +321,30 @@ export class LibraryService {
     this.#views.clear();
     this.#onDidChangeData.fire();
     this.#onDidChangeMarks.fire(list);
+  }
+
+  // ------------------------------------------------------------------ editions (an editing conflict)
+  /** A photo's editions: { current: { at, from, data }, others: [...] }. */
+  editionsOf(id) { return this.host.library.editions(id); }
+
+  /** How many photos of the collection keep more than one edition. */
+  conflictCount() { let n = 0; for (const it of this.items) if (it.ev === 1) n++; return n; }
+
+  /** Another edition becomes the one in use (index among the others). */
+  async useEdition(id, index) { this.#editionRows(await this.host.library.useEdition(id, index)); }
+
+  /** Only the edition in use stays: the conflict is settled. */
+  async dropEditions(id) { this.#editionRows(await this.host.library.dropEditions(id)); }
+
+  #editionRows(rows) {
+    if (!rows?.length) return;
+    for (const r of rows) Object.assign(this.byId.get(r.id) || {}, r);
+    const ids = rows.map((r) => r.id);
+    this.#views.clear();
+    this.#onDidChangeData.fire();
+    this.#onDidChangeMarks.fire(ids);
+    this.#onDidUpdateItems.fire(ids);
+    this.#onDidChangeDescriptions.fire(ids);
   }
 
   /** New details for items already listed (thumbnail made, dimensions, date taken). */
@@ -684,7 +708,7 @@ export class LibraryService {
   view(scope = 'main') {
     if (this.#views.has(scope)) return this.#views.get(scope);
     const limbo = scope === 'limbo';
-    const { folder, recursive, kind, query, sort, year, day, category, labelId, mark, noAlbum } = this.filter;
+    const { folder, recursive, kind, query, sort, year, day, category, labelId, mark, noAlbum, conflict } = this.filter;
     // "only photos in no album"
     const albums = noAlbum && !limbo ? this.albumIds?.() : null;
     const wantMark = limbo ? MARK.reject : mark && mark !== 'reject' && mark !== 'picks' ? MARK[mark] ?? -1 : -1;
@@ -705,6 +729,7 @@ export class LibraryService {
       && (limbo || !category || categoryOf(it) === category)
       && (limbo || !labelId || asg(it)?.ids.has(labelId))
       && (!albums || !inAny(asg(it)?.ids, albums))
+      && (limbo || !conflict || it.ev === 1) // only the photos with an editing conflict
 
       && (mark === 'picks' && !limbo ? it.mark === MARK.great || it.mark === MARK.ok : wantMark < 0 ? (it.mark || 0) !== MARK.reject : (it.mark || 0) === wantMark)
       && (!q || matches(it, q, names(it))));

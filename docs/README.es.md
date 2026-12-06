@@ -28,7 +28,7 @@ LionPhotos abre las carpetas donde ya están tus fotos y vídeos (tu disco, un d
 
 **Sin importar nada** · **Nada sale de tu ordenador** · **100 000 fotos se desplazan como 100** · **Gratuito y de código abierto**
 
-![Versión 1.111.0](https://img.shields.io/badge/version-1.111.0-161214)
+![Versión 1.120.0](https://img.shields.io/badge/version-1.120.0-161214)
 ![Estado: prueba beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licencia: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plataformas: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -188,6 +188,7 @@ LionPhotos está en **beta**. Eso significa:
 | **Fotos parecidas** | En cualquier día, las tomas que en la práctica son la misma imagen (una ráfaga, la misma pose varias veces) se agrupan a partir de las miniaturas, en el propio equipo, con la más nítida y mejor expuesta sugerida para quedarse. Un clic conserva o deja ir cada foto; las demás van juntas al Limbo, el RAW y su JPG como una sola. Tres niveles: casi iguales, parecidas, misma escena. También desde la barra de Fotos, junto a *Solo fotos sin álbum*: las fotos mostradas — una carpeta, un año, un álbum — entre varios días. |
 | **Búsqueda por lo que muestra la foto** | Escribe *playa*, *perro*, *cumpleaños* o *puesta de sol* y encuentra las fotos que lo muestran, se llamen como se llamen. Un modelo pequeño (TinyCLIP, MIT) lee cada miniatura en el ordenador, con el procesador, mientras se analiza «lo que muestran las fotos», y la compara con 605 tipos de escenas, eventos, objetos y lugares, con nombres en los diez idiomas de la app. El panel de información muestra lo que enseña la foto; cada nombre lo busca. Nada se descarga ni se envía. |
 | **Copia de seguridad** | Una carpeta maestra y una de copia comparadas por contenido; copias verificadas de lo que falta, en las mismas subcarpetas o en carpetas por fecha. |
+| **Sincronizar con la maestra** | Herramientas › *Sincronizar con la maestra* (`Ctrl+Shift+M`): elige la carpeta maestra y otra carpeta. Las fotos que faltan en la maestra (comparadas por contenido) se copian a ella, en las mismas carpetas y subcarpetas en que están, cada copia comprobada y sin reemplazar ni borrar ningún archivo. Lo que se hizo con ellas en LionPhotos —álbumes, personas, etiquetas, marcas, descripciones, ajustes— se suma al catálogo de la maestra. Una foto editada de forma distinta en los dos lados es un **conflicto de edición**: se guardan las dos ediciones, la más reciente en uso; un triángulo de aviso en la miniatura las abre lado a lado, solo con lo que cambia, para usar la otra o quedarse con una. |
 | **Convertir** | HEIC/HEIF → JPG o PNG a resolución completa, conservando el EXIF y el perfil de color, junto al original. |
 | **Formatos** | Fotos: JPEG, PNG, GIF, WebP, AVIF, BMP, HEIC/HEIF, TIFF, PSD/PSB, RAW de cámara (CR3, CR2, NEF, NRW, ARW, SR2, ORF, RW2, RAF, SRW, PEF, DNG, 3FR, IIQ, ERF, RWL). Vídeos: MP4, MOV, M4V, 3GP, WebM, MKV, MTS/M2TS, AVI. |
 | **10 idiomas** | English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, 简体中文, 日本語, 한국어: detectado del sistema y cambiable en la barra de estado. |
@@ -321,7 +322,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-fotos"; npm run test:e2e
 
 ## Historial de cambios
 
-Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **1.111.0**.
+Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **1.120.0**.
 
 ## Créditos
 

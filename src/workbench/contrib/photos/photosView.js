@@ -43,6 +43,7 @@ import { sensitivitySlider } from '../similar/sensitivitySlider.js';
 import { etaText } from '../../browser/parts/statusbarPart.js';
 import { sharpenCover } from '../albums/albumCovers.js';
 import { renderPhotoShowcase } from '../labels/showcase.js';
+import { showEditions } from './editionsDialog.js';
 import { focusImage } from '../../services/thumbs/browser/thumbFocus.js';
 import { categoryOf, categoryColor } from '../../services/library/common/mediaCategories.js';
 
@@ -234,6 +235,7 @@ export class PhotosView extends ViewPane {
       f.category && !this.limbo ? chip(null, t(`category.${f.category}`), t('photos.clearFilters'), () => library.setFilter({ category: '' }), h('span.swatch', { style: { background: categoryColor(f.category) } })) : null,
       !f.recursive && !this.limbo ? chip('folder', t('photos.thisFolderOnly'), t('photos.subfoldersHint'), () => library.setFilter({ recursive: true })) : null,
       f.noAlbum && !this.limbo && !f.labelId ? chip('albumRemove', t('photos.noAlbum'), t('photos.clearFilters'), () => library.setFilter({ noAlbum: false })) : null,
+      f.conflict && !this.limbo ? chip('warning', t('editions.filterChip'), t('photos.clearFilters'), () => library.setFilter({ conflict: false })) : null,
     ].filter(Boolean);
 
     const sorts = [['date', t('photos.sort.newest')], ['dateAsc', t('photos.sort.oldest')], ['name', t('photos.sort.name')], ['size', t('photos.sort.size')]];
@@ -449,9 +451,12 @@ export class PhotosView extends ViewPane {
         ...['picks', 'great', 'ok', 'none'].map((m) => ({ label: t('marks.option', { name: t(`marks.${m}`), count: formatNumber(counts[m]) }), checked: f.mark === m, run: pick({ mark: m }) }))] });
     }
     if (!this.limbo && !f.labelId) items.push('-', { label: t('photos.noAlbumOnly'), icon: 'albumRemove', title: t('photos.noAlbumTitle'), checked: !!f.noAlbum, run: pick({ noAlbum: !f.noAlbum }) });
+    // only when there are some (or the filter is on): the photos kept in more than one edition
+    const conflicts = this.limbo ? 0 : library.conflictCount();
+    if (!this.limbo && (conflicts || f.conflict)) items.push({ label: t('editions.filterOnly', { count: formatNumber(conflicts) }), icon: 'warning', title: t('editions.filterTitle'), checked: !!f.conflict, run: pick({ conflict: !f.conflict }) });
     if (!this.limbo) items.push({ label: t('photos.subfolders'), icon: 'folder', title: t('photos.subfoldersHint'), checked: !!f.recursive, run: pick({ recursive: !f.recursive }) });
-    const any = f.kind !== 'all' || (!this.limbo && (f.year || f.day || f.mark || f.category || f.noAlbum || !f.recursive));
-    if (any) items.push('-', { label: t('photos.clearFilters'), icon: 'close', run: pick({ kind: 'all', year: 0, day: '', mark: '', category: '', noAlbum: false, recursive: true }) });
+    const any = f.kind !== 'all' || (!this.limbo && (f.year || f.day || f.mark || f.category || f.noAlbum || f.conflict || !f.recursive));
+    if (any) items.push('-', { label: t('photos.clearFilters'), icon: 'close', run: pick({ kind: 'all', year: 0, day: '', mark: '', category: '', noAlbum: false, conflict: false, recursive: true }) });
     showContextMenu(r.left, r.bottom + 4, items);
   }
 
@@ -964,6 +969,8 @@ export class PhotosView extends ViewPane {
       // by default only what changes a decision: a video's length and RAW (Settings › details: everything)
       h('span.tile-foot',
         this.#sphereBadge(it),
+        // kept in more than one edition (two folders edited it differently): a click shows what differs
+        it.ev === 1 ? h('button.tile-badge.tile-conflict', { type: 'button', title: t('editions.badge'), 'aria-label': t('editions.badge'), onclick: (e) => { e.stopPropagation(); showEditions(this.services, it); }, ondblclick: (e) => e.stopPropagation() }, h('span', { html: icon('warning', 12) })) : null,
         adjustOf(it) ? h('span.tile-badge.tile-edited', { title: t('adjust.edited') }, h('span', { html: icon('sliders', 11) })) : null,
         it.kind === KIND.video
           ? h('span.tile-badge', h('span', { html: icon(it.preview === 1 ? 'film' : 'play', 11) }), it.dur ? formatClock(it.dur) : t('common.video'))
@@ -1648,6 +1655,7 @@ export class PhotosView extends ViewPane {
     if (f.category && !this.limbo) reason('sphere', t('photos.why.category', { name: t(`category.${f.category}`) }), { category: '' });
     if (f.sphere && !this.limbo) reason(f.sphere === 'personal' ? 'home' : f.sphere === 'professional' ? 'briefcase' : 'sphere', t('photos.why.sphere', { name: t(`sphere.option.${f.sphere}`) }), { sphere: '' });
     if (f.noAlbum && !this.limbo) reason('album', t('photos.why.noAlbum'), { noAlbum: false });
+    if (f.conflict && !this.limbo) reason('warning', t('editions.why'), { conflict: false });
     if (!f.recursive && !this.limbo) reason('folder', t('photos.why.thisFolder'), { recursive: true });
     const label = f.labelId ? this.labels.get(f.labelId) : null;
     if (!why.length && !label) {
@@ -1657,7 +1665,7 @@ export class PhotosView extends ViewPane {
         h('p.muted', lib.state === 'scanning' ? t('photos.empty.scanning') : t('photos.empty.hint')));
       return;
     }
-    const all = { query: '', year: 0, day: '', kind: 'all', mark: '', category: '', sphere: '', noAlbum: false, recursive: true };
+    const all = { query: '', year: 0, day: '', kind: 'all', mark: '', category: '', sphere: '', noAlbum: false, conflict: false, recursive: true };
     const total = lib.countWith(all, scope);
     const take = (patch) => lib.setFilter(patch);
     setChildren(this.empty,

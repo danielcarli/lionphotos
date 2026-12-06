@@ -39,11 +39,13 @@ import { FacesService } from '../services/faces/browser/facesService.js';
 import { SimilarService } from '../contrib/similar/similarService.js';
 import { setStackSource } from '../contrib/limbo/sendToLimbo.js';
 import { BackupView } from '../contrib/backup/backupView.js';
+import { SyncView } from '../contrib/sync/syncView.js';
 import { PluginsService, textOf } from '../services/plugins/browser/pluginsService.js';
 import { ClaudeService } from '../services/claude/browser/claudeService.js';
 import { UpdateService } from '../services/update/browser/updateService.js';
 import { PluginView } from '../contrib/plugins/pluginView.js';
 import { BackupService } from '../services/backup/browser/backupService.js';
+import { SyncService } from '../services/sync/browser/syncService.js';
 import { PortableService } from '../services/portable/browser/portableService.js';
 import { XmpSyncService } from '../services/xmp/browser/xmpSyncService.js';
 import { h } from '../../base/browser/dom.js';
@@ -78,6 +80,7 @@ services.pets = new FacesService(services, { api: 'pets' });
 services.similar = new SimilarService(services); // similar photos: the window, and Photos grouped
 setStackSource(services.similar);
 services.backup = new BackupService(services);
+services.sync = new SyncService(services); // Sync with the master: another folder's photos and edits brought to the master
 services.portable = new PortableService(services);
 services.xmp = new XmpSyncService(services);
 services.plugins = new PluginsService(services);
@@ -104,6 +107,7 @@ const views = {
   organize: new OrganizeView(services),
   trash: new TrashHistoryView(services),
   backup: new BackupView(services),
+  sync: new SyncView(services),
   project: new LabelsView(services, 'project'),
   person: new PeopleView(services, { type: 'person' }), // people, with face recognition
   pet: new PeopleView(services, { type: 'pet' }),       // pets, recognized the same way
@@ -190,6 +194,7 @@ window.addEventListener('keydown', (e) => {
   else if (mod && e.shiftKey && key === 'a') { e.preventDefault(); services.layout.openView('album'); }
   else if (mod && e.shiftKey && key === 'l') { e.preventDefault(); services.layout.openView('tag'); }
   else if (mod && e.shiftKey && key === 'e') { e.preventDefault(); services.layout.openView('todo'); }
+  else if (mod && e.shiftKey && key === 'm') { e.preventDefault(); services.layout.openView('sync'); }
   else if (mod && key === 'l') { e.preventDefault(); services.layout.openView('limbo'); }
   else if (mod && /^[0-9]$/.test(e.key)) { const v = VIEWS.find((x) => x.shortcut === `Ctrl+${e.key}`); if (v) { e.preventDefault(); services.layout.openView(v.id); } }
   // Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y): the metadata written in LionPhotos — in a field, the field's own undo

@@ -196,6 +196,15 @@ CREATE TABLE IF NOT EXISTS operations (
   data TEXT NOT NULL,            -- JSON: { items: [{ src, dst }] }
   undone INTEGER NOT NULL DEFAULT 0
 );
+-- "Sync with the master": the report of each sync (what was copied, what each photo got), newest kept
+CREATE TABLE IF NOT EXISTS sync_reports (
+  id INTEGER PRIMARY KEY,
+  at INTEGER NOT NULL,
+  master TEXT NOT NULL,
+  source TEXT NOT NULL,
+  totals TEXT NOT NULL,          -- JSON: { copied, synced, conflicts, unchanged, failed, labelsNew, bytes }
+  body TEXT NOT NULL             -- JSON: { items: [{ rel, copied, from, size, data, conflict, labels, faces }], labels, failed, error }
+);
 `;
 
 const THUMB_VALID = 'thumb_state = 1 AND thumb_size = size AND thumb_mtime = mtime';
@@ -206,7 +215,7 @@ const PREVIEW_FAILED = 'preview_state = 2 AND preview_size = size AND preview_mt
 const LIST_COLUMNS = `id, path, folder, name, ext, kind, size, mtime, width AS w, height AS h, duration AS dur, taken_at AS taken,
   fmt, camera, author, codec, tags, mark,
   CASE WHEN ${THUMB_VALID} THEN 1 WHEN ${THUMB_FAILED} THEN 2 ELSE 0 END AS thumb,
-  CASE WHEN ${PREVIEW_VALID} THEN 1 WHEN ${PREVIEW_FAILED} THEN 2 ELSE 0 END AS preview, fx, fy, caption AS cap, alt_text AS alt, credit AS by, meta_edit AS ed, adjust AS aj`;
+  CASE WHEN ${PREVIEW_VALID} THEN 1 WHEN ${PREVIEW_FAILED} THEN 2 ELSE 0 END AS preview, fx, fy, caption AS cap, alt_text AS alt, credit AS by, meta_edit AS ed, adjust AS aj, CASE WHEN editions IS NOT NULL AND json_valid(editions) AND json_array_length(editions, '$.list') > 0 THEN 1 ELSE 0 END AS ev`;
 
 // the same columns as a compact JSON array per item, built by SQLite itself (catalogReader.js): the window
 // gets one string instead of 15 000 objects; LIST_KEYS names the places
@@ -226,11 +235,12 @@ const candidateArgs = (kind, rootId, model) => (kind === 'scene' ? [rootId, mode
 // cap, alt: the description and the audio description written in LionPhotos (only the catalog)
 // by: who took the photo, as written in LionPhotos (the camera's author field is `author`)
 // ed: the other metadata written in LionPhotos (headline, place, keywords, instructions…), a JSON object
-const LIST_KEYS = ['id', 'path', 'folder', 'name', 'ext', 'kind', 'size', 'mtime', 'w', 'h', 'dur', 'taken', 'fmt', 'camera', 'author', 'codec', 'tags', 'mark', 'thumb', 'preview', 'fx', 'fy', 'cap', 'alt', 'by', 'ed', 'aj'];
+// ev: 1 when other editions of the photo are kept beside the one in use (an editing conflict, see editionsOf)
+const LIST_KEYS = ['id', 'path', 'folder', 'name', 'ext', 'kind', 'size', 'mtime', 'w', 'h', 'dur', 'taken', 'fmt', 'camera', 'author', 'codec', 'tags', 'mark', 'thumb', 'preview', 'fx', 'fy', 'cap', 'alt', 'by', 'ed', 'aj', 'ev'];
 const LIST_JSON = `json_array(id, path, folder, name, ext, kind, size, mtime, width, height, duration, taken_at,
   fmt, camera, author, codec, tags, mark,
   CASE WHEN ${THUMB_VALID} THEN 1 WHEN ${THUMB_FAILED} THEN 2 ELSE 0 END,
-  CASE WHEN ${PREVIEW_VALID} THEN 1 WHEN ${PREVIEW_FAILED} THEN 2 ELSE 0 END, fx, fy, caption, alt_text, credit, meta_edit, adjust)`;
+  CASE WHEN ${PREVIEW_VALID} THEN 1 WHEN ${PREVIEW_FAILED} THEN 2 ELSE 0 END, fx, fy, caption, alt_text, credit, meta_edit, adjust, CASE WHEN editions IS NOT NULL AND json_valid(editions) AND json_array_length(editions, '$.list') > 0 THEN 1 ELSE 0 END)`;
 
 /**
  * The point a crop should keep in view, from face boxes (x, y, w, h in 0..1): the area-weighted centre of
@@ -297,6 +307,13 @@ class LibraryDatabase {
     if (!this.db.prepare('PRAGMA table_info(media)').all().some((c) => c.name === 'meta_edit')) {
       this.db.exec('ALTER TABLE media ADD COLUMN meta_edit TEXT');
     }
+    // editions (1.112.0, "Sync with the master"): when the photo's data was last changed here (edited_at, ms), and
+    // the other editions kept beside the one in use — { cur: where the one in use came from, list: [{ at, from,
+    // data: { mark, caption, alt, credit, edit, adjust } }], settled: [stamp…] } — when two folders edited the
+    // same photo differently (settled: the editions the person already looked at and did not keep, by content)
+    if (!this.db.prepare('PRAGMA table_info(media)').all().some((c) => c.name === 'editions')) {
+      this.db.exec('ALTER TABLE media ADD COLUMN edited_at INTEGER; ALTER TABLE media ADD COLUMN editions TEXT;');
+    }
     // a folder taken off the list of folders opened before (1.60.0): its catalog stays, until it is opened again
     if (!this.db.prepare('PRAGMA table_info(roots)').all().some((c) => c.name === 'hidden')) {
       this.db.exec('ALTER TABLE roots ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0');
@@ -327,7 +344,8 @@ class LibraryDatabase {
       CREATE TRIGGER IF NOT EXISTS portable_links_i AFTER INSERT ON label_links BEGIN ${dirty('portable.dirty')} END;
       CREATE TRIGGER IF NOT EXISTS portable_links_u AFTER UPDATE ON label_links BEGIN ${dirty('portable.dirty')} END;
       CREATE TRIGGER IF NOT EXISTS portable_links_d AFTER DELETE ON label_links BEGIN ${dirty('portable.dirty')} END;
-      CREATE TRIGGER IF NOT EXISTS portable_media_u AFTER UPDATE OF mark, caption, alt_text, credit, meta_edit, adjust, path ON media BEGIN ${dirty('portable.dirty')} END;
+      DROP TRIGGER IF EXISTS portable_media_u;
+      CREATE TRIGGER portable_media_u AFTER UPDATE OF mark, caption, alt_text, credit, meta_edit, adjust, editions, path ON media BEGIN ${dirty('portable.dirty')} END;
       CREATE TRIGGER IF NOT EXISTS portable_faces_i AFTER INSERT ON faces BEGIN ${dirty('portable.facesDirty')} END;
       CREATE TRIGGER IF NOT EXISTS portable_faces_u AFTER UPDATE OF person_id, status, rejected ON faces BEGIN ${dirty('portable.facesDirty')} END;
       CREATE TRIGGER IF NOT EXISTS portable_faces_d AFTER DELETE ON faces BEGIN ${dirty('portable.facesDirty')} END;
@@ -606,10 +624,11 @@ class LibraryDatabase {
    * catalog changes; the files are not touched.
    */
   setDescriptions(ids, { caption = null, alt = null, author = null }) {
-    const q = this.db.prepare('UPDATE media SET caption = CASE WHEN ? IS NULL THEN caption ELSE NULLIF(?, \'\') END, alt_text = CASE WHEN ? IS NULL THEN alt_text ELSE NULLIF(?, \'\') END, credit = CASE WHEN ? IS NULL THEN credit ELSE NULLIF(?, \'\') END WHERE id = ?');
+    const q = this.db.prepare('UPDATE media SET caption = CASE WHEN ? IS NULL THEN caption ELSE NULLIF(?, \'\') END, alt_text = CASE WHEN ? IS NULL THEN alt_text ELSE NULLIF(?, \'\') END, credit = CASE WHEN ? IS NULL THEN credit ELSE NULLIF(?, \'\') END, edited_at = ? WHERE id = ?');
+    const now = Date.now();
     this.db.exec('BEGIN');
     try {
-      for (const id of ids) q.run(caption, caption, alt, alt, author, author, id);
+      for (const id of ids) q.run(caption, caption, alt, alt, author, author, now, id);
       this.db.exec('COMMIT');
     } catch (err) {
       this.db.exec('ROLLBACK');
@@ -624,7 +643,8 @@ class LibraryDatabase {
    */
   setMetaEdits(ids, patch) {
     const get = this.db.prepare('SELECT meta_edit FROM media WHERE id = ?');
-    const put = this.db.prepare('UPDATE media SET meta_edit = ? WHERE id = ?');
+    const put = this.db.prepare('UPDATE media SET meta_edit = ?, edited_at = ? WHERE id = ?');
+    const now = Date.now();
     this.db.exec('BEGIN');
     try {
       for (const id of ids) {
@@ -634,7 +654,7 @@ class LibraryDatabase {
           if (v === '' || (Array.isArray(v) && !v.length)) delete cur[k];
           else cur[k] = v;
         }
-        put.run(Object.keys(cur).length ? JSON.stringify(cur) : null, id);
+        put.run(Object.keys(cur).length ? JSON.stringify(cur) : null, now, id);
       }
       this.db.exec('COMMIT');
     } catch (err) {
@@ -650,14 +670,15 @@ class LibraryDatabase {
    */
   setAdjust(ids, patch) {
     const get = this.db.prepare('SELECT adjust FROM media WHERE id = ?');
-    const put = this.db.prepare('UPDATE media SET adjust = ? WHERE id = ?');
+    const put = this.db.prepare('UPDATE media SET adjust = ?, edited_at = ? WHERE id = ?');
+    const now = Date.now();
     this.db.exec('BEGIN');
     try {
       for (const id of ids) {
         let cur = {};
         if (patch) { try { cur = JSON.parse(get.get(id)?.adjust || '{}') || {}; } catch { cur = {}; } }
         for (const [k, v] of Object.entries(patch || {})) { if (v) cur[k] = v; else delete cur[k]; }
-        put.run(Object.keys(cur).length ? JSON.stringify(cur) : null, id);
+        put.run(Object.keys(cur).length ? JSON.stringify(cur) : null, now, id);
       }
       this.db.exec('COMMIT');
     } catch (err) {
@@ -669,16 +690,80 @@ class LibraryDatabase {
 
   /** Sets the person's mark (0 none · 1 great · 2 OK · 3 candidate to delete) on items; only the catalog changes. */
   setMark(ids, mark) {
-    const q = this.db.prepare('UPDATE media SET mark = ? WHERE id = ?');
+    const q = this.db.prepare('UPDATE media SET mark = ?, edited_at = ? WHERE id = ?');
+    const now = Date.now();
     this.db.exec('BEGIN');
     try {
-      for (const id of ids) q.run(mark, id);
+      for (const id of ids) q.run(mark, now, id);
       this.db.exec('COMMIT');
     } catch (err) {
       this.db.exec('ROLLBACK');
       throw err;
     }
     return this.listByIds(ids);
+  }
+
+  // ------------------------------------------------------------------ the reports of "Sync with the master"
+  /** Keeps a sync's report (and only the newest 60); returns its id. */
+  saveSyncReport({ at, master, source, totals, body }) {
+    const id = Number(this.db.prepare('INSERT INTO sync_reports(at, master, source, totals, body) VALUES (?, ?, ?, ?, ?)')
+      .run(at, master, source, JSON.stringify(totals), JSON.stringify(body)).lastInsertRowid);
+    this.db.prepare('DELETE FROM sync_reports WHERE id NOT IN (SELECT id FROM sync_reports ORDER BY id DESC LIMIT 60)').run();
+    return id;
+  }
+
+  /** The history of syncs, newest first (without each photo's lines). */
+  listSyncReports() {
+    return this.db.prepare('SELECT id, at, master, source, totals FROM sync_reports ORDER BY id DESC').all()
+      .map((r) => ({ id: r.id, at: r.at, master: r.master, source: r.source, totals: safeJson(r.totals) || {} }));
+  }
+
+  getSyncReport(id) {
+    const r = this.db.prepare('SELECT id, at, master, source, totals, body FROM sync_reports WHERE id = ?').get(id);
+    return r ? { id: r.id, at: r.at, master: r.master, source: r.source, totals: safeJson(r.totals) || {}, ...(safeJson(r.body) || { items: [] }) } : null;
+  }
+
+  // ------------------------------------------------------------------ editions (an editing conflict)
+  // Two folders edited the same photo differently and were brought together ("Sync with the master"): both
+  // editions are kept — one in use (the photo's own columns), the others beside it — until the person picks.
+
+  /** A photo's editions: { current: { at, from, data }, others: [{ at, from, data }] } (others empty: no conflict). */
+  editionsOf(id) {
+    const r = this.db.prepare('SELECT mark, caption, alt_text, credit, meta_edit, adjust, edited_at, editions FROM media WHERE id = ?').get(id);
+    if (!r) return null;
+    const kept = parseEditions(r.editions);
+    return { current: { at: r.edited_at || null, from: kept?.cur || '', data: editionData(r) }, others: kept?.list || [], settled: kept?.settled || [] };
+  }
+
+  /** Another edition becomes the one in use; the one that was in use takes its place among the others. */
+  useEdition(id, index) {
+    const e = this.editionsOf(id);
+    const pick = e?.others[index];
+    if (!pick) return this.listByIds([id]);
+    const list = e.others.slice();
+    list[index] = { at: e.current.at, from: e.current.from, data: e.current.data };
+    this.#putEdition(id, pick, { cur: pick.from || '', list, settled: e.settled });
+    return this.listByIds([id]);
+  }
+
+  /**
+   * The conflict is settled: only the edition in use stays. The ones not kept are remembered (by their content),
+   * so the next sync with the same folder does not bring them back.
+   */
+  dropEditions(id) {
+    const e = this.editionsOf(id);
+    if (!e) return [];
+    const { stamp } = require('./catalogMerge');
+    const settled = [...new Set([...e.settled, ...e.others.map((o) => stamp(o.data))])].slice(-50);
+    this.db.prepare('UPDATE media SET editions = ? WHERE id = ?').run(settled.length ? JSON.stringify({ cur: '', list: [], settled }) : null, id);
+    return this.listByIds([id]);
+  }
+
+  #putEdition(id, edition, kept) {
+    const d = edition.data || {};
+    this.db.prepare('UPDATE media SET mark = ?, caption = ?, alt_text = ?, credit = ?, meta_edit = ?, adjust = ?, edited_at = ?, editions = ? WHERE id = ?')
+      .run(Number(d.mark) || 0, d.caption || null, d.alt || null, d.credit || null, d.edit ? JSON.stringify(d.edit) : null, d.adjust ? JSON.stringify(d.adjust) : null,
+        edition.at || null, kept?.list?.length || kept?.settled?.length ? JSON.stringify(kept) : null, id);
   }
 
   /** Takes a folder off the list of folders opened before (or puts it back); its catalog is kept. */
@@ -863,6 +948,11 @@ class LibraryDatabase {
       this.db.exec('ROLLBACK');
       throw err;
     }
+  }
+
+  /** Every file of a collection with its hash, for its content index (contentIndexMainService). */
+  hashRows(rootId) {
+    return this.db.prepare('SELECT id, path, size, mtime, hash, hash_size, hash_mtime FROM media WHERE root_id = ?').all(rootId);
   }
 
   // ------------------------------------------------------------------ changes made by the app
@@ -1411,9 +1501,35 @@ class LibraryDatabase {
   }
 }
 
+function safeJson(text) { try { return JSON.parse(text); } catch { return null; } }
+
+/** The other editions kept with a photo, and those settled before (the `editions` column), or null. */
+function parseEditions(text) {
+  if (!text) return null;
+  try {
+    const v = JSON.parse(text);
+    if (!v || typeof v !== 'object') return null;
+    const list = Array.isArray(v.list) ? v.list.filter((e) => e && typeof e === 'object' && e.data && typeof e.data === 'object') : [];
+    const settled = Array.isArray(v.settled) ? v.settled.filter((x) => typeof x === 'string').slice(-50) : [];
+    return list.length || settled.length ? { cur: String(v.cur || ''), list, settled } : null;
+  } catch { return null; }
+}
+
+/** A photo's own data as an edition's: only what has a value (the same shape as in the folder's catalog). */
+function editionData(r) {
+  const o = {};
+  if (r.mark) o.mark = r.mark;
+  if (r.caption) o.caption = r.caption;
+  if (r.alt_text) o.alt = r.alt_text;
+  if (r.credit) o.credit = r.credit;
+  try { const e = r.meta_edit ? JSON.parse(r.meta_edit) : null; if (e) o.edit = e; } catch { /* damaged */ }
+  try { const a = r.adjust ? JSON.parse(r.adjust) : null; if (a) o.adjust = a; } catch { /* damaged */ }
+  return o;
+}
+
 // the metadata a person can write over the file's (catalog only), with their longest length
 // the basic adjustments, each a whole number from -100 to 100 (exposure: ±2 stops)
 const ADJUST_KEYS = ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'temperature', 'tint', 'vibrance', 'saturation', 'bw', 'bwRed', 'bwGreen', 'bwBlue', 'sharpness', 'texture', 'clarity', 'vignette'];
 const META_EDIT_KEYS = { headline: 300, authorTitle: 120, sublocation: 160, city: 120, state: 80, country: 80, instructions: 500, keywords: 60, analysis: 300 };
 
-module.exports = { ADJUST_KEYS, META_EDIT_KEYS, LibraryDatabase, LIST_KEYS, LIST_JSON, THUMB_VALID, THUMB_FAILED, scanTable, candidateWhere, candidatesSql, candidateArgs, focusOfBoxes };
+module.exports = { ADJUST_KEYS, META_EDIT_KEYS, parseEditions, editionData, LibraryDatabase, LIST_KEYS, LIST_JSON, THUMB_VALID, THUMB_FAILED, scanTable, candidateWhere, candidatesSql, candidateArgs, focusOfBoxes };

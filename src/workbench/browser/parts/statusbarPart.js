@@ -102,6 +102,16 @@ export class StatusbarPart {
       // the same button at every progress: one drawn anew could lose a click pressed just before the redraw
       this.stopPreviewsBtn ||= h('button.status-link', { onclick: () => this.thumbs.cancelPreviews() }, t('statusbar.stopPreviews')));
     }
+    // the content index (what each file is, for the syncs), when nothing more urgent is shown
+    const ix = thumbs.index;
+    if (ix && ix.pending > 0 && s.thumbPending <= 0 && library.state !== 'scanning') {
+      const why = ix.paused ? t('statusbar.index.paused') : ix.battery ? t('statusbar.index.battery') : '';
+      left.push(h('span.status-item.status-work.status-index', { title: t('statusbar.index.title') },
+        h(`span.status-icon${ix.running && !ix.paused ? '.spin' : ''}`, { html: icon(ix.paused ? 'pause' : 'refresh', 12) }),
+        [t('statusbar.index.progress', { done: formatNumber(ix.done), total: formatNumber(ix.total) }), why].filter(Boolean).join(' · ')),
+      this.indexBtn ||= h('button.status-link.status-index-toggle', { onclick: () => this.thumbs.setIndexPaused(!this.thumbs.index?.paused) }));
+      this.indexBtn.textContent = ix.paused ? t('statusbar.index.resume') : t('statusbar.index.pause');
+    }
     setChildren(this.left, left);
 
     // the right side changes with the selection only: not drawn again at every progress of the thumbnails

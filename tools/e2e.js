@@ -4018,6 +4018,255 @@ app.whenReady().then(async () => {
       await wait(2600);
       check(!(await js(`${S}.xmp.status.enabled`)) && fs.readFileSync(sideX, 'utf8').includes('file side'), 'xmp: turned off, nothing more is written to the sidecars');
     }
+
+    // ---- Sync with the master (1.112.0): another folder's photos copied into the master, in the same subfolders;
+    // what was made of them (an album, marks, descriptions, adjustments) merged into the master's catalog; a photo
+    // edited differently on both sides keeps both editions — a warning triangle, the most recent in use, the
+    // differences side by side
+    {
+      const SRC = fs.mkdtempSync(path.join(os.tmpdir(), 'lp-e2e-sync-'));
+      const root = await js(`${S}.library.root`);
+      await js(`(async () => { const s = ${S}; s.layout.openView('photos'); s.library.setFilter({ folder: '', recursive: true, year: 0, day: '', labelId: 0, mark: '', query: '', category: '', kind: 'all', noAlbum: false, conflict: false }); s.similar.setMode('all'); await new Promise((r) => setTimeout(r, 400)); return true; })()`);
+      const [A, B] = await js(`(() => { const s = ${S}, lib = s.library; return lib.items.filter((x) => x.kind === 1 && /^jpe?g$/i.test(x.ext) && x.thumb === 1 && !(x.mark || 0) && !x.cap && !x.alt && !x.by && !x.aj && !x.ed && !x.ev && !s.labels.of(x).ids.size && !s.similar.pairOf(x.id)).slice(0, 2).map((x) => ({ id: x.id, path: x.path, name: x.name })); })()`);
+      for (const x of [A, B]) x.rel = path.relative(root, x.path).split(path.sep).join('/');
+      // the master's own edition of A, made now
+      await js(`${S}.library.describe([${A.id}], { caption: 'from the master', adjust: { exposure: 10 } }).then(() => true)`);
+      fs.mkdirSync(path.join(SRC, 'Copia'), { recursive: true });
+      fs.mkdirSync(path.join(SRC, 'Novas', 'sub'), { recursive: true });
+      fs.copyFileSync(A.path, path.join(SRC, 'Copia', 'a.jpg'));
+      fs.copyFileSync(B.path, path.join(SRC, 'Copia', 'b.jpg'));
+      fs.writeFileSync(path.join(SRC, 'Novas', 'sub', 'extra.jpg'), Buffer.concat([fs.readFileSync(A.path), Buffer.from('LIONPHOTOS-E2E-SYNC')]));
+      const now = Date.now();
+      fs.mkdirSync(path.join(SRC, '.lionphotos'));
+      fs.writeFileSync(path.join(SRC, '.lionphotos', 'catalog.json'), JSON.stringify({
+        format: 1, updatedAt: now, rev: 1,
+        labels: [{ uid: 'e2esyncalbum0001', type: 'album', name: 'E2E sync album', parent: null, notes: null, created: now, info: null, cover: null }],
+        links: [['e2esyncalbum0001', 'file', 'Copia/b.jpg'], ['e2esyncalbum0001', 'file', 'Novas/sub/extra.jpg']],
+        items: {
+          'Copia/a.jpg': { caption: 'from the laptop', adjust: { exposure: 40 }, at: now + 3600000 },
+          'Copia/b.jpg': { mark: 2, at: now },
+          'Novas/sub/extra.jpg': { mark: 1, caption: 'new one', at: now },
+        },
+      }));
+      const an = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        s.sync.set({ master: s.library.root, source: ${JSON.stringify(SRC)}, exact: false });
+        // the other folder has no content index yet: its card says so, and the analysis makes its place
+        s.layout.openView('sync'); await s.sync.loadIndexState(); await wait(300);
+        const missingBefore = [...document.querySelectorAll('.view-sync .bk-slot .sy-index-missing')].map((x) => x.closest('.bk-slot').classList.contains('sy-source') ? 'source' : 'master').join();
+        await s.sync.analyze();
+        await wait(300);
+        const missingAfter = document.querySelectorAll('.view-sync .bk-slot .sy-index-missing').length;
+        const r = s.sync.result;
+        if (!r) return { err: s.sync.error };
+        s.layout.openView('sync'); await wait(500);
+        const v = document.querySelector('.view-sync');
+        return { copy: r.copy.count, files: r.copy.files.map((f) => f.rel), freshFolders: r.copy.freshFolders, sub: v.querySelector('.sy-copy .bk-tile-sub')?.textContent, already: r.already.count, elsewhere: r.already.elsewhere,
+          conflicts: r.catalog.conflicts, fields: r.catalog.conflictList[0]?.fields.join(), newer: r.catalog.conflictList[0]?.newer, brought: r.catalog.adopted + r.catalog.merged, labelsNew: r.catalog.labelsNew,
+          masterOpen: r.masterOpen, pending: s.sync.pending, session: r.session,
+          tab: [...document.querySelectorAll('.tool-tab')].some((x) => /Sync with the master/.test(x.textContent)),
+          tiles: v.querySelectorAll('.sy-tile').length, counts: [...v.querySelectorAll('.sy-tile .bk-tile-count')].map((x) => x.textContent).join(), go: v.querySelector('.sy-sim')?.disabled === false && !v.querySelector('.sy-go'),
+          missingBefore, missingAfter,
+          route: [...v.querySelectorAll('.sy-list .sy-route .bk-group-name')].map((x) => x.textContent).join(' → '), routeNew: !!v.querySelector('.sy-list .sy-route .sy-tag-new'),
+          order: [...v.querySelectorAll('.bk-slots .bk-slot')].map((x) => x.classList.contains('sy-source') ? 'source' : 'master').join('>'),
+          slotName: v.querySelector('.bk-slot.sy-source .bk-slot-name')?.textContent,
+          folders: [...v.querySelectorAll('.bk-slot .sy-folder')].map((x) => [x.querySelector('.sy-folder-name')?.textContent, !!x.querySelector('.sy-folder-icon svg'), x.querySelector('.sy-folder-kind')?.textContent].join('|')).join(';'),
+          rows: v.querySelectorAll('.sy-list .bk-row').length }; })()`);
+      check(an.copy === 1 && an.files?.join() === 'Novas/sub/extra.jpg' && an.freshFolders === 1 && an.sub === 'into 1 folder · 1 of them new' && an.already === 2 && an.elsewhere === 2 && an.conflicts === 1 && an.fields === 'caption,adjust' && an.newer === 'source'
+        && an.brought === 2 && an.labelsNew === 1 && an.masterOpen && an.pending && an.tab && an.tiles === 4 && an.counts === '1,2,2,1' && an.go && an.rows === 1 && an.order === 'source>master' && an.slotName === 'Selected folder' && an.folders === `${path.basename(SRC)}|true|This computer;${path.basename(root)}|true|This computer` && an.missingBefore.split(',').includes('source') && an.missingAfter === 0 && an.route === `${path.basename(SRC)} › Novas › sub → ${path.basename(root)} › Novas › sub` && an.routeNew,
+        'Sync with the master, analysed (only reads): the photo the master lacks (to its own subfolders), the ones it has elsewhere, the edits and the album to bring, and the photo edited differently on both sides', JSON.stringify(an));
+      // first a simulation (1.115.0): the report of what the sync will do, kept in the history, with nothing copied or
+      // written; the photos the master keeps in other folders are recognised by their content; then "Sync for real"
+      const simu = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        s.layout.openView('sync'); await wait(200);
+        document.querySelector('.view-sync .sy-sim')?.click();
+        for (let i = 0; i < 80 && !(s.sync.report && s.sync.report.simulated); i++) await wait(100);
+        await wait(300);
+        const card = document.querySelector('.view-sync .sy-report'), r = s.sync.report;
+        const text = (rel) => [...(card?.querySelector('.sy-rep-row[data-rel="' + rel + '"]')?.querySelectorAll('.sy-rep-changes li') || [])].map((x) => x.textContent).join(' | ');
+        return { sim: !!r?.simulated, title: card?.querySelector('.pc-title')?.textContent, note: !!card?.querySelector('.sy-sim-note'), go: !!card?.querySelector('.sy-sim-go') && !!document.querySelector('.view-sync .sy-run .sy-go'),
+          totals: r?.totals, fresh: text('Novas/sub/extra.jpg'), a: text(${JSON.stringify(A.rel)}), b: text(${JSON.stringify(B.rel)}),
+          freshThumb: !!card?.querySelector('.sy-rep-row[data-rel="Novas/sub/extra.jpg"] .sy-rep-thumb'), tag: card?.querySelector('.sy-rep-row .bk-tags')?.textContent,
+          history: s.sync.history.length, histSim: !!document.querySelector('.view-sync .sy-history-sim'), pending: s.sync.pending, canRun: s.sync.canRunAfterSimulation }; })()`);
+      check(simu.sim && simu.title === 'Simulation of the sync' && simu.note && simu.go && simu.totals?.copied === 1 && simu.totals.synced === 2 && simu.totals.conflicts === 1 && simu.totals.simulated === 1
+        && /Will be copied to “Novas\/sub”/.test(simu.fresh) && /Mark: Great/.test(simu.fresh) && simu.tag === 'Goes to the master'
+        && /In the other folder at “Copia\/a\.jpg”/.test(simu.a) && /Editing conflict in .*both editions will be kept/.test(simu.a) && /In the other folder at “Copia\/b\.jpg”/.test(simu.b) && /Mark: OK/.test(simu.b)
+        && simu.history === 1 && simu.histSim && simu.pending && simu.canRun && !fs.existsSync(path.join(root, 'Novas', 'sub', 'extra.jpg')),
+        'Sync with the master, simulated first: the report of what it will do (copies, edits, conflicts, photos the master keeps in other folders found by content), nothing copied, then "Sync for real"', JSON.stringify(simu));
+      const run = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const v = await s.host.ops.prepare('syncMaster', { session: ${JSON.stringify(an.session)} });
+        const bad = await s.host.ops.commit(v.id, 'ZZZ');
+        s.sync.syncing = { session: ${JSON.stringify(an.session)}, done: 0, failed: 0, total: v.count, bytesDone: 0, bytesTotal: v.bytes, masterOpen: true };
+        const r = await s.host.ops.commit(v.id, v.code);
+        for (let i = 0; i < 300 && !s.sync.last; i++) await wait(100);
+        for (let i = 0; i < 100 && s.library.byId.get(${A.id})?.ev !== 1; i++) await wait(100);
+        await wait(800);
+        return { title: v.title, count: v.count, wrong: bad.ok === false, ok: r.ok, last: s.sync.last }; })()`);
+      const copied = path.join(root, 'Novas', 'sub', 'extra.jpg');
+      check(run.wrong && run.ok && run.count === 1 && /Sync with the master/.test(run.title) && fs.existsSync(copied) && fs.readFileSync(copied).equals(fs.readFileSync(path.join(SRC, 'Novas', 'sub', 'extra.jpg')))
+        && fs.existsSync(path.join(SRC, 'Novas', 'sub', 'extra.jpg')) && run.last?.copied === 1 && run.last.failed === 0 && run.last.conflicts === 1 && run.last.adopted + run.last.merged === 2 && run.last.labelsNew === 1,
+        'Sync with the master, run with the typed code: the missing photo is copied into the same subfolders (checked, the original left where it is), then the catalogs are merged', JSON.stringify(run));
+      // the report of the sync (1.113.0): on the page when it ends and kept in the history — a chart of the photos new in
+      // the master and of the ones it already had that got something, then each photo with a small thumbnail and all
+      // it got; a click shows it large, with the way to its editing
+      const rep = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        s.layout.openView('sync');
+        for (let i = 0; i < 80 && !document.querySelector('.view-sync .sy-report'); i++) await wait(100);
+        // the merged catalog read back by the open collection (the photo with two editions flagged): may take a while
+        for (let i = 0; i < 300 && s.library.byId.get(${A.id})?.ev !== 1; i++) await wait(100);
+        await wait(400);
+        const v = document.querySelector('.view-sync'), card = v.querySelector('.sy-report'), r = s.sync.report;
+        if (!card || !r) return { err: 'no report', last: s.sync.last };
+        const row = (rel) => card.querySelector('.sy-rep-row[data-rel="' + rel + '"]');
+        const text = (el) => (el ? [...el.querySelectorAll('.sy-rep-changes li')].map((x) => x.textContent).join(' | ') : null);
+        const fresh = row('Novas/sub/extra.jpg'), ra = row(${JSON.stringify(A.rel)}), rb = row(${JSON.stringify(B.rel)});
+        const res = { totals: r.totals, id: r.id, saved: (await s.host.sync.history()).map((x) => [x.id, x.totals.copied, x.totals.synced, x.totals.conflicts].join()).join(';'),
+          title: card.querySelector('.pc-title')?.textContent, chart: [...card.querySelectorAll('.sy-nest .sy-nest-n')].map((x) => x.textContent).join(), circles: card.querySelectorAll('.sy-nest circle.sy-nest-c').length,
+          labels: [...card.querySelectorAll('.sy-nest .sy-nest-l')].map((x) => x.textContent).join('|'), nestTotal: card.querySelector('.sy-nest .sy-nest-total')?.textContent,
+          petals: [...card.querySelectorAll('.sy-wheel .sy-petal:not(.is-empty)')].map((g) => g.dataset.kind + ':' + g.querySelector('.sy-petal-n').textContent).sort().join(),
+          rows: card.querySelectorAll('.sy-rep-row').length, segs: [...card.querySelectorAll('.sy-rep-seg')].map((x) => x.textContent).join('|'),
+          fresh: text(fresh), freshTags: fresh?.querySelector('.bk-tags')?.textContent, freshName: fresh?.querySelector('.sy-rep-name')?.textContent, freshFolder: fresh?.querySelector('.sy-rep-folder')?.textContent,
+          a: text(ra), aTags: ra?.querySelector('.bk-tags')?.textContent, diff: !!ra?.querySelector('.sy-rep-diff'), b: text(rb), bTags: rb?.querySelector('.bk-tags')?.textContent,
+          created: [...card.querySelectorAll('.sy-rep-labels .bk-tag')].map((x) => x.textContent).join(), see: !!card.querySelector('.sy-conflict-note .sy-see'),
+          history: v.querySelectorAll('.sy-history-row').length, historyRow: v.querySelector('.sy-history-row .sy-history-counts')?.textContent };
+        // the thumbnails: small, the photo's own
+        const img = fresh?.querySelector('.sy-rep-thumb img');
+        for (let i = 0; i < 60 && !card.isConnected; i++) await wait(50);
+        res.thumbs = [...document.querySelectorAll('.view-sync .sy-rep-thumb')].length; res.thumbSize = ra?.querySelector('.sy-rep-thumb')?.getBoundingClientRect().width;
+        res.thumbA = (ra?.querySelector('.sy-rep-thumb img')?.getAttribute('src') || '').startsWith('lionthumb://t/${A.id}?');
+        // a petal of the wheel filters the list (again: all)
+        document.querySelector('.view-sync .sy-wheel .sy-petal[data-kind="mark"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(250);
+        res.byMark = [...document.querySelectorAll('.view-sync .sy-rep-row')].map((x) => x.dataset.rel).join(); res.markOn = !!document.querySelector('.view-sync .sy-petal.is-on[data-kind="mark"]') && !!document.querySelector('.view-sync .sy-wheel-note');
+        document.querySelector('.view-sync .sy-wheel-all')?.click(); await wait(250);
+        res.allAgain = document.querySelectorAll('.view-sync .sy-rep-row').length;
+        res.calendar = document.querySelectorAll('.view-sync .sy-cal-grid td:not(.is-empty)').length; res.calendarSum = [...document.querySelectorAll('.view-sync .sy-cal-grid td:not(.is-empty)')].reduce((a, x) => a + Number(x.textContent), 0);
+        res.map = [...document.querySelectorAll('.view-sync .sy-map-row')].map((x) => !!x.querySelector('.sy-map-station') + '/' + !!x.querySelector('.sy-map-ring')).join(); res.scales = !!document.querySelector('.view-sync .sy-scales');
+        // only the conflicts, then all again
+        [...document.querySelectorAll('.view-sync .sy-rep-seg')][3]?.click(); await wait(200);
+        res.onlyConflicts = [...document.querySelectorAll('.view-sync .sy-rep-row')].map((x) => x.dataset.rel).join();
+        [...document.querySelectorAll('.view-sync .sy-rep-seg')][1]?.click(); await wait(200);
+        res.onlyNew = [...document.querySelectorAll('.view-sync .sy-rep-row')].map((x) => x.dataset.rel).join();
+        [...document.querySelectorAll('.view-sync .sy-rep-seg')][0]?.click(); await wait(200);
+        // a click on the thumbnail: the photo large, in the viewer (which has Edit), the others of the report beside it
+        document.querySelector('.view-sync .sy-rep-row[data-rel="Novas/sub/extra.jpg"] .sy-rep-thumb')?.click(); await wait(600);
+        res.viewer = s.viewer.isOpen && s.viewer.current?.name === 'extra.jpg'; res.viewerList = document.querySelector('.viewer')?.textContent.includes('/ 3');
+        res.edit = [...document.querySelectorAll('.viewer button')].some((b) => /Edit/.test(b.textContent));
+        s.viewer.close(); await wait(300);
+        // closed, and opened again from the history
+        document.querySelector('.view-sync .sy-rep-close')?.click(); await wait(200);
+        res.closed = !document.querySelector('.view-sync .sy-report') && !!document.querySelector('.view-sync .sy-history-row');
+        document.querySelector('.view-sync .sy-history-row')?.click();
+        for (let i = 0; i < 40 && !document.querySelector('.view-sync .sy-report'); i++) await wait(100);
+        res.reopened = document.querySelector('.view-sync .sy-report')?.dataset.report === String(r.id) && document.querySelectorAll('.view-sync .sy-rep-row').length;
+        return res; })()`);
+      check(!rep.err && rep.totals?.copied === 1 && rep.totals.synced === 2 && rep.totals.conflicts === 1 && rep.totals.failed === 0 && rep.saved === `${rep.id},1,2,1;${simu.reportId ?? rep.id - 1},1,2,1`
+        && rep.title === 'Sync report' && rep.chart === '1,1,1' && rep.circles === 4 && rep.labels === 'new, copied to the master|synced, no conflict|with an editing conflict' && rep.nestTotal === '3 in the other folder' && rep.history === 2 && /1 new · 2 synced.*1 conflict/.test(rep.historyRow || ''),
+        'the report of a sync, on the page when it ends and kept in the history: the photos of the other folder as nested circles (new in the master / synced / with a conflict)', JSON.stringify(rep));
+      check(rep.rows === 3 && rep.segs === 'All3|New1|Synced2|Conflicts1' && rep.freshName === 'extra.jpg' && rep.freshFolder === 'Novas/sub' && rep.freshTags === 'New in the master'
+        && /Copied to “Novas\/sub”/.test(rep.fresh || '') && /Mark: Great/.test(rep.fresh) && /Photo description: new one/.test(rep.fresh) && /Album: E2E sync album/.test(rep.fresh)
+        && rep.aTags === 'SyncedEditing conflict' && /Editing conflict in Photo description, Adjustments: both editions kept/.test(rep.a || '') && rep.diff && rep.see
+        && rep.bTags === 'Synced' && /Mark: OK/.test(rep.b || '') && /Album: E2E sync album/.test(rep.b) && rep.created === 'E2E sync album'
+        && rep.petals === 'album:2,mark:2,text:1' && rep.byMark === `Novas/sub/extra.jpg,${B.rel}` && rep.markOn && rep.allAgain === 3 && rep.calendar >= 1 && rep.calendarSum === 1 && rep.map === 'true/true,true/true' && !rep.scales,
+        'the report lists each photo with its file name and folder and all it got; a wheel of what they got filters the list; a calendar of when the new photos were taken; the history as a line map', JSON.stringify(rep));
+      check(rep.thumbs === 3 && rep.thumbSize <= 72 && rep.thumbA && rep.onlyConflicts === A.rel && rep.onlyNew === 'Novas/sub/extra.jpg' && rep.viewer && rep.viewerList && rep.edit && rep.closed && rep.reopened === 3,
+        'in the report each photo has a small thumbnail; a click shows it large in the viewer, with Edit; the list filters by new, synced and conflicts; a report closed opens again from the history', JSON.stringify(rep));
+      const got = await js(`(async () => { const s = ${S}, lib = s.library, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const a = lib.byId.get(${A.id}), b = lib.byId.get(${B.id});
+        const extra = lib.items.find((x) => x.name === 'extra.jpg');
+        const album = s.labels.ofType('album').find((l) => l.name === 'E2E sync album');
+        const ed = await lib.editionsOf(${A.id});
+        const res = { a: { ev: a.ev, cap: a.cap, exposure: a.aj ? JSON.parse(a.aj).exposure : null }, b: b.mark, extra: extra ? { folder: extra.folder, mark: extra.mark, cap: extra.cap } : null,
+          album: !!album && !!extra && s.labels.of(extra).ids.has(album.id) && s.labels.of(b).ids.has(album.id) && !s.labels.of(a).ids.has(album.id),
+          other: ed.others.map((o) => [o.from, o.data.caption, o.data.adjust?.exposure].join('/')).join(), inUse: ed.current.from, count: lib.conflictCount() };
+        // in Photos: the filter, the triangle on the thumbnail, the editions side by side
+        lib.setFilter({ conflict: true }); s.layout.openView('photos'); await wait(800);
+        res.shown = lib.view().map((x) => x.id).join() === String(${A.id});
+        res.chip = [...document.querySelectorAll('.view-photos .filter-chip')].some((c) => /Editing conflicts/.test(c.textContent));
+        const badge = document.querySelector('.view-photos .tile .tile-conflict');
+        res.badge = !!badge;
+        badge?.click();
+        let dlg = null; for (let i = 0; i < 40 && !(dlg = document.querySelector('.editions-dialog')); i++) await wait(100);
+        res.cols = dlg?.querySelectorAll('.ed-col').length; res.current = dlg?.querySelector('.ed-col.is-current .ed-from')?.textContent;
+        res.fields = dlg ? [...dlg.querySelectorAll('.ed-row:not(.ed-row-head) .ed-field')].map((x) => x.textContent).join('|') : '';
+        res.values = dlg ? [...dlg.querySelectorAll('.ed-row:not(.ed-row-head)')].map((r) => [...r.querySelectorAll('.ed-value')].map((x) => x.textContent).join('~')).join('|') : '';
+        res.pics = dlg?.querySelectorAll('.ed-pic').length;
+        dlg?.querySelector('.ed-use')?.click(); await wait(700);
+        res.swapped = lib.byId.get(${A.id}).cap; res.stillOpen = !!document.querySelector('.editions-dialog .ed-col.is-current');
+        res.currentAfter = document.querySelector('.editions-dialog .ed-col.is-current .ed-from')?.textContent;
+        const settle = document.querySelector('.editions-dialog .ed-settle');
+        settle?.click(); await wait(150); res.armed = !!settle?.classList.contains('is-armed') && lib.byId.get(${A.id}).ev === 1;
+        settle?.click(); await wait(700);
+        res.settled = { ev: lib.byId.get(${A.id}).ev, open: !!document.querySelector('.editions-dialog'), cap: lib.byId.get(${A.id}).cap, shown: lib.view().length };
+        lib.setFilter({ conflict: false });
+        s.layout.openView('sync'); await wait(400);
+        // the report keeps telling of the conflict, without the ways to what is already settled
+        res.last = !!document.querySelector('.view-sync .sy-report .sy-conflict-note') && !document.querySelector('.view-sync .sy-report .sy-see') && !document.querySelector('.view-sync .sy-report .sy-rep-diff');
+        return res; })()`);
+      check(got.a.ev === 1 && got.a.cap === 'from the laptop' && got.a.exposure === 40 && got.inUse === path.basename(SRC) && got.other === `${path.basename(root)}/from the master/10` && got.count === 1
+        && got.b === 2 && got.extra?.mark === 1 && got.extra.cap === 'new one' && got.extra.folder === path.join('Novas', 'sub') && got.album,
+        'Sync with the master, merged: the new photo comes with its mark and description, the album with its photos, a mark where the master had none; the photo edited on both sides shows the most recent edition and keeps the master\'s beside it', JSON.stringify(got));
+      check(got.shown && got.chip && got.badge && got.cols === 2 && got.pics === 2 && got.current === `From “${path.basename(SRC)}”` && got.fields === 'Adjustments · Exposure|Photo description' && got.values === '+40~+10|from the laptop~from the master'
+        && got.swapped === 'from the master' && got.stillOpen && got.currentAfter === `From “${path.basename(root)}”` && got.armed && got.settled.ev === 0 && !got.settled.open && got.settled.cap === 'from the master' && got.settled.shown === 0 && got.last,
+        'an editing conflict: a filter and a warning triangle in Photos; the editions side by side with only what differs; the other one can be used; settling it (asked twice) leaves one edition', JSON.stringify(got));
+      // synced again: nothing to copy, and the conflict that was settled does not come back
+      const again = await js(`(async () => { const s = ${S}; await s.sync.analyze(); const r = s.sync.result; return r ? { copy: r.copy.count, already: r.already.count, conflicts: r.catalog.conflicts, brought: r.catalog.adopted + r.catalog.merged, labelsNew: r.catalog.labelsNew, settled: r.catalog.settled, pending: s.sync.pending, fromIndex: r.stats.fromIndex, quickRead: r.stats.quickRead, index: await s.host.contentIndex.status() } : { err: s.sync.error }; })()`);
+      const indexDir = path.join(root, '.lionphotos', 'index');
+      again.indexFiles = fs.existsSync(indexDir) ? fs.readdirSync(indexDir) : [];
+      check(again.copy === 0 && again.already === 3 && again.conflicts === 0 && again.brought === 0 && again.labelsNew === 0 && again.settled === 1 && again.pending === false,
+        'Sync with the master, again: nothing left to bring, and the conflict already settled is not raised again', JSON.stringify(again));
+      // the content index (1.116.0): what the first analysis worked out is kept in the master's own folder
+      // (.lionphotos/index, this computer's journal); the next analysis takes it from there instead of reading
+      check(again.indexFiles.some((n) => n.endsWith('.jsonl')) && again.fromIndex > 0 && again.index?.total > 0 && again.index.writable !== false,
+        'the content index: kept in the collection\'s folder (one journal per computer), and a second analysis reads from it instead of the photos', JSON.stringify(again));
+      // "Redo the indexing" (1.118.0): the other folder's index lost half way (here: all of it) is made again, file by file
+      fs.rmSync(path.join(SRC, '.lionphotos', 'index'), { recursive: true, force: true });
+      const redo = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        s.layout.openView('sync'); await wait(200);
+        const btn = document.querySelector('.view-sync .sy-reindex');
+        const res = { button: btn?.textContent, enabled: btn ? !btn.disabled : false };
+        btn?.click();
+        for (let i = 0; i < 300 && !s.sync.reindexing; i++) await wait(20);
+        for (let i = 0; i < 600 && s.sync.reindexing; i++) await wait(100);
+        await wait(300);
+        res.done = !s.sync.reindexing; res.result = s.sync.result;
+        return res; })()`);
+      const { FolderIndex } = require('../src/platform/library/node/folderIndex');
+      const srcIndex = new FolderIndex(SRC, { machine: 'e2e-check' }).load();
+      redo.entries = srcIndex.size;
+      redo.has = ['Copia/a.jpg', 'Copia/b.jpg', 'Novas/sub/extra.jpg'].every((rel) => { const st = fs.statSync(path.join(SRC, rel)); const e = srcIndex.lookup(rel, st.size, Math.round(st.mtimeMs)); return e?.fresh && /^[0-9a-f]{64}$/.test(e.h || ''); });
+      check(redo.button === 'Redo the indexing' && redo.enabled && redo.done && redo.has && redo.entries === 3 && redo.result === null,
+        '"Redo the indexing": a folder whose index was lost gets it back (every file with its full hash), the analysis is asked again', JSON.stringify(redo));
+      // paused (1.120.0): stopped now and kept — the page offers to continue it, even after the app (or the computer)
+      // was turned off; continuing finishes it, and nothing is left to continue
+      const pause = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        s.layout.openView('sync'); await wait(100);
+        const running = s.host.contentIndex.rebuild([${JSON.stringify(SRC)}]);
+        await s.host.contentIndex.pauseRebuild();
+        await running.catch(() => null);
+        const state = await s.host.contentIndex.rebuildState();
+        await s.sync.forgetReindex(); s.sync.reindexPaused = null;
+        return { state }; })()`);
+      // a pause kept from an earlier session (as if the computer had been turned off): the page offers to continue
+      const resume = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const running = s.host.contentIndex.rebuild([${JSON.stringify(SRC)}]);
+        await s.host.contentIndex.pauseRebuild(); await running.catch(() => null);
+        s.sync.reindexPaused = await s.host.contentIndex.rebuildState(); s.layout.openView('sync'); s.sync.set({}); await wait(300);
+        const banner = document.querySelector('.view-sync .sy-reindexing.is-paused');
+        const res = { banner: !!banner, title: banner?.querySelector('strong')?.textContent, buttons: [...(banner?.querySelectorAll('button') || [])].map((b) => b.textContent).join('|') };
+        banner?.querySelector('.sy-reindex-resume')?.click();
+        for (let i = 0; i < 40 && !s.sync.reindexing; i++) await wait(25);
+        for (let i = 0; i < 600 && s.sync.reindexing; i++) await wait(100);
+        await wait(300);
+        res.after = await s.host.contentIndex.rebuildState(); res.bannerAfter = !!document.querySelector('.view-sync .sy-reindexing.is-paused');
+        return res; })()`);
+      check(pause.state?.paused === true && pause.state.left?.length === 1 && resume.banner && /^Indexing paused in/.test(resume.title || '') && resume.buttons === 'Continue|Discard' && resume.after === null && !resume.bannerAfter,
+        'redoing the indexing can be paused and continued later (the pause is kept, as after turning the computer off)', JSON.stringify({ pause, resume }));
+      // as it was
+      await js(`(async () => { const s = ${S}; const album = s.labels.ofType('album').find((l) => l.name === 'E2E sync album'); if (album) await s.labels.remove(album.id);
+        await s.library.describe([${A.id}], { caption: '', adjust: null }); await s.library.setMark([${B.id}], 0); s.sync.set({ source: '' }); s.layout.openView('photos'); return true; })()`);
+      fs.rmSync(path.join(root, 'Novas'), { recursive: true, force: true });
+      fs.rmSync(SRC, { recursive: true, force: true });
+      await js(`${S}.library.scan().then(() => true)`);
+    }
   } catch (err) {
     console.error(err);
     failures++;

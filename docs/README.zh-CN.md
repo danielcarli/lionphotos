@@ -28,7 +28,7 @@ LionPhotos 直接打开照片和视频所在的文件夹（本机磁盘、外置
 
 **无需导入** · **数据不出本机** · **10 万张照片如 100 张般流畅** · **免费开源**
 
-![版本 1.111.0](https://img.shields.io/badge/version-1.111.0-161214)
+![版本 1.120.0](https://img.shields.io/badge/version-1.120.0-161214)
 ![状态：Beta 测试](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![许可证：MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![平台：Windows、macOS、Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -188,6 +188,7 @@ LionPhotos 处于 **Beta** 阶段。这意味着：
 | **相似照片** | 按天将实际上是同一张图的照片（连拍、同一姿势拍了几次）根据缩略图在本机分组，并建议保留最清晰、曝光最好的一张。单击可切换每张照片保留或送出；其余的一起送入待删区，RAW 和 JPG 算作一张。三个级别：几乎相同、相似、同一场景。 也可以从“照片”栏中“仅显示不在相册中的照片”旁边使用：针对显示的照片（文件夹、年份、相册），跨越多天分组。 |
 | **按照片内容搜索** | 输入“海滩”“狗”“生日派对”或“日落”，就能找到拍到这些的照片，无论文件名是什么。一个小模型（TinyCLIP，MIT）在分析“照片里有什么”时，于本机用处理器读取每张缩略图，并与 605 种场景、活动、物品和地点比对，这些名称涵盖应用的十种语言。信息面板显示照片里有什么；点击名称即可按它搜索。不下载也不发送任何内容。 |
 | **备份** | 按内容比较主文件夹和备份文件夹；把缺少的内容经校验后复制到相同的子文件夹或日期文件夹中。 |
+| **与主文件夹同步** | 工具 › *与主文件夹同步*（`Ctrl+Shift+M`）：选择主文件夹和另一个文件夹。主文件夹缺少的照片（按内容比较）会按原来的文件夹和子文件夹复制进去，每个副本都经过核对，不替换也不删除任何文件。在 LionPhotos 中对它们所做的一切——相册、人物、标签、标记、说明、调整——会加入主文件夹的目录。两边编辑不同的照片是**编辑冲突**：两个版本都保留，使用最新的；缩略图上的警告三角会并排打开它们，只显示差异，可以改用另一个或只留一个。 |
 | **转换** | HEIC/HEIF → 全分辨率 JPG 或 PNG，保留 EXIF 和色彩配置文件，保存在原文件旁边。 |
 | **格式** | 照片：JPEG、PNG、GIF、WebP、AVIF、BMP、HEIC/HEIF、TIFF、PSD/PSB、相机 RAW（CR3、CR2、NEF、NRW、ARW、SR2、ORF、RW2、RAF、SRW、PEF、DNG、3FR、IIQ、ERF、RWL）。视频：MP4、MOV、M4V、3GP、WebM、MKV、MTS/M2TS、AVI。 |
 | **10 种语言** | English、Português (Brasil)、Português (Portugal)、Español、Français、Deutsch、Italiano、简体中文、日本語、한국어 — 跟随系统，可在状态栏切换。 |
@@ -321,7 +322,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## 更新日志
 
-参见 [CHANGELOG.md](../CHANGELOG.md)（英文）— 当前版本：**1.111.0**。
+参见 [CHANGELOG.md](../CHANGELOG.md)（英文）— 当前版本：**1.120.0**。
 
 ## 致谢
 

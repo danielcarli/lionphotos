@@ -28,7 +28,7 @@ LionPhotos öffnet die Ordner, in denen Ihre Fotos und Videos schon liegen (Ihre
 
 **Kein Import** · **Nichts verlässt Ihren Computer** · **100.000 Fotos scrollen wie 100** · **Kostenlos und Open Source**
 
-![Version 1.111.0](https://img.shields.io/badge/version-1.111.0-161214)
+![Version 1.120.0](https://img.shields.io/badge/version-1.120.0-161214)
 ![Status: Betatest](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Lizenz: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plattformen: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -188,6 +188,7 @@ LionPhotos ist in der **Beta**. Das bedeutet:
 | **Ähnliche Fotos** | Für jeden Tag werden Aufnahmen, die praktisch dasselbe Bild sind (eine Serie, dieselbe Pose mehrmals), anhand der Vorschaubilder auf dem Computer gruppiert; die schärfste und am besten belichtete wird zum Behalten vorgeschlagen. Ein Klick behält oder verwirft jedes Foto; die anderen gehen zusammen in den Limbo, RAW und JPG als eines. Drei Stufen: fast gleich, ähnlich, gleiche Szene. Auch über die Leiste von Fotos, neben *Nur Fotos ohne Album*: die angezeigten Fotos — ein Ordner, ein Jahr, ein Album — über mehrere Tage. |
 | **Suche nach dem, was das Foto zeigt** | *Strand*, *Hund*, *Geburtstagsfeier* oder *Sonnenuntergang* eingeben und die Fotos finden, die es zeigen, egal wie sie heißen. Ein kleines Modell (TinyCLIP, MIT) liest jedes Vorschaubild auf dem Computer, mit dem Prozessor, während „was die Fotos zeigen“ analysiert wird, und vergleicht es mit 605 Arten von Szenen, Ereignissen, Gegenständen und Orten, benannt in den zehn Sprachen der App. Das Infofeld zeigt, was ein Foto zeigt; jeder Name sucht danach. Nichts wird heruntergeladen oder gesendet. |
 | **Sicherung** | Haupt- und Sicherungsordner nach Inhalt verglichen; geprüfte Kopien des Fehlenden, in dieselben Unterordner oder in Datumsordner. |
+| **Mit dem Hauptordner abgleichen** | Werkzeuge › *Mit dem Hauptordner abgleichen* (`Ctrl+Shift+M`): Hauptordner und einen weiteren Ordner wählen. Die Fotos, die dem Hauptordner fehlen (nach Inhalt verglichen), werden dorthin kopiert, in dieselben Ordner und Unterordner, jede Kopie geprüft, keine Datei ersetzt oder gelöscht. Was in LionPhotos daraus gemacht wurde – Alben, Personen, Etiketten, Markierungen, Beschreibungen, Anpassungen – kommt zum Katalog des Hauptordners hinzu. Ein auf beiden Seiten unterschiedlich bearbeitetes Foto ist ein **Bearbeitungskonflikt**: Beide Bearbeitungen bleiben erhalten, die neueste wird verwendet; ein Warndreieck auf der Miniatur öffnet sie nebeneinander, nur mit den Unterschieden, um die andere zu verwenden oder bei einer zu bleiben. |
 | **Umwandeln** | HEIC/HEIF → JPG oder PNG in voller Auflösung, EXIF und Farbprofil bleiben erhalten, neben dem Original. |
 | **Formate** | Fotos: JPEG, PNG, GIF, WebP, AVIF, BMP, HEIC/HEIF, TIFF, PSD/PSB, Kamera-RAW (CR3, CR2, NEF, NRW, ARW, SR2, ORF, RW2, RAF, SRW, PEF, DNG, 3FR, IIQ, ERF, RWL). Videos: MP4, MOV, M4V, 3GP, WebM, MKV, MTS/M2TS, AVI. |
 | **10 Sprachen** | English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, 简体中文, 日本語, 한국어 – vom System übernommen, in der Statusleiste umschaltbar. |
@@ -321,7 +322,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\fotos-kopie"; npm run test:e2e
 
 ## Änderungsprotokoll
 
-Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **1.111.0**.
+Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **1.120.0**.
 
 ## Mitwirkende
 

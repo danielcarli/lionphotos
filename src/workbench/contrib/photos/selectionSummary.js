@@ -17,6 +17,7 @@ import { showLabelsDialog } from '../labels/labelsDialog.js';
 import { addToAlbum, removeFromAlbum } from '../albums/albumDialogs.js';
 import { sphereSection } from '../labels/sphereSection.js';
 import { collapsible } from './infoSections.js';
+import { showEditions } from './editionsDialog.js';
 
 /** label id → { label, items (that have it), own (that have it themselves, not through their folder) } */
 export function tally(labels, items) {
@@ -222,6 +223,12 @@ export function organizeSection(s, items, { title, onLeave } = {}) {
   // or the viewer it is being seen in (photos of one day only; not for the Limbo's)
   const sameDay = items.length > 1 ? dayLink(s, items, { onLeave }) : null;   // one photo: the link is by its name
 
+  // kept in more than one edition (two folders edited it differently): said first, with the way to see them
+  const clash = items.filter((it) => s.library.byId.get(it.id)?.ev === 1);
+  const conflict = clash.length ? h('button.ip-conflict', { type: 'button', onclick: () => showEditions(s, clash[0]) },
+    h('span.ip-conflict-icon', { html: icon('warning', 16) }),
+    h('span.ip-conflict-text', h('strong', tn('editions.notice', clash.length)), h('span.small', t('editions.noticeHint')))) : null;
+
   // closed: the category and the names, in a line
   const sphere = labels.sphereOf?.(items[0]);
   const sameSphere = sphere && items.every((it) => labels.sphereOf(it) === sphere);
@@ -229,5 +236,5 @@ export function organizeSection(s, items, { title, onLeave } = {}) {
   const summary = names.length || sameSphere
     ? h('span', [sameSphere ? t(`sphere.${sphere}`) : null, ...names.slice(0, 4)].filter(Boolean).join(' · ') + (names.length > 4 ? ` +${names.length - 4}` : ''))
     : h('span.muted', t('info.notOrganized'));
-  return collapsible({ id: 'organize', icon: 'tag', title: t('info.organize'), summary, body: [sphereSection(s, items, { segmented: true }), tagRow, ...rows, addTo, sameDay] });
+  return collapsible({ id: 'organize', icon: 'tag', title: t('info.organize'), summary, body: [conflict, sphereSection(s, items, { segmented: true }), tagRow, ...rows, addTo, sameDay] });
 }

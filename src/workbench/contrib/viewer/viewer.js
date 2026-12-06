@@ -36,6 +36,7 @@ import { LENS_KEYS, lensKey } from '../../services/adjust/common/lens.js';
 /** The adjustments without the lens (the photo shown has it already). */
 const withoutLens = (a) => { const o = { ...a }; for (const k of LENS_KEYS) delete o[k]; return o; };
 import { CropEditor } from './cropEditor.js';
+import { showEditions } from '../photos/editionsDialog.js';
 import { THUMB_ADJUSTED } from '../../services/adjust/browser/adjustService.js';
 
 // formats the app's own engine can show at full size (the others show their large thumbnail)
@@ -518,6 +519,12 @@ export class Viewer {
     this.stage.classList.toggle('zoomed', this.scale > 0);
     // another photo (or this one with a new shape): its labels are made again when it is shown
     if (this.chipsFor !== it.id) { this.#chips().replaceChildren(); this.chipsFor = it.id; }
+    // kept in more than one edition (an editing conflict): the chip opens them side by side
+    this.#chips().querySelector('.vw-conflict')?.remove();
+    if (this.library.byId.get(it.id)?.ev === 1) {
+      this.#chips().append(h('button.vw-chip.vw-conflict', { type: 'button', title: t('editions.badge'), onclick: () => showEditions(this.services, it).then(() => { if (this.current?.id === it.id) this.#show(); }) },
+        h('span.vw-chip-icon', { html: icon('warning', 11) }), t('editions.chip')));
+    }
     const thumb = this.thumbs.thumbUrl(it);
     const under = thumb ? h('img.vw-under', { src: thumb, alt: '' }) : null;
     if (it.kind === KIND.video) {

@@ -156,6 +156,10 @@ jobs:
         run: npm run test:content
       - name: Where a folder is (disk, external, cloud, network)
         run: npm run test:source
+      - name: Sync with the master (catalogs merged, editing conflicts kept)
+        run: npm run test:sync
+      - name: Content index kept with each folder (several computers, one disk)
+        run: npm run test:index
       - name: End-to-end (a generated collection of photos, RAW files and videos)
         timeout-minutes: 12
         run: |

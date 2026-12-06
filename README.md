@@ -28,7 +28,7 @@ LionPhotos opens the folders where your photos and videos already are (your disk
 
 **No import** · **Nothing leaves your computer** · **100,000 photos scroll like 100** · **Free and open source**
 
-![Version 1.111.0](https://img.shields.io/badge/version-1.111.0-161214)
+![Version 1.120.0](https://img.shields.io/badge/version-1.120.0-161214)
 ![Status: beta test](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![License: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Platforms: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -188,6 +188,7 @@ LionPhotos is in **beta**. What that means:
 | **Similar photos** | For any day, the shots that are in practice the same picture (a burst, the same pose a few times) are grouped from their thumbnails, on the computer, with the sharpest and best exposed suggested to keep. One click keeps or lets go each photo; the others go to the Limbo together, the raw file and its JPEG as one. Three levels: almost the same, similar, same scene. Also from the Photos bar, beside *Only photos in no album*: the photos shown — a folder, a year, an album — across days. |
 | **Search by what the photo shows** | Type *beach*, *dog*, *birthday* or *sunset* and find the photos that show it, whatever their names. A small model (TinyCLIP, MIT) reads each thumbnail on the computer, on the processor, while “what the photos show” is analysed, and matches it with 605 kinds of scenes, events, objects and places, named in the ten languages of the app. The info panel shows what a photo shows; each name searches for it. Nothing is downloaded or sent. |
 | **Backup** | A master and a backup folder compared by content; verified copies of what is missing, in the same subfolders or in date folders. |
+| **Sync with the master** | Tools › *Sync with the master* (`Ctrl+Shift+M`): choose a master folder and another one. The photos the master lacks (compared by content) are copied into it, in the same folders and subfolders they are in, each copy checked and no file ever replaced or deleted. What was made of them in LionPhotos — albums, people, labels, marks, descriptions, adjustments — is added to the master’s catalog. A photo edited differently on both sides is an **editing conflict**: both editions are kept, the most recent in use; a warning triangle on the thumbnail opens them side by side with only what differs, to use the other one or settle on one. |
 | **Convert** | HEIC/HEIF → JPG or PNG at full resolution, EXIF and colour profile kept, next to the original. |
 | **Formats** | Photos: JPEG, PNG, GIF, WebP, AVIF, BMP, HEIC/HEIF, TIFF, PSD/PSB, camera raw (CR3, CR2, NEF, NRW, ARW, SR2, ORF, RW2, RAF, SRW, PEF, DNG, 3FR, IIQ, ERF, RWL). Videos: MP4, MOV, M4V, 3GP, WebM, MKV, MTS/M2TS, AVI. |
 | **10 languages** | English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, 简体中文, 日本語, 한국어 — detected from the system, switchable in the status bar. |
@@ -321,7 +322,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) — current version: **1.111.0**.
+See [CHANGELOG.md](CHANGELOG.md) — current version: **1.120.0**.
 
 ## Credits
 

@@ -1,6 +1,6 @@
 {
   "name": "lionphotos",
-  "version": "1.111.0",
+  "version": "1.120.0",
   "description": "LionPhotos — fast photo & video browser and organizer. Browse folders of pictures and videos as small cached thumbnails, regenerated only when a file changes, and organize them safely.",
   "main": "src/code/electron-main/main.js",
   "desktopName": "lionphotos.desktop",
@@ -15,6 +15,8 @@
     "test:faces": "node tools/test-faces.js",
     "test:openwith": "node tools/test-openwith.js",
     "test:plugins": "node tools/test-plugins.js",
+    "test:sync": "node tools/test-sync.js",
+    "test:index": "node tools/test-folder-index.js",
     "test:similar": "node tools/test-similar.js",
     "test:xmp": "node tools/test-xmp-sync.js",
     "test:curves": "node tools/test-curves.js",

@@ -84,13 +84,31 @@ async function compareFolders({ master, backup, exact = false, cache, onProgress
   let bytesDone = 0;
   let done = 0;
   const partial = new Map();
+  const fresh = [];         // full hashes worked out now (the caller keeps them)
+  const quickFresh = [];    // quick hashes worked out now
+  let fromIndex = 0;
+  const knownQuick = new Map();  // the quick hash of a file whose full hash is known (from an index)
   for (const f of toHash) {
     if (isCancelled()) return { cancelled: true };
+    // what a content index (the folder's own, or this computer's catalog) already knows: nothing to read
     const known = cache?.get(f);
+    const quick = cache?.quick?.(f);
+    if (known && quick) knownQuick.set(f, quick);
     try {
-      if (known) keyOf.set(f, known);
-      else if (f.size <= EDGE * 2) { const h = await fullHash(f.path, () => {}, isCancelled); if (h) keyOf.set(f, h); }
-      else partial.set(f, await partialHash(f.path, f.size));
+      if (known) { keyOf.set(f, known); fromIndex++; }
+      else if (quick) { partial.set(f, quick); fromIndex++; }
+      else if (f.size <= EDGE * 2) {
+        const h = await fullHash(f.path, () => {}, isCancelled);
+        if (h) { keyOf.set(f, h); fresh.push({ path: f.path, size: f.size, mtime: f.mtime, hash: h }); }
+      } else {
+        const q = await partialHash(f.path, f.size);
+        quickFresh.push({ path: f.path, size: f.size, mtime: f.mtime, q });
+        // the index knew this file with another date (a disk read in another time zone): the same quick hash
+        // keeps its full hash
+        const stale = cache?.stale?.(f);
+        if (stale?.h && stale.q === q) { keyOf.set(f, stale.h); knownQuick.set(f, q); fresh.push({ path: f.path, size: f.size, mtime: f.mtime, hash: stale.h, q }); }
+        else partial.set(f, q);
+      }
     } catch { /* unreadable: stays unmatched */ }
     bytesDone += Math.min(f.size, EDGE * 2);
     done++;
@@ -101,11 +119,11 @@ async function compareFolders({ master, backup, exact = false, cache, onProgress
   const fullList = [];
   for (const [f, h] of partial) {
     const other = (bySize.get(f.size) || []).filter((o) => o.side !== f.side);
-    if (other.some((o) => partial.get(o) === h || (keyOf.has(o) && !String(keyOf.get(o)).startsWith('rel:')))) fullList.push(f);
+    // (a file whose full hash is known and whose quick hash is known too only ties when the quick hashes do)
+    if (other.some((o) => partial.get(o) === h || knownQuick.get(o) === h || (keyOf.has(o) && !knownQuick.has(o) && !String(keyOf.get(o)).startsWith('rel:')))) fullList.push(f);
   }
   const fullTotal = fullList.reduce((s, f) => s + f.size, 0);
   let fullDone = 0;
-  const fresh = [];
   for (const f of fullList) {
     if (isCancelled()) return { cancelled: true };
     try {
@@ -134,7 +152,7 @@ async function compareFolders({ master, backup, exact = false, cache, onProgress
   const sum = (list) => list.reduce((s, f) => s + f.size, 0);
   report({ stage: 'done' }, true);
   return {
-    both, onlyMaster, onlyBackup, fresh,
+    both, onlyMaster, onlyBackup, fresh, quick: quickFresh,
     stats: {
       masterFiles: files.filter((f) => f.side === 'm').length, backupFiles: files.filter((f) => f.side === 'b').length,
       bothCount: both.length, bothBytes: both.reduce((s, g) => s + g.size, 0),
@@ -142,7 +160,7 @@ async function compareFolders({ master, backup, exact = false, cache, onProgress
       extraCopies: both.reduce((s, g) => s + g.master.length - 1 + g.backup.length - 1, 0),
       onlyMasterCount: onlyMaster.length, onlyMasterBytes: sum(onlyMaster),
       onlyBackupCount: onlyBackup.length, onlyBackupBytes: sum(onlyBackup),
-      hashed: toHash.length, fullRead: fullList.length, durationMs: Date.now() - started,
+      hashed: toHash.length, fromIndex, quickRead: quickFresh.length, fullRead: fullList.length, durationMs: Date.now() - started,
     },
   };
 }

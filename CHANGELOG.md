@@ -2,6 +2,94 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.120.0] — 2026-12-06
+
+### Added
+- **Pause the indexing and continue it later** (Tools › *Sync with the master* › *Redo the indexing*). While the folders are indexed, **Pause** stops it and keeps where it was: the page then shows *Indexing paused in "…": N of M*, with **Continue** and **Discard**. The pause is kept in this computer's catalog, so **the computer can be turned off**: the next time the page is opened it offers to continue. Continuing picks up from the folder it was in — a folder already finished is not listed again, and the files already indexed are not read again. If the app is closed in the middle of the indexing, it counts as paused too (what was worked out is written before closing). *Stop* still stops without keeping anything to continue; what was done stays in the indexes either way.
+
+## [1.119.0] — 2026-12-06
+
+### Changed
+- **The folders of a sync, in view, with where they are** (Tools › *Sync with the master*). Each card now shows its folder in a block of its own: a large icon of **where the folder is** — this computer's disk, an external disk (USB, memory card), a cloud drive (Google Drive, OneDrive, Dropbox, iCloud Drive…) or the network — the **folder's name in large type**, a tag with that place (*This computer*, *External disk*, *Google Drive*, *Network*…) and the path. The folder to sync keeps *Current folder* / *Selected folder* above it. The *From* and *To* of the list of photos to copy use the same icons.
+- Where a folder is comes from what the system says of its disks and mounts, and from the folders the cloud apps make — the same as the menu of collections; nothing is sent anywhere.
+
+### Fixed
+- A sync report open when the merged catalog was read back did not always show *See the differences* and *See these photos* for the editing conflicts until it was drawn again: it is drawn again then.
+
+## [1.118.0] — 2026-12-05
+
+### Added
+- **Redo the indexing** (Tools › *Sync with the master*, beside *Swap*). Brings the content index of both folders up to date — for when its indexing stopped half way (the app closed, the disk was pulled out), or for a folder that is not the open collection, such as the master on an external disk. Every file is listed; a line of the index that still matches its file (size and date, or the quick hash when only the date moved) is kept; the other files are worked out again; the files gone leave the index. One file at a time, with its progress on the page and *Stop* (what was done is kept). No photo is changed; a folder that cannot be written is worked out but not kept, and the notice says so. The analysis is asked again afterwards, with the new indexes.
+
+## [1.117.0] — 2026-12-05
+
+### Changed
+- **Photos to copy: where each one is, and where it goes.** In the list of an analysis (Tools › *Sync with the master*), each group now shows **From** — the folder to sync (*Current folder* when it is the open collection) and the subfolder the photos are in now — and **To** — the master and the subfolder they will be copied into, with a *new folder* tag when the master does not have it yet. A photo that gets a new name (a different file with its name is already there) shows both names.
+
+### Fixed
+- An end-to-end check of the sync report waited too little for the merged catalog to be read back by the open collection.
+
+## [1.116.0] — 2026-12-05
+
+### Added
+- **The content index of each collection, kept in its own folder** (`.lionphotos/index`). For each file it records what the file *is*: its size and date, a quick hash (the first and last 64 KB) and its SHA-256. It travels with the folder: **an external disk used by several computers** (the master, for instance) brings to each one what the others already worked out, so a sync with the master compares the two indexes instead of reading the photos again.
+  - **Several computers, one disk, nothing broken.** Each computer only adds lines to a journal of its own (`index/<computer>.jsonl`); from time to time one of them folds everything into `index/base.jsonl` (written under a temporary name, then put in place) and empties its own journal — never another's. A disk pulled out in the middle loses at most the last line of a journal, which is skipped. A file removed leaves a mark, so an older line in another computer's journal does not bring it back.
+  - **The same path on every system**: `/` between folders, the same Unicode form (macOS writes "ç" and "ã" differently), upper and lower case alike.
+  - **Dates that move between computers**: within 2 seconds (FAT/exFAT) a date is the same; a file with the same size and another date (a disk read in another time zone, a copy that did not keep the date) keeps its line if its quick hash is still the same — 128 KB read instead of the whole file. A different size: the file changed, and it is worked out again.
+  - **Worked out in the background, one file at a time**: first for free — a photo whose thumbnail was just made from the whole file (a JPEG, a PNG…) is hashed right away, from memory — then the rest, only while no thumbnail is waiting, nobody is scrolling and the computer is not on battery; the files with a "twin" of the same size first (only those can tie in a sync). The status bar shows *Content index: N of M*, with *Pause* / *Resume*. What this computer's catalog already knew (the hashes of Repeated files) goes into the index, and what the index brings goes into the catalog.
+- **Sync with the master reads from the indexes.** A file that each folder's index knows is not read; one with only a quick hash is read whole only if it may tie with a photo on the other side. What an analysis works out is written into the index of the folder it came from. In the tests, a second analysis of the same folders reads no photo at all.
+- **A folder without a content index says so** on its card: *This folder does not have its content index for comparing yet. When you click Analyse, LionPhotos creates the folder and the structures the sync needs (.lionphotos/index); no photo is changed.* A folder that cannot be written (a locked card, a read-only share) is compared without one, and its card says that too.
+
+## [1.115.0] — 2026-12-05
+
+### Added
+- **Simulate before syncing** (Tools › *Sync with the master*). After the analysis, the button is now **Simulate**: it makes the whole report of what the sync will do — the nested circles, the wheel of what the photos will get, the calendar, and each photo with where it will be copied and every mark, description, adjustment, album, person and label it will get, and the editing conflicts it will raise — **with nothing copied and nothing written** in either folder. The report says it is a simulation and is kept in the history (a dashed station on the line map, a *simulation* tag; left out of the comparison with the real syncs). Then **Sync for real** (asked with the confirmation code, as before) copies the photos and merges the catalogs. Changing a folder, or analysing again, asks for a new simulation.
+- **Photos kept in different folders on each side.** A photo is recognised by its content wherever it is: the master may keep it in another folder, with another name, than the other folder does. It is not copied again, and what was made of it on the other side (marks, descriptions, adjustments, albums, people…) goes to the master's copy, where it is. The report now says it, photo by photo: *In the other folder at "…": the same photo, recognised by its content*.
+
+### Changed
+- **The folders are in the order the photos go**: *Folder to sync* first, then the arrow, then *Master folder*. The folder to sync has a yellow background and the master a green one, both in the tones of the theme in use.
+- **The collection open now is already chosen as the folder to sync**, when no folder was chosen yet (the usual case: this computer's photos to the master). Its card says **Current folder**; another folder chosen there says **Selected folder** (the path is under it).
+- In a report, a photo is shown and opened (thumbnail, viewer, Edit) from whichever of the two folders is the open collection.
+
+## [1.114.0] — 2026-12-05
+
+### Added
+- **Charts in the sync report** (Tools › *Sync with the master*):
+  - **The photos of the other folder, nested.** Circles one inside the other: all the photos of the other folder; inside, the ones the master already had; inside those, the ones that got something; and inside those, the ones with an editing conflict. Each ring is labelled outside with its number: new, copied to the master; already the same; synced with no conflict; with an editing conflict. The size of each circle follows its number (the smallest are kept big enough to be seen).
+  - **What the photos got**, as a wheel: one petal per kind — mark, descriptions, adjustments, albums, people, labels, places, faces (and projects, pets and category when there are any) — as big as the number of photos that got it. **A click on a petal filters the list** to those photos (again: all of them).
+  - **When the new photos were taken**: a calendar of years and months, each month as dark as the number of photos copied from it, with the totals per year beside it and the month most of them come from. The date is the one the catalog read from the photo, or the file's date.
+- **The history of syncs as a line map.** The master is the trunk; each folder synced with it (a card, a laptop, a disk) is a line of its own colour that comes into the trunk at each of its syncs. The bigger the station, the more photos; an amber ring marks a sync with conflicts. A click opens its report.
+- **One sync against the others**, beside the map: parallel scales for new photos, synced photos, conflicts, albums and labels created, and the size copied. The other syncs are small dots; a path joins the one open (or the last). A measure where it is the highest ever is marked *record*.
+
+### Changed
+- The two bars of the 1.113.0 report gave way to the nested circles. The "Synced" tags of the list and the charts share one colour (blue), the "New in the master" ones another (magenta), whatever the theme.
+
+## [1.113.0] — 2026-12-05
+
+### Added
+- **A report at the end of each sync** (Tools › *Sync with the master*). When a sync ends, the page shows what it did:
+  - **A chart** with the two numbers that matter: the photos that were **new, copied to the master**, and the ones the master **already had and that were synced** (they got a mark, a description, an album, an adjustment… from the other folder). Under it, how much was copied, how many photos were already the same, and the files that could not be copied, if any.
+  - **Each photo, with a small thumbnail and all that was done to it**: the file's name and folder; *New in the master* or *Synced*; where it was copied to (and its new name, when the name was taken); each thing it got, one per line — mark, description, audio description, author, headline, place, keywords, each adjustment with its value, the albums, projects, people, pets, places and labels it was put in, the faces that came with it; and, for an editing conflict, the fields in conflict, which edition is in use and *See the differences*.
+  - **A click on the thumbnail shows the photo large**, in the viewer, with the other photos of the report beside it — and *Edit* right there.
+  - The list can show all the photos, only the new ones, only the synced ones or only the conflicts. The albums, people and labels created in the master are listed too.
+- **Sync history.** Every sync keeps its report: the history lists them with the date, the two folders and the totals, and a click opens a report again. The reports are kept on this computer, in the LionPhotos catalog (the last 60); nothing is written in the folders.
+
+### Changed
+- The card "Synced with the master" that showed only the totals of the last sync gave way to the report.
+
+## [1.112.0] — 2026-12-05
+
+### Added
+- **Sync with the master** (Tools, `Ctrl+Shift+M`). Choose two folders — the master, and another one with photos the master may not have (a copy on another disk, a card, a laptop):
+  - **The photos the master lacks are copied into it**, in the same folders and subfolders they are in. The folders are compared by content (as in Backup), so a photo the master already has somewhere else is not copied again. Each copy is checked against its original (SHA-256); a different file already there with the same name is never replaced (the copy gets a new name); nothing is deleted in either folder. Analysing only reads; syncing asks for the confirmation code.
+  - **What was made of the photos in LionPhotos goes along**: the other folder's catalog (`.lionphotos`) is merged into the master's — albums, projects, people, pets, places and labels (the same one by its id, or one of the same kind and name; the others are new), their links following each photo to where it is in the master; marks, descriptions, audio descriptions, authors, headline, place, keywords, adjustments and crops; and the faces already found, for the photos the master had none for. Nothing of the master is removed.
+  - **Editing conflicts.** When the same photo was edited differently on each side, **both editions are kept**. What only one side has is simply brought; only a field with different values on both sides is a conflict (the adjustments count as one thing: a look is never half of each). The **most recent edition is the one in use** — what was changed in LionPhotos is now dated, photo by photo.
+- **A warning triangle on a photo with an editing conflict** — on its thumbnail, in the viewer and in the info panel. A click opens **the editions side by side**: each one drawn as it looks, where it came from and when it was made, and under them only what differs (mark, description, each adjustment…). There you can *Use this edition*, *Keep both for now*, or *Stay with the one in use* (asked twice) — the conflict is then settled, and the next sync with the same folder does not raise it again unless the photo is edited there once more. Only the catalog changes; the photo's file is never touched.
+- **Filters › Only editing conflicts**, in Photos, with how many there are; after a sync, *See these photos* takes you there.
+
+### Changed
+- The catalog kept with the collection records when each photo's data was last changed (`at`) and, for a photo with a conflict, its other editions (`editions`). A catalog holding editions is written as format 2, which older versions of LionPhotos leave alone instead of losing them; without any, it stays format 1.
+
 ## [1.111.0] — 2026-12-04
 
 ### Added

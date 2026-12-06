@@ -28,6 +28,8 @@ export const VIEWS = [
   { id: 'organize', icon: 'organize', shortcut: 'Ctrl+4', group: 'tools' },
   { id: 'trash', icon: 'trash', shortcut: 'Ctrl+5', group: 'tools' },
   { id: 'backup', icon: 'backup', shortcut: 'Ctrl+0', group: 'tools' },
+  // another folder's photos and edits brought into a master folder
+  { id: 'sync', icon: 'merge', shortcut: 'Ctrl+Shift+M', group: 'tools' },
 ].map((v) => ({ ...v, label: t('views.' + v.id) }));
 export const TOOLS = VIEWS.filter((v) => v.group === 'tools').map((v) => v.id);
 

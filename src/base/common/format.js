@@ -78,6 +78,20 @@ export function formatDuration(ms) {
   return s < 60 ? f.sec.format(s) : `${f.min.format(Math.floor(s / 60))} ${f.sec.format(Math.round(s % 60))}`;
 }
 
+/** A time still needed, rounded the way people say it: "2 h 10 min", "25 min", "1 min" (less: null, said apart). */
+export function formatEta(ms) {
+  if (ms == null || !Number.isFinite(ms)) return null;
+  const min = Math.round(ms / 60000);
+  if (min < 1) return null;
+  const unit = (u, n) => new Intl.NumberFormat(getLocale(), { style: 'unit', unit: u, unitDisplay: 'short' }).format(n);
+  if (min < 60) return unit('minute', min);
+  // past an hour, to 5 minutes; past ten hours, to the hour; past two days, in days
+  if (min >= 48 * 60) return unit('day', Math.round(min / 1440));
+  if (min >= 600) return unit('hour', Math.round(min / 60));
+  const m = Math.round((min % 60) / 5) * 5, hh = Math.floor(min / 60) + (m === 60 ? 1 : 0);
+  return m && m !== 60 ? `${unit('hour', hh)} ${unit('minute', m)}` : unit('hour', hh);
+}
+
 export function pathSep(p) {
   return p.includes('\\') ? '\\' : '/';
 }

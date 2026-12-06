@@ -21,6 +21,7 @@ const { FolderIndex, normRel } = require('../node/folderIndex');
 const { partialHash, fullHash } = require('../../duplicates/node/duplicateFinder');
 const { SIDECARS } = require('../../operations/node/photoSets');
 const { scanMedia } = require('../node/scanner');
+const { Eta } = require('../node/eta');
 
 const IDLE_RETRY_MS = 2500;
 const WARM_MAX_BYTES = 60 * 1024 * 1024;   // the thumbnail of a picture this size read the whole file
@@ -44,6 +45,9 @@ class ContentIndexMainService {
     this.gen = 0;
     this.disposed = false;
     this.rebuilding = false;
+    this.eta = new Eta();            // the background work's pace
+    this.sizes = new Map();          // id → size, of the files still queued
+    this.leftBytes = 0;
     this.rebuildToken = 0;
     library.onDidOpen(({ root }) => this.#open(root));
     library.onDidScan((s) => { if (s.rootId === library.rootId && !s.folder && !s.cancelled) this.#afterScan(s.rootId); });
@@ -75,6 +79,8 @@ class ContentIndexMainService {
     const battery = onBattery();
     return {
       total: this.total, done: this.done, pending: this.queue.length + this.warm.length,
+      // the work still to do, in time (only while it runs: waiting for the person does not count)
+      etaMs: this.eta.left(this.queue.length + this.warm.length, this.leftBytes),
       paused: this.paused, battery, running: this.busy, entries: this.index?.size || 0,
       // false: the folder cannot be written (a locked card, a read-only share): the index stays in this computer's catalog
       writable: this.index ? this.index.writable !== false : null,
@@ -136,6 +142,9 @@ class ContentIndexMainService {
     // the files with a twin of the same size first, the newest first among each
     todo.sort((a, b) => Number(bySize.get(b.size) > 1) - Number(bySize.get(a.size) > 1) || b.mtime - a.mtime);
     this.queue = todo.map((r) => r.id);
+    this.sizes = new Map(todo.map((r) => [r.id, r.size]));
+    this.leftBytes = todo.reduce((n, r) => n + r.size, 0);
+    this.eta.reset();
     this.queued = new Set(this.queue);
     this.total = rows.length;
     this.done = rows.length - todo.length;
@@ -170,14 +179,15 @@ class ContentIndexMainService {
     const id = warm ? this.warm.shift() : this.queue.shift();
     this.busy = true;
     const gen = this.gen;
+    const t0 = Date.now();
     try {
       const row = this.db.get(id);
-      if (row && !this.#valid(row)) await this.#hash(row, gen);
+      if (row && !this.#valid(row)) { await this.#hash(row, gen); if (gen === this.gen) this.eta.add(row.size, Date.now() - t0); }
     } catch (err) {
       console.warn('content index', err?.message || err);
     } finally {
       this.busy = false;
-      if (gen === this.gen && this.queued.delete(id)) this.done++;
+      if (gen === this.gen && this.queued.delete(id)) { this.done++; this.leftBytes = Math.max(0, this.leftBytes - (this.sizes.get(id) || 0)); this.sizes.delete(id); }
     }
     this.#tell();
     // a breath between files: the window and the disk stay free for the person
@@ -271,6 +281,11 @@ class ContentIndexMainService {
         if (stop()) break;
         let kept = 0, worked = 0, failed = 0, done = 0;
         let last = 0;
+        // what this folder still needs: the files its index does not know as they are now (read, the others not)
+        const eta = new Eta();
+        let leftFiles = 0, leftBytes = 0;
+        for (const f of files) { const k = index.lookup(path.relative(root, f.path), f.size, f.mtime); if (!(k?.fresh && k.h)) { leftFiles++; leftBytes += f.size; } }
+        const more = all.indexOf(root) < all.length - 1;   // another folder comes after this one
         const hashes = [];
         for (const f of files) {
           if (stop()) break;
@@ -279,15 +294,18 @@ class ContentIndexMainService {
           try {
             if (known?.fresh && known.h) kept++;
             else {
+              const t0 = Date.now();
+              leftFiles--; leftBytes -= f.size;
               const q = await partialHash(f.path, f.size);
               let h = known && !known.fresh ? index.confirm(rel, f.size, f.mtime, q) : null;
               if (!h) h = await fullHash(f.path, () => {}, stop);
               if (h) { index.put(rel, { size: f.size, mtime: f.mtime, q, h }); hashes.push({ path: f.path, size: f.size, mtime: f.mtime, hash: h }); worked++; }
+              eta.add(f.size, Date.now() - t0);
             }
           } catch { failed++; }
           done++;
           const now = Date.now();
-          if (now - last > 200) { last = now; tell({ folder: root, name, stage: 'hash', done, total: files.length, current: f.name }); }
+          if (now - last > 200) { last = now; tell({ folder: root, name, stage: 'hash', done, total: files.length, current: f.name, etaMs: eta.left(leftFiles, leftBytes), more }); }
           if (now - lastSave > 3000) { lastSave = now; Object.assign(state, { done, total: files.length, at: now }); this.#saveRebuild(state); }
           if (hashes.length >= 200 && !this.db.closed) { try { this.db.saveHashes(hashes.splice(0)); } catch { hashes.length = 0; } }
         }

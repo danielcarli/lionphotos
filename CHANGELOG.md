@@ -2,6 +2,14 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.121.0] — 2026-12-06
+
+### Added
+- **How long the indexing still needs.** While the folders are indexed (Tools › *Sync with the master* › *Redo the indexing*), the progress now says *about 2 h 15 min left* — *in this folder* when the other folder comes after it — next to *N of M*. The status bar shows the same for the background index of the open collection (*Content index: N of M · about 25 min left*).
+  - The estimate counts what is really left: only the files the index does not know yet (the ones already indexed are skipped in an instant), by their size — a RAW or a video takes longer than a JPEG — plus a small cost for each file. Both are measured as it goes and smoothed, so the estimate does not jump from one file to the next; one slow file (a disk waking up) moves it only a little.
+  - It shows *estimating the time left…* for the first seconds, and *less than a minute left* at the end. Times are said as people say them: minutes, then hours and minutes rounded to 5, then hours, then days.
+  - In the background, only the time spent working counts: the index waits while thumbnails are made, the person scrolls or the computer is on battery, so it may take longer than the estimate on a busy computer.
+
 ## [1.120.0] — 2026-12-06
 
 ### Added

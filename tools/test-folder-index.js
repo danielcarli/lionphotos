@@ -110,6 +110,17 @@ const check = (label, ok, extra) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${lab
   const real = await fullHash(path.join(m, 'Old', 'one.jpg'), () => {}, () => false);
   check('the full hash kept in the index is the file\'s SHA-256', new FolderIndex(m, { machine: 'w', now }).load().lookup('Old/one.jpg', fs.statSync(path.join(m, 'Old', 'one.jpg')).size, Math.round(fs.statSync(path.join(m, 'Old', 'one.jpg')).mtimeMs))?.h === real);
   check('quick hash = first and last 64 KB with the size (a cheap read)', (await partialHash(path.join(s, 'New', 'uno.jpg'), fs.statSync(path.join(s, 'New', 'uno.jpg')).size)).length === 64);
+  // ---- the time left (the estimate shown while indexing)
+  const { Eta } = require('../src/platform/library/node/eta');
+  const eta = new Eta();
+  check('no estimate before enough was measured', eta.left(100, 1e9) === null);
+  for (let i = 0; i < 40; i++) eta.add(10e6, 10 + 100);   // 10 MB in 110 ms: about 100 MB/s, 10 ms a file
+  const left = eta.left(100, 1e9);                         // 100 files, 1 GB still to read
+  check('the estimate follows the bytes and the files left (about 11 s here)', left > 8000 && left < 14000, left);
+  check('nothing left: no time left', eta.left(0, 0) === 0);
+  eta.add(1e9, 600000);                                    // a slow file (a disk waking up) moves it, not by its whole weight
+  check('one slow file moves the estimate, smoothed', eta.left(100, 1e9) > left && eta.left(100, 1e9) < 600000, eta.left(100, 1e9));
+
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(failed ? `${failed} check(s) failed` : 'all folder index checks passed');
   process.exit(failed ? 1 : 0);

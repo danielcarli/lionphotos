@@ -687,5 +687,6 @@ _merge(MESSAGES, {'sync': {'reindex': {'button': 'Rehacer la indexación', 'titl
 _merge(MESSAGES, {'source': {'name': {'local': 'Este equipo', 'external': 'Disco externo', 'cloud': 'Nube', 'network': 'Red'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pause': 'Pausar', 'resume': 'Continuar', 'forget': 'Descartar', 'stop': 'Detener', 'paused': 'Indexación en pausa: {worked} archivos calculados, {kept} ya estaban bien. Puedes apagar el equipo y continuar después.', 'pausedTitle': 'Indexación en pausa en “{folder}”: {done} de {total}', 'pausedHint': 'En pausa desde {date}. Lo hecho se guarda; al continuar sigue desde aquí (los archivos listos no se vuelven a leer), incluso tras apagar el equipo.'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pausedListing': 'Indexación en pausa en “{folder}” (mientras listaba los archivos)'}}})
+_merge(MESSAGES, {'sync': {'eta': {'estimating': 'calculando el tiempo restante…', 'left': 'quedan unos {time}', 'leftFolder': 'quedan unos {time} en esta carpeta', 'lessMinute': 'queda menos de 1 minuto'}}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}” ya existe: aquí está.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': 'Ya existe uno llamado “{name}”.'}}}})

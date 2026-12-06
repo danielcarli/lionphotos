@@ -683,5 +683,6 @@ _merge(MESSAGES, {'sync': {'reindex': {'button': '重新建立索引', 'title': 
 _merge(MESSAGES, {'source': {'name': {'local': '此电脑', 'external': '外置硬盘', 'cloud': '云端', 'network': '网络'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pause': '暂停', 'resume': '继续', 'forget': '放弃', 'stop': '停止', 'paused': '索引已暂停：重新计算 {worked} 个文件，{kept} 个原本就正确。可以关闭电脑，稍后继续。', 'pausedTitle': '“{folder}”的索引已暂停：{done} / {total}', 'pausedHint': '暂停于 {date}。已完成的部分已保存；继续时从这里接着做（已完成的文件不会再读），关机后也可以继续。'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pausedListing': '“{folder}”的索引已暂停（正在列出文件时）'}}})
+_merge(MESSAGES, {'sync': {'eta': {'estimating': '正在估算剩余时间…', 'left': '剩余约 {time}', 'leftFolder': '此文件夹剩余约 {time}', 'lessMinute': '剩余不到 1 分钟'}}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}”已存在，就是这个。'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '已有名为“{name}”的项目。'}}}})

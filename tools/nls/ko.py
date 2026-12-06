@@ -685,5 +685,6 @@ _merge(MESSAGES, {'sync': {'reindex': {'button': '색인 다시 만들기', 'tit
 _merge(MESSAGES, {'source': {'name': {'local': '이 컴퓨터', 'external': '외장 디스크', 'cloud': '클라우드', 'network': '네트워크'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pause': '일시 중지', 'resume': '계속', 'forget': '취소', 'stop': '중지', 'paused': '색인 작업 일시 중지: {worked}개 계산, {kept}개는 이미 맞았습니다. 컴퓨터를 끄고 나중에 계속할 수 있습니다.', 'pausedTitle': '“{folder}” 색인 일시 중지: {done} / {total}', 'pausedHint': '{date}에 일시 중지됨. 한 작업은 보관되며, 계속하면 여기서 이어집니다(끝난 파일은 다시 읽지 않음). 컴퓨터를 꺼도 괜찮습니다.'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pausedListing': '“{folder}” 색인 일시 중지(파일 목록 작성 중)'}}})
+_merge(MESSAGES, {'sync': {'eta': {'estimating': '남은 시간 계산 중…', 'left': '약 {time} 남음', 'leftFolder': '이 폴더는 약 {time} 남음', 'lessMinute': '1분 미만 남음'}}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}”은(는) 이미 있습니다. 여기 있어요.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '“{name}”(이)라는 이름이 이미 있습니다.'}}}})

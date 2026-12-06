@@ -11,7 +11,7 @@ import { pageIntro } from '../../browser/pageIntro.js';
 import { h, setChildren } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
 import { t, tn } from '../../../base/common/nls.js';
-import { formatBytes, bytesParts, formatNumber, formatDate, formatDateTime } from '../../../base/common/format.js';
+import { formatBytes, bytesParts, formatNumber, formatDate, formatDateTime, formatEta } from '../../../base/common/format.js';
 import { ViewPane } from '../../browser/viewPane.js';
 import { fieldLabel, fieldValue, showEditions } from '../photos/editionsDialog.js';
 import { LABEL_ICON } from '../../services/labels/browser/labelsService.js';
@@ -19,6 +19,13 @@ import { sourceIcon, sourceName, sourceTitle } from '../../browser/folderSource.
 import { nestChart, kindWheel, kindsOf, kindName, captureCalendar, historyScales, historyMap } from './syncCharts.js';
 
 const folderName = (p) => String(p).split(/[\\/]/).filter(Boolean).pop() || String(p);
+/** "about 25 min left" — or "estimating…" until enough was measured, "less than a minute" at the end. */
+function etaText(p) {
+  if (p.etaMs == null) return t('sync.eta.estimating');
+  const time = formatEta(p.etaMs);
+  return time ? t(p.more ? 'sync.eta.leftFolder' : 'sync.eta.left', { time }) : t('sync.eta.lessMinute');
+}
+
 const PAGE = 400;
 const REPORT_PAGE = 120;
 
@@ -114,6 +121,8 @@ export class SyncView extends ViewPane {
         h('span', s.reindexing.stage === 'scan'
           ? t('sync.reindex.listing', { folder: s.reindexing.name || '', n: formatNumber(s.reindexing.done || 0) })
           : t('sync.reindex.progress', { folder: s.reindexing.name || '', done: formatNumber(s.reindexing.done || 0), total: formatNumber(s.reindexing.total || 0) })),
+        // how long it still needs (this folder; another one may follow)
+        s.reindexing.stage === 'hash' ? h('strong.sy-reindex-eta', etaText(s.reindexing)) : null,
         s.reindexing.total ? h('span.sy-reindex-bar', h('i', { style: { width: `${Math.round((s.reindexing.done / s.reindexing.total) * 100)}%` } })) : null,
         // paused: kept, continued later — the computer can be turned off
         h('button.btn.btn-secondary.btn-sm.sy-reindex-pause', { onclick: () => s.pauseReindex() }, h('span', { html: icon('pause', 12) }), t('sync.reindex.pause')),

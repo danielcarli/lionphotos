@@ -687,5 +687,6 @@ _merge(MESSAGES, {'sync': {'reindex': {'button': 'Redo the indexing', 'title': '
 _merge(MESSAGES, {'source': {'name': {'local': 'This computer', 'external': 'External disk', 'cloud': 'Cloud', 'network': 'Network'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pause': 'Pause', 'resume': 'Continue', 'forget': 'Discard', 'stop': 'Stop', 'paused': 'Indexing paused: {worked} files worked out, {kept} already right. You can turn the computer off and continue later.', 'pausedTitle': 'Indexing paused in “{folder}”: {done} of {total}', 'pausedHint': 'Paused on {date}. What was done is kept; continuing picks up from here (the files done are not read again), even after the computer was turned off.'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pausedListing': 'Indexing paused in “{folder}” (while listing its files)'}}})
+_merge(MESSAGES, {'sync': {'eta': {'estimating': 'estimating the time left…', 'left': 'about {time} left', 'leftFolder': 'about {time} left in this folder', 'lessMinute': 'less than a minute left'}}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}” already exists — here it is.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': 'There is already one named “{name}”.'}}}})

@@ -685,5 +685,6 @@ _merge(MESSAGES, {'sync': {'reindex': {'button': 'インデックスを作り直
 _merge(MESSAGES, {'source': {'name': {'local': 'このコンピューター', 'external': '外付けディスク', 'cloud': 'クラウド', 'network': 'ネットワーク'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pause': '一時停止', 'resume': '続ける', 'forget': '破棄', 'stop': '停止', 'paused': 'インデックス作成を一時停止しました: 再計算 {worked} 件、変更なし {kept} 件。コンピューターの電源を切って後で続けられます。', 'pausedTitle': '「{folder}」のインデックス作成を一時停止中: {done} / {total}', 'pausedHint': '{date} に一時停止。済んだ分は保存されています。続けるとここから再開します（済んだファイルは読み直しません）。電源を切った後でも続けられます。'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pausedListing': '「{folder}」のインデックス作成を一時停止中（ファイル一覧の作成中）'}}})
+_merge(MESSAGES, {'sync': {'eta': {'estimating': '残り時間を計算中…', 'left': '残り約 {time}', 'leftFolder': 'このフォルダーは残り約 {time}', 'lessMinute': '残り1分未満'}}})
 _merge(MESSAGES, {'labels': {'existsShown': '「{name}」はすでにあります。こちらです。'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '「{name}」という名前はすでにあります。'}}}})

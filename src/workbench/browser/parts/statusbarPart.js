@@ -9,7 +9,7 @@
 import { showShortcuts } from '../../contrib/help/shortcutsDialog.js';
 import { h, setChildren } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
-import { formatBytes, formatNumber } from '../../../base/common/format.js';
+import { formatBytes, formatNumber, formatEta } from '../../../base/common/format.js';
 import { Eta, roundEta } from '../../../base/common/eta.js';
 import { t, tn, getLocales, getLocalePreference, setLocalePreference } from '../../../base/common/nls.js';
 import { showContextMenu } from '../contextMenu.js';
@@ -108,7 +108,7 @@ export class StatusbarPart {
       const why = ix.paused ? t('statusbar.index.paused') : ix.battery ? t('statusbar.index.battery') : '';
       left.push(h('span.status-item.status-work.status-index', { title: t('statusbar.index.title') },
         h(`span.status-icon${ix.running && !ix.paused ? '.spin' : ''}`, { html: icon(ix.paused ? 'pause' : 'refresh', 12) }),
-        [t('statusbar.index.progress', { done: formatNumber(ix.done), total: formatNumber(ix.total) }), why].filter(Boolean).join(' · ')),
+        [t('statusbar.index.progress', { done: formatNumber(ix.done), total: formatNumber(ix.total) }), why || (formatEta(ix.etaMs) ? t('sync.eta.left', { time: formatEta(ix.etaMs) }) : '')].filter(Boolean).join(' · ')),
       this.indexBtn ||= h('button.status-link.status-index-toggle', { onclick: () => this.thumbs.setIndexPaused(!this.thumbs.index?.paused) }));
       this.indexBtn.textContent = ix.paused ? t('statusbar.index.resume') : t('statusbar.index.pause');
     }

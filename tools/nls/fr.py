@@ -687,5 +687,6 @@ _merge(MESSAGES, {'sync': {'reindex': {'button': 'Refaire l’indexation', 'titl
 _merge(MESSAGES, {'source': {'name': {'local': 'Cet ordinateur', 'external': 'Disque externe', 'cloud': 'Cloud', 'network': 'Réseau'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pause': 'Pause', 'resume': 'Reprendre', 'forget': 'Abandonner', 'stop': 'Arrêter', 'paused': 'Indexation en pause : {worked} fichiers calculés, {kept} déjà corrects. Vous pouvez éteindre l’ordinateur et reprendre plus tard.', 'pausedTitle': 'Indexation en pause dans « {folder} » : {done} sur {total}', 'pausedHint': 'En pause depuis le {date}. Ce qui est fait est gardé ; la reprise continue d’ici (les fichiers faits ne sont pas relus), même après avoir éteint l’ordinateur.'}}})
 _merge(MESSAGES, {'sync': {'reindex': {'pausedListing': 'Indexation en pause dans « {folder} » (pendant la liste des fichiers)'}}})
+_merge(MESSAGES, {'sync': {'eta': {'estimating': 'estimation du temps restant…', 'left': 'environ {time} restantes', 'leftFolder': 'environ {time} restantes pour ce dossier', 'lessMinute': 'moins d’une minute restante'}}})
 _merge(MESSAGES, {'labels': {'existsShown': '« {name} » existe déjà — le voici.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': 'Il en existe déjà un nommé « {name} ».'}}}})

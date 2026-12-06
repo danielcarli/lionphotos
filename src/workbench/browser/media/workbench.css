@@ -4459,6 +4459,7 @@ button.rec-stat:hover { text-decoration-color: currentColor; }
 .sy-reindexing.is-paused { border-style: dashed; background: color-mix(in srgb, var(--brand-yellow) 8%, transparent); }
 .sy-reindexing.is-paused > span:first-child { display: grid; color: color-mix(in srgb, var(--brand-yellow) 60%, var(--text-primary)); }
 .sy-reindex-paused-text { display: grid; gap: 1px; min-width: 0; flex: 1 1 260px; }
+.sy-reindex-eta { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sy-reindex-bar { flex: 1 1 160px; height: 6px; border-radius: 3px; background: var(--bg-subtle); overflow: hidden; }
 .sy-reindex-bar i { display: block; height: 100%; background: var(--sy-green); }
 /* the folder of each card, in view: where it is (icon), its name, its path */

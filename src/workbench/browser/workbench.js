@@ -38,13 +38,11 @@ import { PeopleView } from '../contrib/faces/peopleView.js';
 import { FacesService } from '../services/faces/browser/facesService.js';
 import { SimilarService } from '../contrib/similar/similarService.js';
 import { setStackSource } from '../contrib/limbo/sendToLimbo.js';
-import { BackupView } from '../contrib/backup/backupView.js';
 import { SyncView } from '../contrib/sync/syncView.js';
 import { PluginsService, textOf } from '../services/plugins/browser/pluginsService.js';
 import { ClaudeService } from '../services/claude/browser/claudeService.js';
 import { UpdateService } from '../services/update/browser/updateService.js';
 import { PluginView } from '../contrib/plugins/pluginView.js';
-import { BackupService } from '../services/backup/browser/backupService.js';
 import { SyncService } from '../services/sync/browser/syncService.js';
 import { PortableService } from '../services/portable/browser/portableService.js';
 import { XmpSyncService } from '../services/xmp/browser/xmpSyncService.js';
@@ -79,7 +77,6 @@ services.faces = new FacesService(services, { api: 'faces' });
 services.pets = new FacesService(services, { api: 'pets' });
 services.similar = new SimilarService(services); // similar photos: the window, and Photos grouped
 setStackSource(services.similar);
-services.backup = new BackupService(services);
 services.sync = new SyncService(services); // Sync with the master: another folder's photos and edits brought to the master
 services.portable = new PortableService(services);
 services.xmp = new XmpSyncService(services);
@@ -106,7 +103,6 @@ const views = {
   duplicates: new DuplicatesView(services),
   organize: new OrganizeView(services),
   trash: new TrashHistoryView(services),
-  backup: new BackupView(services),
   sync: new SyncView(services),
   project: new LabelsView(services, 'project'),
   person: new PeopleView(services, { type: 'person' }), // people, with face recognition

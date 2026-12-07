@@ -22,7 +22,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 const { compareFolders } = require('../node/folderCompare');
-const { copyVerified } = require('./backupMainService');
+const { copyVerified } = require('../node/copyVerified');
 const { mergeCatalogs } = require('../../library/node/catalogMerge');
 const { exportCatalog, FORMAT, README } = require('../../library/node/portableCatalog');
 const { t, tn, formatBytes } = require('../../nls/common/nls');
@@ -117,6 +117,8 @@ class SyncMainService {
       const where = await sourcesOf(list).catch(() => new Map());
       return Object.fromEntries(list.map((f) => [f, where.get(f) || null]));
     });
+    // the photos of a report that a chart or a label stands for (a month, a year, a label made): a gallery
+    ipc.handle('sync:reportPhotos', (_e, id, filter) => this.reportPhotos(id, filter || {}));
     ipc.handle('sync:history', () => (this.db.closed ? [] : this.db.listSyncReports()));
     ipc.handle('sync:report', (_e, id) => this.report(Number(id)));
   }
@@ -428,6 +430,55 @@ class SyncMainService {
    * A report of the history, each photo with its place in this computer's catalog when it is there (its id, a
    * thumbnail): the window shows it small, and opens it large.
    */
+  /** Where a photo of a report is now: in the master, or (not copied yet, or failed) where it came from. */
+  #rowOf(r, it) {
+    let row = this.db.getByPath(path.join(r.master, ...it.rel.split('/')));
+    if (!row) {
+      const from = it.copied ? it.from || it.rel : it.elsewhere;
+      if (from) row = this.db.getByPath(path.join(r.source, ...from.split('/')));
+    }
+    return row || null;
+  }
+
+  /** The month a photo of a report was taken ('YYYY-MM'), as the calendar counts it. */
+  static monthOf(row, it) {
+    const when = row?.taken_at || it.taken || row?.mtime;
+    if (!when) return null;
+    const d = new Date(when);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  /**
+   * The photos of a report for one month or one year of the calendar (the new ones), or for a label it made.
+   * @param {number} id @param {{ month?:string, year?:string, label?:{ type:string, name:string }, kind?:string, set?:'new'|'synced'|'conflict' }} filter
+   */
+  reportPhotos(id, filter) {
+    if (!Number.isInteger(id) || this.db.closed) return null;
+    const r = this.db.getSyncReport(id);
+    if (!r) return null;
+    const out = [];
+    for (const it of r.items) {
+      if (out.length >= 20000) break;
+      if (filter.label) {
+        if (!(it.labels || []).some((l) => l.type === filter.label.type && l.name === filter.label.name)) continue;
+      } else if (filter.kind) {
+        if (!changeKinds(it).has(filter.kind)) continue;          // a petal of the wheel
+      } else if (filter.set) {
+        // a ring of the nested circles: the new ones, the synced ones with no conflict, the conflicts
+        if (filter.set === 'new' ? !it.copied : filter.set === 'conflict' ? !it.conflict : it.copied || it.conflict) continue;
+      } else if (!it.copied) continue;
+      const row = this.#rowOf(r, it);
+      if (filter.month || filter.year) {
+        const m = SyncMainService.monthOf(row, it);
+        if (!m || (filter.month ? m !== filter.month : m.slice(0, 4) !== String(filter.year))) continue;
+      }
+      const thumb = row && row.thumb_state === 1 && row.thumb_size === row.size && row.thumb_mtime === row.mtime;
+      out.push({ rel: it.rel, copied: !!it.copied, conflict: !!it.conflict, id: row?.id ?? null, thumb: thumb ? 1 : 0, mtime: row?.mtime ?? 0, kind: row?.kind ?? 0, taken: row?.taken_at || it.taken || 0 });
+    }
+    out.sort((a, b) => (a.taken || 0) - (b.taken || 0) || a.rel.localeCompare(b.rel));
+    return { items: out, masterOpen: this.#isOpen(r.master) };
+  }
+
   report(id) {
     if (!Number.isInteger(id) || this.db.closed) return null;
     const r = this.db.getSyncReport(id);
@@ -439,15 +490,11 @@ class SyncMainService {
     r.items.forEach((it, i) => {
       for (const k of changeKinds(it)) kinds[k] = (kinds[k] || 0) + 1;
       // in the master; a photo not there (yet: a simulation, or a copy that failed) is looked for where it came from
-      let row = i < LIST_MAX || it.copied ? this.db.getByPath(path.join(r.master, ...it.rel.split('/'))) : null;
-      if (!row && (i < LIST_MAX || it.copied)) {
-        const from = it.copied ? it.from || it.rel : it.elsewhere;
-        if (from) row = this.db.getByPath(path.join(r.source, ...from.split('/')));
-      }
+      const row = i < LIST_MAX || it.copied ? this.#rowOf(r, it) : null;
       if (it.copied) {
         // the date the photo was taken, as the catalog knows it now (read after the copy), or the one kept then
-        const when = row?.taken_at || it.taken || row?.mtime;
-        if (when) { const d = new Date(when); const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; months[key] = (months[key] || 0) + 1; }
+        const key = SyncMainService.monthOf(row, it);
+        if (key) months[key] = (months[key] || 0) + 1;
       }
       if (i >= LIST_MAX) return;
       const thumb = row && row.thumb_state === 1 && row.thumb_size === row.size && row.thumb_mtime === row.mtime;

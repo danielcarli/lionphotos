@@ -30,7 +30,6 @@ const { ExportMainService } = require('../../platform/export/electron-main/expor
 const { DialogMainService } = require('../../platform/dialogs/electron-main/dialogMainService');
 const { LabelsMainService } = require('../../platform/labels/electron-main/labelsMainService');
 const { FacesMainService } = require('../../platform/faces/electron-main/facesMainService');
-const { BackupMainService } = require('../../platform/backup/electron-main/backupMainService');
 const { SyncMainService } = require('../../platform/backup/electron-main/syncMainService');
 const { ContentIndexMainService } = require('../../platform/library/electron-main/contentIndexMainService');
 const { UpdateMainService } = require('../../platform/update/electron-main/updateMainService');
@@ -294,7 +293,6 @@ if (gotTheLock) app.whenReady().then(() => {
   // what each file is (its hashes), kept with the collection: a sync, or another computer, does not read it again
   const contentIndex = new ContentIndexMainService(library, thumbs, () => mainWindow?.webContents);
   const ops = new OperationsMainService(library, thumbs);
-  const backup = new BackupMainService(library);
   // people's faces, pets and what the photos show (album suggestions): recognizers sharing the graphics card,
   // one at a time
   const gate = { owner: null };
@@ -333,7 +331,6 @@ if (gotTheLock) app.whenReady().then(() => {
     portable,
     new ExportMainService(library, ops),
     labels,
-    backup,
     new SyncMainService(library, portable, ops, () => mainWindow?.webContents, app.getVersion(), contentIndex), // Sync with the master
     contentIndex,
     faces,
@@ -341,7 +338,6 @@ if (gotTheLock) app.whenReady().then(() => {
     scenes,
     update,
   ];
-  ops.backup = backup;
   services.forEach((s) => s.registerChannels(ipcMain));
   // closing: first stop the thumbnail work (nothing more is written), then close the catalog
   app.on('before-quit', () => { thumbs.dispose(); faces.dispose(); pets.dispose(); scenes.dispose(); });

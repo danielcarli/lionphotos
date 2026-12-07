@@ -165,7 +165,7 @@ export class ConfirmationService {
 
   /** How much space the operation concerns, in big type (Recycle Bin: freed once it is emptied; backup: copied). */
   #bytes(view) {
-    if (!view.bytes || !['trash', 'backupCopy', 'syncMaster'].includes(view.kind)) return null;
+    if (!view.bytes || !['trash', 'syncMaster'].includes(view.kind)) return null;
     const b = bytesParts(view.bytes);
     return h(`div.cm-bytes.cm-bytes-${view.kind}`,
       h('span.cm-bytes-number', b.int, h('span.cm-bytes-dec', b.dec), h('span.cm-bytes-unit', b.unit)),

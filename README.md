@@ -28,7 +28,7 @@ LionPhotos opens the folders where your photos and videos already are (your disk
 
 **No import** · **Nothing leaves your computer** · **100,000 photos scroll like 100** · **Free and open source**
 
-![Version 1.121.0](https://img.shields.io/badge/version-1.121.0-161214)
+![Version 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
 ![Status: beta test](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![License: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Platforms: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -105,6 +105,12 @@ Repeated files are found by their content, and their extra copies go to the Limb
 
 <p align="center"><img src="docs/screenshots/reorganize.webp" alt="Reorganize the collection: the proposal, folder by folder, before anything moves" width="860"></p>
 
+### Keep a copy in step, on another disk
+
+*Sync & Backup*, its own tab after the Limbo, compares two folders by their content: the photos the destination lacks are copied into the same subfolders, each copy checked, nothing replaced or deleted. Albums, people, marks and descriptions go along, a simulation shows everything first, and a report keeps what each sync did.
+
+<p align="center"><img src="docs/screenshots/sync.webp" alt="Sync and Backup" width="49%"> <img src="docs/screenshots/sync-report.webp" alt="Sync report" width="49%"><br><sub><b>Sync and Backup</b>: the analysis, from an SD card to the collection · <b>Sync report</b>: what came in, by circles, months and years</sub></p>
+
 **Ready to find your photos again?** [Download LionPhotos](#download) for Windows, macOS or Linux: free, no account, in 10 languages.
 
 ## Why LionPhotos
@@ -157,7 +163,7 @@ LionPhotos is in **beta**. What that means:
 
 - It is used every day on a real collection, and every version passes more than 100 automated end-to-end checks, but it has not yet been used on many different computers and collections.
 - **Tested on a large collection on an ordinary drive:** more than 70,000 files on an external USB 3.1 hard disk — a common spinning disk, not an SSD. On it, the performance has been satisfactory.
-- Before you organize, rename or reorganize a collection for the first time, **keep a backup of it** (the Backup tab can make one). Every operation can be undone and nothing is deleted for good, but a backup is the safest net.
+- Before you organize, rename or reorganize a collection for the first time, **keep a backup of it** (*Sync & Backup*, the tab right after the Limbo, can copy it to another disk). Every operation can be undone and nothing is deleted for good, but a backup is the safest net.
 - The installers are not signed with a paid certificate yet (see [Download](#download)).
 - A RAW file is edited, by default, on the JPG the camera stored inside it (8 bits), which opens at once. The switch **Develop the RAW (16 bits)**, in Adjustments, edits the sensor data instead, developed on this computer with LibRaw, with more room in highlights and shadows. It is new and still being tuned (its colours are not the camera's or Lightroom's) and needs a graphics card with WebGL 2. The **?** beside the switch explains both right there.
 - Found a problem or have a suggestion? Open an [issue](https://github.com/danielcarli/lionphotos/issues) with the version (shown in the status bar) and what you did. LionPhotos never sends anything by itself.
@@ -187,8 +193,7 @@ LionPhotos is in **beta**. What that means:
 | **Repeated files** | SHA-256 in three stages (size → first/last 64 KB → whole file), side by side with their thumbnails. Each copy shows the folder where it is saved, opens in LionPhotos or in the computer's program, shows in its folder or copies its path; *Compare side by side* puts the copy kept next to another (videos open in the computer's program). Choosing another copy moves the mark, not the copies. Folders that repeat each other are shown in full, with *Keep here* for all their files. Select repeated files (one by one, a set of folders, or all) and send their extra copies to the Limbo, from the bar on top or the button at the end. |
 | **Similar photos** | For any day, the shots that are in practice the same picture (a burst, the same pose a few times) are grouped from their thumbnails, on the computer, with the sharpest and best exposed suggested to keep. One click keeps or lets go each photo; the others go to the Limbo together, the raw file and its JPEG as one. Three levels: almost the same, similar, same scene. Also from the Photos bar, beside *Only photos in no album*: the photos shown — a folder, a year, an album — across days. |
 | **Search by what the photo shows** | Type *beach*, *dog*, *birthday* or *sunset* and find the photos that show it, whatever their names. A small model (TinyCLIP, MIT) reads each thumbnail on the computer, on the processor, while “what the photos show” is analysed, and matches it with 605 kinds of scenes, events, objects and places, named in the ten languages of the app. The info panel shows what a photo shows; each name searches for it. Nothing is downloaded or sent. |
-| **Backup** | A master and a backup folder compared by content; verified copies of what is missing, in the same subfolders or in date folders. |
-| **Sync with the master** | Tools › *Sync with the master* (`Ctrl+Shift+M`): choose a master folder and another one. The photos the master lacks (compared by content) are copied into it, in the same folders and subfolders they are in, each copy checked and no file ever replaced or deleted. What was made of them in LionPhotos — albums, people, labels, marks, descriptions, adjustments — is added to the master’s catalog. A photo edited differently on both sides is an **editing conflict**: both editions are kept, the most recent in use; a warning triangle on the thumbnail opens them side by side with only what differs, to use the other one or settle on one. |
+| **Sync and Backup** | *Sync & Backup*, its own tab right after the Limbo (`Ctrl+Shift+M`): choose a master folder and another one. The photos the master lacks (compared by content) are copied into it, in the same folders and subfolders they are in, each copy checked and no file ever replaced or deleted. What was made of them in LionPhotos — albums, people, labels, marks, descriptions, adjustments — is added to the master’s catalog. A photo edited differently on both sides is an **editing conflict**: both editions are kept, the most recent in use; a warning triangle on the thumbnail opens them side by side with only what differs, to use the other one or settle on one. |
 | **Convert** | HEIC/HEIF → JPG or PNG at full resolution, EXIF and colour profile kept, next to the original. |
 | **Formats** | Photos: JPEG, PNG, GIF, WebP, AVIF, BMP, HEIC/HEIF, TIFF, PSD/PSB, camera raw (CR3, CR2, NEF, NRW, ARW, SR2, ORF, RW2, RAF, SRW, PEF, DNG, 3FR, IIQ, ERF, RWL). Videos: MP4, MOV, M4V, 3GP, WebM, MKV, MTS/M2TS, AVI. |
 | **10 languages** | English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, 简体中文, 日本語, 한국어 — detected from the system, switchable in the status bar. |
@@ -214,7 +219,7 @@ The same rules as LionOrganizer:
 | `Ctrl+Shift+E` | To edit |
 | `Ctrl+6` … `Ctrl+9` | Projects · People · Pets · Places |
 | `Ctrl+L` | Limbo |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+0` | Overview · Repeated files · Organize · Backup |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | Overview · Repeated files · Organize |
 | `Alt+←` · `Alt+Home` | Back from an album, project or person · the whole collection, without filters |
 | `Ctrl+B` · `\` | Show/hide the side bar · focus mode (only the photos) |
 | `1` `2` `3` · `0` | Mark the selection great · OK · candidate to delete · clear |
@@ -322,7 +327,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) — current version: **1.121.0**.
+See [CHANGELOG.md](CHANGELOG.md) — current version: **1.125.1**.
 
 ## Credits
 

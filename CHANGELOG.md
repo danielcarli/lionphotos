@@ -2,6 +2,43 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.125.1]
+
+### Documentation
+- Every README screenshot retaken with this version (City blue, English), from the same public-domain photos: Photos, list, the More menu, search, highlights, albums, inside an album, places on the map, viewer, lens correction, description, crop, export, repeated files and Reorganize.
+- New section in the README, in 10 languages: keep a copy in step on another disk, with two new screenshots (Sync and Backup, and its report).
+- The old names of the sync ("Sync with the master", in Tools) replaced in every language by Sync and Backup, its own tab after the Limbo.
+- New `tools/make-demo.py` (builds the demonstration collection and an SD card from the photos credited in the README) and `tools/readme-shots.js` (takes the screenshots from it).
+
+## [1.125.0]
+
+### Changed
+- Sync and Backup has its own tab in the activity bar, right after the Limbo, with a short name (pt-BR "Sinc. e Backup", en "Sync & Backup"); it is no longer one of the Tools.
+- On the sync page, "Source folder" and "Destination folder" are the headings of their cards: larger and bold, with a larger icon, in the yellow and green of each card. "Current folder" / "Selected folder" and the folder name come below them, one step smaller.
+
+## [1.124.0] — 2026-12-07
+
+### Changed
+- **"Sync with the master" is now "Sync and Backup"** — the Tools tab, the page title and the project panel's button (pt-BR: *Sincronização e Backup*).
+- Its two folders are now **Source folder** (was *Folder to sync*) and **Destination folder** (was *Master folder*) — pt-BR: *Pasta de origem* and *Pasta de destino*. In all 10 languages; READMEs updated.
+
+## [1.123.0] — 2026-12-07
+
+### Changed
+- **The history of syncs has a button of its own**, *History*, on the right of the *Sync with the master* title, with how many syncs are kept. It opens the history as a page — the line map of the syncs and the comparison of one with the others — in place of the analysis and the report, with *Back*. A click on a sync opens its report (and leaves the history). With no sync yet the button is off and says the reports will be kept there. The history no longer sits at the end of the page.
+
+## [1.122.0] — 2026-12-07
+
+### Removed
+- **The Backup tab** (Tools, `Ctrl+0`) and its copy operation. *Sync with the master* does what it did — photos compared by content, verified copies, nothing replaced or deleted — with the content index, the simulation, the report and the catalogs merged; to keep a copy on another disk, sync the collection into that disk's folder. Old *backup copy* entries stay readable in the history of operations.
+
+### Changed
+- The two cards that lived on the Backup page — **the catalog in the collection's folder** (`.lionphotos`) and **the metadata in .xmp files** (with its conflicts dialog) — are now at the end of the *Sync with the master* page.
+- The project panel's *Check the backup* button opens *Sync with the master*.
+
+### Added
+- **The charts of a sync report open their photos, as a gallery with Back.** A month or a year of the calendar of new photos, a label created in the master, a ring of the nested circles (new / synced / editing conflict) and a petal of the wheel (marks, descriptions, adjustments, albums, people, faces…) each open a gallery of those photos in the report's place: large thumbnails, the file name on hover, the editing-conflict triangle; a click opens the photo in the viewer with the others of the gallery, and *Back* returns to the report. *+N* among the labels created shows them all.
+
 ## [1.121.0] — 2026-12-06
 
 ### Added

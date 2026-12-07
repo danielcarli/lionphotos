@@ -16,6 +16,8 @@ import { ViewPane } from '../../browser/viewPane.js';
 import { fieldLabel, fieldValue, showEditions } from '../photos/editionsDialog.js';
 import { LABEL_ICON } from '../../services/labels/browser/labelsService.js';
 import { sourceIcon, sourceName, sourceTitle } from '../../browser/folderSource.js';
+import { portableCard } from './portableCard.js';
+import { xmpCard, openConflicts } from './xmpCard.js';
 import { nestChart, kindWheel, kindsOf, kindName, captureCalendar, historyScales, historyMap } from './syncCharts.js';
 
 const folderName = (p) => String(p).split(/[\\/]/).filter(Boolean).pop() || String(p);
@@ -28,18 +30,22 @@ function etaText(p) {
 
 const PAGE = 400;
 const REPORT_PAGE = 120;
+const GALLERY_PAGE = 300;
 
 export class SyncView extends ViewPane {
   tab = 'copy';
   shown = PAGE;
   repFilter = 'all';  // the report's list: all | new | synced | conflicts
-  repKind = null;     // …and what the photos got (a petal of the wheel): mark, text, adjust, album…
   repShown = REPORT_PAGE;
   repId = 0;
 
   constructor(services) {
     super(services, 'sync');
     this.sync.onDidChange(() => this.invalidate());
+    // the collection's catalog in its folder, and its metadata in .xmp files (they were on the Backup page)
+    this.portable?.onDidChange(() => this.invalidate());
+    this.xmp?.onDidChange(() => this.invalidate());
+    if (this.xmp) this.xmp.resolver = () => openConflicts(services);
     // a report on the page: its thumbnails come as they are made, its conflicts go as they are settled
     this.library.onDidUpdateItems(() => { if (this.sync.report) this.invalidate(); });
     // …and the merged catalog read back (a new set of items): the conflicts can be seen from the report
@@ -53,10 +59,12 @@ export class SyncView extends ViewPane {
     setChildren(this.element,
       this.#intro(),
       s.syncing ? this.#progress(s.syncing) : null,
-      r ? this.#summary(r) : null,
-      r ? this.#list(r) : null,
-      s.report ? this.#report(s.report) : null,
-      s.history.length ? this.#history(s.history) : null);
+      ...(this.showHistory && s.history.length ? [this.#history(s.history)] : [
+        r ? this.#summary(r) : null,
+        r ? this.#list(r) : null,
+        s.report ? this.#report(s.report) : null]),
+      portableCard(this.services),
+      xmpCard(this.services));
   }
 
   // ------------------------------------------------------------------ choosing and analysing
@@ -64,7 +72,8 @@ export class SyncView extends ViewPane {
     const s = this.sync;
     const path = s[which];
     return h(`div.bk-slot.bk-${which === 'master' ? 'master' : 'backup'}.sy-${which}`,
-      h('div.eyebrow', h('span', { html: icon(which === 'master' ? 'star' : 'folderOpen', 13) }), t(which === 'master' ? 'backup.master' : 'sync.source')),
+      // what the folder is in the sync — the first thing read on the card
+      h('div.sy-role', h('span', { html: icon(which === 'master' ? 'star' : 'folderOpen', 20) }), t(which === 'master' ? 'sync.target' : 'sync.source')),
       // the folder to sync is named by what it is to this window: the collection open now, or another one chosen
       which === 'source' && path ? h('div.bk-slot-name', t(path === this.library.root ? 'sync.slot.current' : 'sync.slot.chosen')) : null,
       // the folder itself, in view: where it is (its icon: this computer, an external disk, Google Drive…), its name, its path
@@ -101,7 +110,12 @@ export class SyncView extends ViewPane {
     }
     const intro = pageIntro('sync', t('sync.lead'), 'p.muted.bk-lead');
     return h('div.card.bk-intro.sy-intro',
-      h('div.view-title-row', h('h1.view-title', t('sync.title')), intro.help),
+      h('div.view-title-row', h('h1.view-title', t('sync.title')), intro.help,
+        h('span.toolbar-spacer'),
+        // the history of syncs, a page of its own (the line map and the comparison with the others)
+        h(`button.btn.btn-secondary.sy-history-btn${this.showHistory ? '.active' : ''}`, { type: 'button', 'aria-pressed': String(!!this.showHistory), disabled: !s.history.length,
+          title: s.history.length ? t('sync.history.hint') : t('sync.history.empty'), onclick: () => this.#toggleHistory() },
+          h('span', { html: icon('history', 15) }), t('sync.history.button'), s.history.length ? h('span.sy-history-count', formatNumber(s.history.length)) : null)),
       intro.body,
       h('div.bk-slots',
         this.#slot('source'),
@@ -193,17 +207,17 @@ export class SyncView extends ViewPane {
   }
 
   #report(rep) {
-    if (this.repId !== rep.id) { this.repId = rep.id; this.repFilter = 'all'; this.repKind = null; this.repShown = REPORT_PAGE; }
+    if (this.repId !== rep.id) { this.gallery = null; this.allLabels = false; this.repId = rep.id; this.repFilter = 'all'; this.repShown = REPORT_PAGE; }
     const tt = rep.totals;
     const name = (p) => p.split(/[\\/]/).filter(Boolean).pop() || p;
     const is = { new: (i) => i.copied, synced: (i) => !i.copied, conflicts: (i) => !!i.conflict, all: () => true };
     const counts = { all: rep.items.length, new: rep.items.filter(is.new).length, synced: rep.items.filter(is.synced).length, conflicts: rep.items.filter(is.conflicts).length };
-    const rows = rep.items.filter((i) => is[this.repFilter](i) && (!this.repKind || kindsOf(i).has(this.repKind)));
+    const rows = rep.items.filter(is[this.repFilter]);
     // what the photos got, by kind (a report from 1.113.0 counts it from its list)
     const kinds = rep.kinds || rep.items.reduce((o, i) => { for (const k of kindsOf(i)) o[k] = (o[k] || 0) + 1; return o; }, {});
-    const pickKind = (k) => { this.repKind = k; this.repShown = REPORT_PAGE; this.render(); };
     const sim = !!rep.simulated;
-    const nest = nestChart(tt, sim), wheel = kindWheel(kinds, this.repKind, pickKind), calendar = captureCalendar(rep.months);
+    const nest = nestChart(tt, sim, (set, title) => this.#openGallery(rep, { set }, title)),
+      wheel = kindWheel(kinds, null, (kind) => this.#openGallery(rep, { kind }, `${kindName(kind)} · ${tn('sync.chart.cal.photos', kinds[kind] || 0, { count: formatNumber(kinds[kind] || 0) })}`)), calendar = captureCalendar(rep.months, (filter, title) => this.#openGallery(rep, filter, title));
     const seg = (id, label) => h(`button.sy-rep-seg${this.repFilter === id ? '.active' : ''}`, { 'aria-pressed': String(this.repFilter === id), disabled: !counts[id] && id !== 'all',
       onclick: () => { this.repFilter = id; this.repShown = REPORT_PAGE; this.render(); } }, label, h('span.sy-rep-seg-n', formatNumber(counts[id])));
     const thumb = (it) => {
@@ -229,6 +243,7 @@ export class SyncView extends ViewPane {
             it.copied && it.size ? h('span.sy-rep-size', formatBytes(it.size)) : null),
           h('ul.sy-rep-changes', this.#changes(rep, it))));
     };
+    if (this.gallery?.reportId === rep.id) return this.#gallery(rep);
     return h('div.card.sy-report', { 'data-report': String(rep.id) },
       h('div.sy-rep-top',
         h(`span.sy-last-icon${sim ? '.is-sim' : ''}`, { html: icon(sim ? 'play' : 'check', 18) }),
@@ -237,10 +252,8 @@ export class SyncView extends ViewPane {
         h('button.btn.btn-ghost.btn-sm.sy-rep-close', { title: t('sync.rep.close'), 'aria-label': t('sync.rep.close'), onclick: () => this.sync.closeReport() }, h('span', { html: icon('close', 14) }))),
       // the photos of the other folder, nested (new / the same / synced / conflicts), and what they got
       nest || wheel ? h('div.sy-charts',
-        nest ? h('section.sy-chart-box', h('div.sy-chart-head', h('strong', t('sync.chart.nest.title')), h('span.small.muted', t('sync.chart.nest.hint'))), nest) : null,
-        wheel ? h('section.sy-chart-box', h('div.sy-chart-head', h('strong', t('sync.chart.wheel.title')), h('span.small.muted', t('sync.chart.wheel.hint'))), wheel,
-          this.repKind ? h('p.small.sy-wheel-note', t('sync.chart.wheel.filtered', { name: kindName(this.repKind) }), ' ',
-            h('button.btn.btn-ghost.btn-sm.sy-wheel-all', { onclick: () => pickKind(null) }, t('sync.chart.wheel.all'))) : null) : null) : null,
+        nest ? h('section.sy-chart-box', h('div.sy-chart-head', h('strong', t('sync.chart.nest.title')), h('span.small.muted', `${t('sync.chart.nest.hint')} ${t('sync.chart.nest.click')}`)), nest) : null,
+        wheel ? h('section.sy-chart-box', h('div.sy-chart-head', h('strong', t('sync.chart.wheel.title')), h('span.small.muted', t('sync.chart.wheel.hint'))), wheel) : null) : null,
       h('p.small.muted.sy-rep-also',
         [tt.bytes ? formatBytes(tt.bytes) : null, tt.unchanged ? tn('sync.rep.same', tt.unchanged) : null, tt.failed ? tn('sync.rep.failed', tt.failed) : null].filter(Boolean).join(' · ')),
       sim ? h('div.sy-sim-note',
@@ -254,8 +267,10 @@ export class SyncView extends ViewPane {
         h('div', h('strong', tn(sim ? 'sync.sim.conflicts' : 'sync.doneConflicts', tt.conflicts)), h('p.small.muted', t(sim ? 'sync.sim.conflictsHow' : rep.masterOpen ? 'sync.conflictsHow' : 'sync.openMaster'))),
         !sim && rep.masterOpen && this.library.conflictCount() ? h('button.btn.btn-secondary.btn-sm.sy-see', { onclick: () => this.#seeConflicts() }, t('sync.seeConflicts')) : null) : null,
       calendar,
+      // the labels it made: each one opens its photos; "+N" shows them all
       rep.labels?.length ? h('div.sy-rep-labels', h('span.small.muted', t(sim ? 'sync.sim.labelsNew' : 'sync.rep.labelsNew')),
-        rep.labels.slice(0, 40).map((l) => h('span.bk-tag', l.name)), rep.labels.length > 40 ? h('span.bk-tag', `+${rep.labels.length - 40}`) : null) : null,
+        rep.labels.slice(0, this.allLabels ? rep.labels.length : 40).map((l) => h('button.bk-tag.sy-label-chip', { type: 'button', title: t('sync.gallery.open'), onclick: () => this.#openGallery(rep, { label: { type: l.type, name: l.name } }, l.name) }, l.name)),
+        rep.labels.length > 40 && !this.allLabels ? h('button.bk-tag.sy-label-more', { type: 'button', onclick: () => { this.allLabels = true; this.render(); } }, `+${rep.labels.length - 40}`) : null) : null,
       (rep.failed || []).length ? h('div.sy-rep-labels', h('span.small.muted', t('sync.rep.tag.failed')), rep.failed.slice(0, 20).map((f) => h('span.bk-tag.sy-tag-conflict', { title: f.error || '' }, f.name))) : null,
       rep.items.length ? [
         h('div.sy-rep-segs', { role: 'group' }, seg('all', t('sync.rep.filter.all')), seg('new', t('sync.rep.filter.new')), seg('synced', t('sync.rep.filter.synced')), seg('conflicts', t('sync.rep.filter.conflicts'))),
@@ -265,17 +280,73 @@ export class SyncView extends ViewPane {
       ] : h('p.muted.sy-rep-none', t('sync.rep.noChanges')));
   }
 
+  #toggleHistory(on = !this.showHistory) {
+    this.showHistory = on;
+    this.render();
+    requestAnimationFrame(() => this.element.querySelector(on ? '.sy-history' : '.sy-intro')?.scrollIntoView({ block: 'start' }));
+  }
+
+  // ------------------------------------------------------------------ a gallery of a report's photos
+  /** The photos behind a month, a year or a label of the report, as a gallery (with the way back). */
+  async #openGallery(rep, filter, title) {
+    const key = JSON.stringify(filter);
+    this.gallery = { reportId: rep.id, key, title, items: null, shown: GALLERY_PAGE };
+    this.render();
+    requestAnimationFrame(() => this.element.querySelector('.sy-gallery')?.scrollIntoView({ block: 'start' }));
+    const res = await this.host.sync.reportPhotos(rep.id, filter).catch(() => null);
+    if (this.gallery?.key !== key || this.gallery.reportId !== rep.id) return;
+    this.gallery.items = res?.items || [];
+    this.render();
+  }
+
+  #closeGallery() {
+    this.gallery = null;
+    this.render();
+    requestAnimationFrame(() => this.element.querySelector('.sy-cal, .sy-report')?.scrollIntoView({ block: 'center' }));
+  }
+
+  #gallery(rep) {
+    const g = this.gallery;
+    const items = g.items || [];
+    const open = (it) => {
+      const live = this.#photo(rep, it);
+      if (!live) { this.notifications.info(t('sync.rep.openMaster')); return; }
+      const list = items.map((x) => this.#photo(rep, x)).filter(Boolean);
+      this.viewer.open(list, Math.max(0, list.indexOf(live)), null, { title: g.title });
+    };
+    const tile = (it) => {
+      const live = this.#photo(rep, it);
+      const ok = live ? live.thumb === 1 : it.id && it.thumb;
+      const name = it.rel.slice(it.rel.lastIndexOf('/') + 1);
+      const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1) : '';
+      return h('button.sy-gallery-tile', { type: 'button', title: it.rel, 'data-rel': it.rel, onclick: () => open(it) },
+        ok ? h('img', { src: `lionthumb://t/${it.id}?v=${live?.mtime ?? it.mtime}`, alt: '', loading: 'lazy', decoding: 'async', draggable: false })
+          : h('span.thumb-ph.failed', h('span.ph-ext', ext.toUpperCase())),
+        it.conflict ? h('span.sy-rep-thumb-warn', { html: icon('warning', 11) }) : null,
+        h('span.sy-gallery-name', name));
+    };
+    return h('div.card.sy-report.sy-gallery', { 'data-report': String(rep.id) },
+      h('div.sy-gallery-head',
+        h('button.btn.btn-secondary.btn-sm.sy-gallery-back', { type: 'button', onclick: () => this.#closeGallery() }, h('span', { html: icon('chevronLeft', 14) }), t('sync.gallery.back')),
+        h('div.sy-gallery-title', h('h2.pc-title', g.title), h('span.muted', g.items ? tn('sync.chart.cal.photos', items.length, { count: formatNumber(items.length) }) : t('sync.gallery.loading')))),
+      g.items && !items.length ? h('p.muted', t('sync.gallery.none')) : null,
+      h('div.sy-gallery-grid', items.slice(0, g.shown).map(tile)),
+      items.length > g.shown ? h('button.btn.btn-secondary.dup-more', { onclick: () => { g.shown += GALLERY_PAGE * 2; this.render(); } }, tn('sync.rep.more', items.length - g.shown)) : null);
+  }
+
   /**
    * Every sync made, newest first, as a line map (the master the trunk, each folder synced with it a line coming in;
    * a click opens its report), beside the open one (or the last) against the others on parallel scales.
    */
   #history(list) {
     const open = this.sync.report?.id ?? null;
-    const go = (id) => (open === id ? this.sync.closeReport() : this.sync.openReport(id).then(() => requestAnimationFrame(() => this.element.querySelector('.sy-report')?.scrollIntoView({ block: 'start', behavior: 'smooth' }))));
+    const go = (id) => (this.showHistory = false, this.gallery = null, this.render(), this.sync.openReport(id).then(() => requestAnimationFrame(() => this.element.querySelector('.sy-report')?.scrollIntoView({ block: 'start', behavior: 'smooth' }))));
     const scales = historyScales(list, open ?? list[0]?.id);
     const chosen = list.find((r) => r.id === (open ?? list[0]?.id));
     return h('div.card.sy-history',
-      h('div.bk-list-head', h('strong', t('sync.history.title')), h('span.muted', t('sync.chart.mapHint'))),
+      h('div.sy-gallery-head',
+        h('button.btn.btn-secondary.btn-sm.sy-history-back', { type: 'button', onclick: () => this.#toggleHistory(false) }, h('span', { html: icon('chevronLeft', 14) }), t('sync.gallery.back')),
+        h('div.sy-gallery-title', h('h2.pc-title', t('sync.history.title')), h('span.muted', t('sync.chart.mapHint')))),
       h(`div.sy-history-body${scales ? '.has-scales' : ''}`,
         historyMap(list, open, go),
         scales ? h('section.sy-chart-box.sy-scales-box',

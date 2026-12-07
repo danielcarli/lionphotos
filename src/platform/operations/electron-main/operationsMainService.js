@@ -17,7 +17,7 @@ const { t, tn, formatBytes } = require('../../nls/common/nls');
 const { relatedFiles, withSidecars, placeSet, stemKey, extOf, SIDECARS } = require('../node/photoSets');
 const { orphansIn, xmpHints, placeOrphans } = require('../node/sidecars');
 const { exportNames, DEFAULT_PATTERN } = require('../../export/node/exportFiles');
-const { copyVerified } = require('../../backup/electron-main/backupMainService');
+const { copyVerified } = require('../../backup/node/copyVerified');
 const { proposeReorganization } = require('../node/reorganize');
 const { kindOf } = require('../../library/node/mediaTypes');
 
@@ -229,7 +229,6 @@ class OperationsMainService {
       undo: () => this.#planUndo(payload),
       clearCache: () => this.#planClearCache(),
       convert: () => this.#planConvert(payload),
-      backupCopy: () => this.#planBackupCopy(payload),
       renameFolder: () => this.#planRenameFolder(payload),
       renameFile: () => this.#planRenameFile(payload),
       reorganize: () => this.#planReorganize(payload),
@@ -270,7 +269,6 @@ class OperationsMainService {
       undo: () => this.#runUndo(p.plan),
       clearCache: () => this.#runClearCache(),
       convert: () => this.#runConvert(p.plan),
-      backupCopy: () => this.#runBackupCopy(p.plan),
       renameFolder: () => this.#runRenameFolder(p.plan),
       renameFile: () => this.#runRenameFile(p.plan),
       reorganize: () => this.#runReorganize(p.plan),
@@ -748,76 +746,6 @@ class OperationsMainService {
     const first = plan.renames[0];
     const opId = this.db.logOperation({ kind: 'renameFile', root, summary: t('main.ops.renameFile.summary', { from: path.basename(first.src), to: path.basename(first.dst) }), items: done });
     return { from: path.basename(first.src), to: path.basename(first.dst), folder: path.relative(root, path.dirname(first.dst)), opId };
-  }
-
-  // ------------------------------------------------------------------ backup: copy what is missing on the other side
-  /**
-   * @param {{ session:string, direction:'toBackup'|'toMaster', layout:'mirror'|'date', indices?:number[] }} p
-   *   mirror: the same subfolders as on the side it comes from · date: YYYY/YYYY-MM folders
-   */
-  async #planBackupCopy({ session, direction, layout, indices }) {
-    if (!this.backup) throw new Error(t('main.ops.errors.unknownOperation'));
-    if (layout !== 'mirror' && layout !== 'date') throw new Error(t('main.ops.errors.unknownOperation'));
-    const { files, from, to } = this.backup.filesToCopy(session, direction, indices);
-    if (!files.length) throw new Error(t('main.backup.errors.nothing'));
-    const copies = [];
-    const taken = new Set();
-    for (const f of files) {
-      if (await isGone(f.path)) continue;
-      const rel = layout === 'date' ? path.join(dateFolder(f.taken || f.mtime, 'yearSlashMonth'), f.name) : f.rel;
-      const target = path.join(to, rel);
-      if (!inside(to, target)) continue;
-      const dst = await uniquePath(target, taken);
-      taken.add(dst.toLowerCase());
-      copies.push({ src: f.path, dst, size: f.size });
-    }
-    if (!copies.length) throw new Error(t('main.backup.errors.nothing'));
-    const bytes = copies.reduce((s, c) => s + c.size, 0);
-    const free = await fs.promises.statfs(to).then((s) => s.bavail * s.bsize).catch(() => null);
-    if (free !== null && free < bytes * 1.02) throw new Error(t('main.backup.errors.noSpace', { need: formatBytes(bytes), free: formatBytes(free) }));
-    const folders = new Set(copies.map((c) => path.dirname(c.dst)));
-    return {
-      copies, to,
-      view: {
-        title: tn(direction === 'toBackup' ? 'main.ops.backupCopy.titleToBackup' : 'main.ops.backupCopy.titleToMaster', copies.length),
-        message: tn('main.ops.backupCopy.message', copies.length, { size: formatBytes(bytes), folder: to, folders: tn('main.ops.organize.folders', folders.size) }),
-        items: copies.slice(0, PREVIEW).map((c) => ({ label: path.basename(c.src), detail: '→ ' + path.relative(to, c.dst), size: c.size })),
-        more: Math.max(0, copies.length - PREVIEW),
-        count: copies.length, bytes,
-        confirmLabel: t('main.ops.backupCopy.confirm'), danger: false,
-      },
-    };
-  }
-
-  /** In the background, one file at a time, each copy checked against its original (SHA-256). */
-  #runBackupCopy(plan) {
-    const tell = (msg) => { const ui = this.thumbs.uiContents(); if (ui && !ui.isDestroyed()) ui.send('ops:backupCopy', msg); };
-    const total = plan.copies.length;
-    const bytesTotal = plan.copies.reduce((s, c) => s + c.size, 0);
-    (async () => {
-      const done = [];
-      const failed = [];
-      let bytesDone = 0;
-      let last = 0;
-      for (const c of plan.copies) {
-        try {
-          await copyVerified(c.src, c.dst, (n) => {
-            bytesDone += n;
-            const now = Date.now();
-            if (now - last > 250) { last = now; tell({ done: done.length, failed: failed.length, total, bytesDone, bytesTotal, current: path.basename(c.src) }); }
-          });
-          done.push({ src: c.src, dst: c.dst });
-        } catch (err) {
-          console.warn('backup copy', c.src, err?.message || err);
-          failed.push(c.src);
-        }
-      }
-      if (done.length) {
-        this.db.logOperation({ kind: 'backupCopy', root: plan.to, summary: tn('main.ops.backupCopy.summary', done.length, { folder: path.basename(plan.to) }), items: done });
-      }
-      tell({ done: done.length, failed: failed.length, total, bytesDone, bytesTotal, finished: true });
-    })();
-    return { started: total, bytes: bytesTotal };
   }
 
   // ------------------------------------------------------------------ move to a folder (with subfolders by kind)

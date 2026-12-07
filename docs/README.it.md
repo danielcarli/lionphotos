@@ -28,7 +28,7 @@ LionPhotos apre le cartelle dove le tue foto e i tuoi video si trovano già (il 
 
 **Nessuna importazione** · **Nulla lascia il tuo computer** · **100.000 foto scorrono come 100** · **Gratuito e open source**
 
-![Versione 1.121.0](https://img.shields.io/badge/version-1.121.0-161214)
+![Versione 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
 ![Stato: versione beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licenza: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Piattaforme: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -105,6 +105,12 @@ I file doppi sono trovati dal loro contenuto, e le copie in più vanno nel Limbo
 
 <p align="center"><img src="screenshots/reorganize.webp" alt="Riorganizza la raccolta: la proposta, cartella per cartella, prima che qualcosa si sposti" width="860"></p>
 
+### Tieni una copia aggiornata, su un altro disco
+
+*Sinc. e backup*, scheda propria subito dopo il Limbo, confronta due cartelle in base al contenuto: le foto che mancano alla destinazione vengono copiate nelle stesse sottocartelle, ogni copia verificata, niente sostituito né cancellato. Album, persone, segni e descrizioni vanno con loro, una simulazione mostra tutto prima e un resoconto conserva ciò che ha fatto ogni sincronizzazione.
+
+<p align="center"><img src="screenshots/sync.webp" alt="Sincronizzazione e backup" width="49%"> <img src="screenshots/sync-report.webp" alt="Resoconto della sincronizzazione" width="49%"><br><sub><b>Sincronizzazione e backup</b>: l’analisi, da una scheda SD alla raccolta · <b>Resoconto della sincronizzazione</b>: ciò che è arrivato, in cerchi, mesi e anni</sub></p>
+
 **Pronto a ritrovare le tue foto?** [Scarica LionPhotos](#scarica) per Windows, macOS o Linux: gratuito, senza account, in 10 lingue.
 
 ## Perché LionPhotos
@@ -157,7 +163,7 @@ LionPhotos è in **beta**. Significa che:
 
 - È usato ogni giorno su una raccolta reale, e ogni versione supera più di 100 controlli automatici end-to-end, ma non è ancora stato usato su molti computer e raccolte diversi.
 - **Provato su una grande raccolta, su un disco comune:** più di 70.000 file su un disco rigido esterno USB 3.1 — un disco normale, non un SSD. In questa prova le prestazioni si sono dimostrate soddisfacenti.
-- Prima di organizzare, rinominare o riorganizzare una raccolta per la prima volta, **tienine un backup** (la scheda Backup può farlo). Ogni operazione si può annullare e niente viene eliminato per sempre, ma il backup è la rete più sicura.
+- Prima di organizzare, rinominare o riorganizzare una raccolta per la prima volta, **tienine un backup** («Sinc. e backup», la scheda subito dopo il Limbo, può copiarla su un altro disco). Ogni operazione si può annullare e niente viene eliminato per sempre, ma il backup è la rete più sicura.
 - I programmi di installazione non sono ancora firmati con un certificato a pagamento (vedi [Scarica](#scarica)).
 - Un file RAW si modifica, di norma, sul JPG che la fotocamera ha salvato al suo interno (8 bit), che si apre subito. L’interruttore **Sviluppa il RAW (16 bit)**, in Regolazioni, modifica invece i dati del sensore, sviluppati su questo computer con LibRaw, con più margine su alte luci e ombre. È nuovo e ancora in messa a punto (i colori non sono quelli della fotocamera né di Lightroom) e richiede una scheda grafica con WebGL 2. Il **?** accanto all’interruttore spiega entrambe le modalità lì stesso.
 - Hai trovato un problema o hai un suggerimento? Apri una [issue](https://github.com/danielcarli/lionphotos/issues) con la versione (nella barra di stato) e cosa hai fatto. LionPhotos non invia mai nulla da solo.
@@ -187,8 +193,7 @@ LionPhotos è in **beta**. Significa che:
 | **File ripetuti** | SHA-256 in tre fasi (dimensione → primi/ultimi 64 KB → file intero), affiancati con le loro miniature. Ogni copia mostra la cartella dove è salvata, si apre in LionPhotos o nel programma del computer, si mostra nella sua cartella o ne copia il percorso; *Confronta affiancate* mette la copia tenuta accanto a un’altra (i video si aprono nel programma del computer). Scegliere un’altra copia sposta il segno, non le copie. Le cartelle che si ripetono sono mostrate per intero, con *Tieni qui* per tutti i loro file. Seleziona i file ripetuti (uno per uno, un insieme di cartelle o tutti) e manda le copie in più nel Limbo, dalla barra in alto o dal pulsante in fondo. |
 | **Foto simili** | Per ogni giorno, gli scatti che in pratica sono la stessa immagine (una raffica, la stessa posa più volte) vengono raggruppati dalle miniature, sul computer, con la più nitida e meglio esposta suggerita da tenere. Un clic tiene o lascia andare ogni foto; le altre vanno insieme nel Limbo, il RAW e il suo JPG come una sola. Tre livelli: quasi uguali, simili, stessa scena. Anche dalla barra di Foto, accanto a *Solo foto senza album*: le foto mostrate — una cartella, un anno, un album — su più giorni. |
 | **Ricerca per ciò che mostra la foto** | Scrivi *spiaggia*, *cane*, *compleanno* o *tramonto* e trova le foto che lo mostrano, qualunque sia il loro nome. Un piccolo modello (TinyCLIP, MIT) legge ogni miniatura sul computer, con il processore, mentre si analizza «cosa mostrano le foto», e la confronta con 605 tipi di scene, eventi, oggetti e luoghi, con nomi nelle dieci lingue dell’app. Il pannello informazioni mostra cosa mostra la foto; ogni nome lo cerca. Niente viene scaricato o inviato. |
-| **Backup** | Una cartella principale e una di backup confrontate per contenuto; copie verificate di ciò che manca, nelle stesse sottocartelle o in cartelle per data. |
-| **Sincronizza con la principale** | Strumenti › *Sincronizza con la principale* (`Ctrl+Shift+M`): scegli la cartella principale e un’altra cartella. Le foto che mancano nella principale (confrontate per contenuto) vi vengono copiate, nelle stesse cartelle e sottocartelle, ogni copia verificata e nessun file sostituito o eliminato. Ciò che ne è stato fatto in LionPhotos — album, persone, etichette, contrassegni, descrizioni, regolazioni — si aggiunge al catalogo della principale. Una foto modificata in modo diverso dalle due parti è un **conflitto di modifica**: si conservano entrambe le edizioni, la più recente in uso; un triangolo di avviso sulla miniatura le apre fianco a fianco, solo con ciò che cambia, per usare l’altra o tenerne una. |
+| **Sincronizzazione e backup** | *Sinc. e backup*, scheda propria subito dopo il Limbo (`Ctrl+Shift+M`): scegli la cartella principale e un’altra cartella. Le foto che mancano nella principale (confrontate per contenuto) vi vengono copiate, nelle stesse cartelle e sottocartelle, ogni copia verificata e nessun file sostituito o eliminato. Ciò che ne è stato fatto in LionPhotos — album, persone, etichette, contrassegni, descrizioni, regolazioni — si aggiunge al catalogo della principale. Una foto modificata in modo diverso dalle due parti è un **conflitto di modifica**: si conservano entrambe le edizioni, la più recente in uso; un triangolo di avviso sulla miniatura le apre fianco a fianco, solo con ciò che cambia, per usare l’altra o tenerne una. |
 | **Converti** | HEIC/HEIF → JPG o PNG a piena risoluzione, mantenendo EXIF e profilo colore, accanto all'originale. |
 | **Formati** | Foto: JPEG, PNG, GIF, WebP, AVIF, BMP, HEIC/HEIF, TIFF, PSD/PSB, RAW della fotocamera (CR3, CR2, NEF, NRW, ARW, SR2, ORF, RW2, RAF, SRW, PEF, DNG, 3FR, IIQ, ERF, RWL). Video: MP4, MOV, M4V, 3GP, WebM, MKV, MTS/M2TS, AVI. |
 | **10 lingue** | English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, 简体中文, 日本語, 한국어 — rilevata dal sistema, modificabile nella barra di stato. |
@@ -214,7 +219,7 @@ Le stesse regole di LionOrganizer:
 | `Ctrl+Shift+E` | Da modificare |
 | `Ctrl+6` … `Ctrl+9` | Progetti · Persone · Animali · Luoghi |
 | `Ctrl+L` | Limbo |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+0` | Panoramica · File ripetuti · Organizza · Backup |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | Panoramica · File ripetuti · Organizza |
 | `Alt+←` · `Alt+Home` | Torna da un album, progetto o persona · l'intera raccolta, senza filtri |
 | `Ctrl+B` · `\` | Mostra/nascondi la barra laterale · modalità concentrazione (solo le foto) |
 | `1` `2` `3` · `0` | Segna la selezione come ottima · OK · da eliminare · togli il segno |
@@ -322,7 +327,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-foto"; npm run test:e2e
 
 ## Registro delle modifiche
 
-Vedi [CHANGELOG.md](../CHANGELOG.md) (in inglese) — versione attuale: **1.121.0**.
+Vedi [CHANGELOG.md](../CHANGELOG.md) (in inglese) — versione attuale: **1.125.1**.
 
 ## Riconoscimenti
 

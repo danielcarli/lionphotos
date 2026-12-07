@@ -214,17 +214,11 @@ contextBridge.exposeInMainWorld('host', {
     simulate: (session) => ipcRenderer.invoke('sync:simulate', session),
     indexState: (folders) => ipcRenderer.invoke('sync:indexState', folders),
     sources: (folders) => ipcRenderer.invoke('sync:sources', folders),
+    reportPhotos: (id, filter) => ipcRenderer.invoke('sync:reportPhotos', id, filter),
     history: () => ipcRenderer.invoke('sync:history'),
     report: (id) => ipcRenderer.invoke('sync:report', id),
     onProgress: on('sync:progress'),
     onCopy: on('sync:copy'),
-  },
-  // backup by folders: compare a master and a backup folder (only reads); copying goes through ops
-  backup: {
-    compare: (opts) => ipcRenderer.invoke('backup:compare', opts),
-    cancel: () => ipcRenderer.invoke('backup:cancel'),
-    copyCatalog: (session) => ipcRenderer.invoke('backup:copyCatalog', session),
-    onProgress: on('backup:progress'),
   },
   ops: {
     prepare: (kind, payload) => ipcRenderer.invoke('ops:prepare', kind, payload),
@@ -235,6 +229,5 @@ contextBridge.exposeInMainWorld('host', {
     onConvert: on('ops:convert'),
     onProgress: on('ops:progress'),
     cancelRun: () => ipcRenderer.invoke('ops:cancelRun'),
-    onBackupCopy: on('ops:backupCopy'),
   },
 });

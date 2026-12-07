@@ -28,7 +28,7 @@ LionPhotos abre las carpetas donde ya están tus fotos y vídeos (tu disco, un d
 
 **Sin importar nada** · **Nada sale de tu ordenador** · **100 000 fotos se desplazan como 100** · **Gratuito y de código abierto**
 
-![Versión 1.121.0](https://img.shields.io/badge/version-1.121.0-161214)
+![Versión 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
 ![Estado: prueba beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licencia: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plataformas: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -105,6 +105,12 @@ Los archivos repetidos se encuentran por su contenido, y las copias de más van 
 
 <p align="center"><img src="screenshots/reorganize.webp" alt="Reorganizar la colección: la propuesta, carpeta por carpeta, antes de que nada se mueva" width="860"></p>
 
+### Mantén una copia al día, en otro disco
+
+*Sinc. y copia*, pestaña propia justo después del Limbo, compara dos carpetas por su contenido: las fotos que faltan en el destino se copian en las mismas subcarpetas, cada copia verificada, nada reemplazado ni borrado. Álbumes, personas, marcas y descripciones van con ellas, una simulación lo muestra todo antes y un informe guarda lo que hizo cada sincronización.
+
+<p align="center"><img src="screenshots/sync.webp" alt="Sincronización y copia" width="49%"> <img src="screenshots/sync-report.webp" alt="Informe de la sincronización" width="49%"><br><sub><b>Sincronización y copia</b>: el análisis, de una tarjeta SD a la colección · <b>Informe de la sincronización</b>: lo que llegó, en círculos, meses y años</sub></p>
+
 **¿Listo para reencontrar tus fotos?** [Descarga LionPhotos](#descargar) para Windows, macOS o Linux: gratis, sin cuenta, en 10 idiomas.
 
 ## Por qué LionPhotos
@@ -157,7 +163,7 @@ LionPhotos está en **beta**. Eso significa:
 
 - Se usa a diario con una colección real, y cada versión supera más de 100 comprobaciones automáticas de extremo a extremo, pero todavía no se ha usado en muchos ordenadores y colecciones distintos.
 - **Probado con una colección grande en un disco común:** más de 70 000 archivos en un disco duro externo USB 3.1 — un disco común, no un SSD. En esta prueba, el rendimiento ha resultado satisfactorio.
-- Antes de organizar, renombrar o reorganizar una colección por primera vez, **tenga una copia de seguridad** (la pestaña Copia de seguridad puede hacerla). Toda operación se puede deshacer y nada se borra para siempre, pero la copia de seguridad es la red más segura.
+- Antes de organizar, renombrar o reorganizar una colección por primera vez, **tenga una copia de seguridad** («Sinc. y copia», la pestaña justo después del Limbo, puede copiarla a otro disco). Toda operación se puede deshacer y nada se borra para siempre, pero la copia de seguridad es la red más segura.
 - Los instaladores todavía no están firmados con un certificado de pago (vea [Descargar](#descargar)).
 - Un archivo RAW se edita, por defecto, sobre el JPG que la cámara guardó dentro (8 bits), que se abre al instante. El interruptor **Revelar el RAW (16 bits)**, en Ajustes, edita los datos del sensor, revelados en este ordenador con LibRaw, con más margen en altas luces y sombras. Es nuevo y aún está en ajuste (sus colores no son los de la cámara ni los de Lightroom) y necesita tarjeta gráfica con WebGL 2. El **?** junto al interruptor explica las dos formas ahí mismo.
 - ¿Encontró un problema o tiene una sugerencia? Abra un [issue](https://github.com/danielcarli/lionphotos/issues) con la versión (en la barra de estado) y lo que hizo. LionPhotos nunca envía nada por su cuenta.
@@ -187,8 +193,7 @@ LionPhotos está en **beta**. Eso significa:
 | **Archivos repetidos** | SHA-256 en tres etapas (tamaño → primeros/últimos 64 KB → archivo entero), lado a lado con sus miniaturas. Cada copia muestra la carpeta donde está guardada, se abre en LionPhotos o en el programa del ordenador, se muestra en su carpeta o copia su ruta; *Comparar lado a lado* pone la copia que se mantiene junto a otra (los vídeos se abren en el programa del ordenador). Elegir otra copia mueve la marca, no las copias. Las carpetas que se repiten se muestran completas, con *Mantener aquí* para todos sus archivos. Seleccione archivos repetidos (uno a uno, un conjunto de carpetas o todos) y envíe sus copias de más al Limbo, desde la barra de arriba o el botón del final. |
 | **Fotos parecidas** | En cualquier día, las tomas que en la práctica son la misma imagen (una ráfaga, la misma pose varias veces) se agrupan a partir de las miniaturas, en el propio equipo, con la más nítida y mejor expuesta sugerida para quedarse. Un clic conserva o deja ir cada foto; las demás van juntas al Limbo, el RAW y su JPG como una sola. Tres niveles: casi iguales, parecidas, misma escena. También desde la barra de Fotos, junto a *Solo fotos sin álbum*: las fotos mostradas — una carpeta, un año, un álbum — entre varios días. |
 | **Búsqueda por lo que muestra la foto** | Escribe *playa*, *perro*, *cumpleaños* o *puesta de sol* y encuentra las fotos que lo muestran, se llamen como se llamen. Un modelo pequeño (TinyCLIP, MIT) lee cada miniatura en el ordenador, con el procesador, mientras se analiza «lo que muestran las fotos», y la compara con 605 tipos de escenas, eventos, objetos y lugares, con nombres en los diez idiomas de la app. El panel de información muestra lo que enseña la foto; cada nombre lo busca. Nada se descarga ni se envía. |
-| **Copia de seguridad** | Una carpeta maestra y una de copia comparadas por contenido; copias verificadas de lo que falta, en las mismas subcarpetas o en carpetas por fecha. |
-| **Sincronizar con la maestra** | Herramientas › *Sincronizar con la maestra* (`Ctrl+Shift+M`): elige la carpeta maestra y otra carpeta. Las fotos que faltan en la maestra (comparadas por contenido) se copian a ella, en las mismas carpetas y subcarpetas en que están, cada copia comprobada y sin reemplazar ni borrar ningún archivo. Lo que se hizo con ellas en LionPhotos —álbumes, personas, etiquetas, marcas, descripciones, ajustes— se suma al catálogo de la maestra. Una foto editada de forma distinta en los dos lados es un **conflicto de edición**: se guardan las dos ediciones, la más reciente en uso; un triángulo de aviso en la miniatura las abre lado a lado, solo con lo que cambia, para usar la otra o quedarse con una. |
+| **Sincronización y copia de seguridad** | *Sinc. y copia*, pestaña propia justo después del Limbo (`Ctrl+Shift+M`): elige la carpeta maestra y otra carpeta. Las fotos que faltan en la maestra (comparadas por contenido) se copian a ella, en las mismas carpetas y subcarpetas en que están, cada copia comprobada y sin reemplazar ni borrar ningún archivo. Lo que se hizo con ellas en LionPhotos —álbumes, personas, etiquetas, marcas, descripciones, ajustes— se suma al catálogo de la maestra. Una foto editada de forma distinta en los dos lados es un **conflicto de edición**: se guardan las dos ediciones, la más reciente en uso; un triángulo de aviso en la miniatura las abre lado a lado, solo con lo que cambia, para usar la otra o quedarse con una. |
 | **Convertir** | HEIC/HEIF → JPG o PNG a resolución completa, conservando el EXIF y el perfil de color, junto al original. |
 | **Formatos** | Fotos: JPEG, PNG, GIF, WebP, AVIF, BMP, HEIC/HEIF, TIFF, PSD/PSB, RAW de cámara (CR3, CR2, NEF, NRW, ARW, SR2, ORF, RW2, RAF, SRW, PEF, DNG, 3FR, IIQ, ERF, RWL). Vídeos: MP4, MOV, M4V, 3GP, WebM, MKV, MTS/M2TS, AVI. |
 | **10 idiomas** | English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, 简体中文, 日本語, 한국어: detectado del sistema y cambiable en la barra de estado. |
@@ -214,7 +219,7 @@ Las mismas reglas que LionOrganizer:
 | `Ctrl+Shift+E` | Por editar |
 | `Ctrl+6` … `Ctrl+9` | Proyectos · Personas · Mascotas · Lugares |
 | `Ctrl+L` | Limbo |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+0` | Resumen · Archivos repetidos · Organizar · Copia de seguridad |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | Resumen · Archivos repetidos · Organizar |
 | `Alt+←` · `Alt+Home` | Volver de un álbum, proyecto o persona · toda la colección, sin filtros |
 | `Ctrl+B` · `\` | Mostrar/ocultar la barra lateral · modo enfoque (solo las fotos) |
 | `1` `2` `3` · `0` | Marcar la selección como excelente · bien · candidata a borrar · quitar |
@@ -322,7 +327,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-fotos"; npm run test:e2e
 
 ## Historial de cambios
 
-Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **1.121.0**.
+Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **1.125.1**.
 
 ## Créditos
 

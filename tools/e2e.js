@@ -2085,28 +2085,6 @@ app.whenReady().then(async () => {
     })()`);
     check(rowPos.before && rowPos.before === rowPos.after, 'a marked row stays in its place in the list', `${rowPos.before} → ${rowPos.after}`);
 
-    // 11) backup by folders: a copy of the collection with one file missing and one extra
-    const bkDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lionphotos-e2e-backup-'));
-    fs.cpSync(FOLDER, bkDir, { recursive: true, preserveTimestamps: true });
-    const firstJpg = (await js(`${S}.library.items.find((x) => x.ext === 'jpg' && x.folder === '')`)).name;
-    fs.unlinkSync(path.join(bkDir, firstJpg));
-    fs.writeFileSync(path.join(bkDir, 'extra.png'), Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex'));
-    const cmp = await js(`${S}.host.backup.compare({ master: ${JSON.stringify(FOLDER)}, backup: ${JSON.stringify(bkDir)}, exact: true })`);
-    check(cmp.stats.onlyMasterCount === 1 && cmp.files[cmp.onlyMaster[0]].name === firstJpg && cmp.stats.onlyBackupCount === 1, 'backup compare finds what is missing on each side', `only master ${cmp.stats.onlyMasterCount}, only backup ${cmp.stats.onlyBackupCount}`);
-    // the catalog goes to the backup too (1.41.0): missing there at first, then copied (only LionPhotos' own folder)
-    fs.rmSync(path.join(bkDir, '.lionphotos'), { recursive: true, force: true });
-    const cmp2 = await js(`${S}.host.backup.compare({ master: ${JSON.stringify(FOLDER)}, backup: ${JSON.stringify(bkDir)}, exact: false })`);
-    const bcat = await js(`${S}.host.backup.copyCatalog(${JSON.stringify(cmp2.session)})`);
-    check(!!cmp2.catalog?.master && !cmp2.catalog.backup && !cmp2.catalog.current && bcat.current && fs.existsSync(path.join(bkDir, '.lionphotos', 'catalog.json')),
-      'backup: the collection\'s catalog is missing from the backup, then copied into it', JSON.stringify({ before: cmp2.catalog, after: bcat }));
-    Object.assign(cmp, await js(`${S}.host.backup.compare({ master: ${JSON.stringify(FOLDER)}, backup: ${JSON.stringify(bkDir)}, exact: true })`));
-    const bv = await js(`${S}.host.ops.prepare('backupCopy', { session: ${JSON.stringify(cmp.session)}, direction: 'toBackup', layout: 'mirror' })`);
-    await js(`window.__bk = null; ${S}.host.ops.onBackupCopy((p) => { if (p.finished) window.__bk = p; }); true`);
-    await js(`${S}.host.ops.commit(${JSON.stringify(bv.id)}, ${JSON.stringify(bv.code)})`);
-    let bp; for (let i = 0; i < 100 && !(bp = await js('window.__bk')); i++) await wait(100);
-    check(bp?.done === 1 && fs.existsSync(path.join(bkDir, firstJpg)), 'the missing file is copied (verified) into the backup');
-    fs.rmSync(bkDir, { recursive: true, force: true });
-
     // 12) rename a folder from the tree: items keep their rows (thumbnail, marks), then undo
     await js(`${S}.library.scan().then(() => true)`);
     await idle();
@@ -3994,7 +3972,7 @@ app.whenReady().then(async () => {
       await js(`${S}.xmp.check().then(() => true)`);
       const cf = await js(`(async () => {
         const x = ${S}.xmp, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-        ${S}.layout.openView('backup'); await wait(300);
+        ${S}.layout.openView('sync'); await wait(300);
         const card = !!document.querySelector('.xmp-card .tb-switch.on');
         const btn = document.querySelector('.xmp-card .xmp-resolve');
         const conflicts = x.status.conflicts;
@@ -4012,7 +3990,7 @@ app.whenReady().then(async () => {
       })()`);
       const sideAfter = fs.readFileSync(sideX, 'utf8');
       check(cf.card && cf.conflicts === 1 && cf.rows === 1 && cf.both === 'catalog side|file side' && cf.after === 0 && cf.cap === 'file side' && sideAfter.includes('file side'),
-        'xmp: changed on both sides, nothing is overwritten until the person chooses (Backup page, conflicts dialog); the choice goes to both', JSON.stringify(cf));
+        'xmp: changed on both sides, nothing is overwritten until the person chooses (Sync with the master page, conflicts dialog); the choice goes to both', JSON.stringify(cf));
       await js(`${S}.xmp.off().then(() => true)`);
       await js(`${S}.library.describe([${xid}], { caption: 'after off' }).then(() => true)`);
       await wait(2600);
@@ -4063,7 +4041,8 @@ app.whenReady().then(async () => {
         return { copy: r.copy.count, files: r.copy.files.map((f) => f.rel), freshFolders: r.copy.freshFolders, sub: v.querySelector('.sy-copy .bk-tile-sub')?.textContent, already: r.already.count, elsewhere: r.already.elsewhere,
           conflicts: r.catalog.conflicts, fields: r.catalog.conflictList[0]?.fields.join(), newer: r.catalog.conflictList[0]?.newer, brought: r.catalog.adopted + r.catalog.merged, labelsNew: r.catalog.labelsNew,
           masterOpen: r.masterOpen, pending: s.sync.pending, session: r.session,
-          tab: [...document.querySelectorAll('.tool-tab')].some((x) => /Sync with the master/.test(x.textContent)),
+          tab: (() => { const b = document.querySelector('.activitybar .activity-sync'); return !!b && b.classList.contains('active') && b.previousElementSibling?.dataset.view === 'limbo' && /Sync & Backup/.test(b.textContent) && ![...document.querySelectorAll('.tool-tab')].some((x) => /Sync/.test(x.textContent)); })(),
+          roles: [...v.querySelectorAll('.bk-slot .sy-role')].map((x) => x.textContent + ':' + parseFloat(getComputedStyle(x).fontSize)).join(),
           tiles: v.querySelectorAll('.sy-tile').length, counts: [...v.querySelectorAll('.sy-tile .bk-tile-count')].map((x) => x.textContent).join(), go: v.querySelector('.sy-sim')?.disabled === false && !v.querySelector('.sy-go'),
           missingBefore, missingAfter,
           route: [...v.querySelectorAll('.sy-list .sy-route .bk-group-name')].map((x) => x.textContent).join(' → '), routeNew: !!v.querySelector('.sy-list .sy-route .sy-tag-new'),
@@ -4072,7 +4051,7 @@ app.whenReady().then(async () => {
           folders: [...v.querySelectorAll('.bk-slot .sy-folder')].map((x) => [x.querySelector('.sy-folder-name')?.textContent, !!x.querySelector('.sy-folder-icon svg'), x.querySelector('.sy-folder-kind')?.textContent].join('|')).join(';'),
           rows: v.querySelectorAll('.sy-list .bk-row').length }; })()`);
       check(an.copy === 1 && an.files?.join() === 'Novas/sub/extra.jpg' && an.freshFolders === 1 && an.sub === 'into 1 folder · 1 of them new' && an.already === 2 && an.elsewhere === 2 && an.conflicts === 1 && an.fields === 'caption,adjust' && an.newer === 'source'
-        && an.brought === 2 && an.labelsNew === 1 && an.masterOpen && an.pending && an.tab && an.tiles === 4 && an.counts === '1,2,2,1' && an.go && an.rows === 1 && an.order === 'source>master' && an.slotName === 'Selected folder' && an.folders === `${path.basename(SRC)}|true|This computer;${path.basename(root)}|true|This computer` && an.missingBefore.split(',').includes('source') && an.missingAfter === 0 && an.route === `${path.basename(SRC)} › Novas › sub → ${path.basename(root)} › Novas › sub` && an.routeNew,
+        && an.brought === 2 && an.labelsNew === 1 && an.masterOpen && an.pending && an.tab && an.roles === 'Source folder:22,Destination folder:22' && an.tiles === 4 && an.counts === '1,2,2,1' && an.go && an.rows === 1 && an.order === 'source>master' && an.slotName === 'Selected folder' && an.folders === `${path.basename(SRC)}|true|This computer;${path.basename(root)}|true|This computer` && an.missingBefore.split(',').includes('source') && an.missingAfter === 0 && an.route === `${path.basename(SRC)} › Novas › sub → ${path.basename(root)} › Novas › sub` && an.routeNew,
         'Sync with the master, analysed (only reads): the photo the master lacks (to its own subfolders), the ones it has elsewhere, the edits and the album to bring, and the photo edited differently on both sides', JSON.stringify(an));
       // first a simulation (1.115.0): the report of what the sync will do, kept in the history, with nothing copied or
       // written; the photos the master keeps in other folders are recognised by their content; then "Sync for real"
@@ -4086,7 +4065,7 @@ app.whenReady().then(async () => {
         return { sim: !!r?.simulated, title: card?.querySelector('.pc-title')?.textContent, note: !!card?.querySelector('.sy-sim-note'), go: !!card?.querySelector('.sy-sim-go') && !!document.querySelector('.view-sync .sy-run .sy-go'),
           totals: r?.totals, fresh: text('Novas/sub/extra.jpg'), a: text(${JSON.stringify(A.rel)}), b: text(${JSON.stringify(B.rel)}),
           freshThumb: !!card?.querySelector('.sy-rep-row[data-rel="Novas/sub/extra.jpg"] .sy-rep-thumb'), tag: card?.querySelector('.sy-rep-row .bk-tags')?.textContent,
-          history: s.sync.history.length, histSim: !!document.querySelector('.view-sync .sy-history-sim'), pending: s.sync.pending, canRun: s.sync.canRunAfterSimulation }; })()`);
+          history: s.sync.history.length, histSim: await (async () => { document.querySelector('.view-sync .sy-history-btn')?.click(); await wait(250); const x = !!document.querySelector('.view-sync .sy-history-sim'); document.querySelector('.view-sync .sy-history-back')?.click(); await wait(150); return x; })(), pending: s.sync.pending, canRun: s.sync.canRunAfterSimulation }; })()`);
       check(simu.sim && simu.title === 'Simulation of the sync' && simu.note && simu.go && simu.totals?.copied === 1 && simu.totals.synced === 2 && simu.totals.conflicts === 1 && simu.totals.simulated === 1
         && /Will be copied to “Novas\/sub”/.test(simu.fresh) && /Mark: Great/.test(simu.fresh) && simu.tag === 'Goes to the master'
         && /In the other folder at “Copia\/a\.jpg”/.test(simu.a) && /Editing conflict in .*both editions will be kept/.test(simu.a) && /In the other folder at “Copia\/b\.jpg”/.test(simu.b) && /Mark: OK/.test(simu.b)
@@ -4127,19 +4106,42 @@ app.whenReady().then(async () => {
           fresh: text(fresh), freshTags: fresh?.querySelector('.bk-tags')?.textContent, freshName: fresh?.querySelector('.sy-rep-name')?.textContent, freshFolder: fresh?.querySelector('.sy-rep-folder')?.textContent,
           a: text(ra), aTags: ra?.querySelector('.bk-tags')?.textContent, diff: !!ra?.querySelector('.sy-rep-diff'), b: text(rb), bTags: rb?.querySelector('.bk-tags')?.textContent,
           created: [...card.querySelectorAll('.sy-rep-labels .bk-tag')].map((x) => x.textContent).join(), see: !!card.querySelector('.sy-conflict-note .sy-see'),
-          history: v.querySelectorAll('.sy-history-row').length, historyRow: v.querySelector('.sy-history-row .sy-history-counts')?.textContent };
+        };
+        // the history: a page of its own, from the button beside the title (1.123.0), with Back
+        document.querySelector('.view-sync .sy-history-btn')?.click(); await wait(250);
+        res.historyBtn = document.querySelector('.view-sync .sy-history-btn')?.textContent;
+        res.history = v.querySelectorAll('.sy-history-row').length; res.historyRow = v.querySelector('.sy-history-row .sy-history-counts')?.textContent;
+        res.historyHidesReport = !document.querySelector('.view-sync .sy-report');
+        res.map = [...document.querySelectorAll('.view-sync .sy-map-row')].map((x) => !!x.querySelector('.sy-map-station') + '/' + !!x.querySelector('.sy-map-ring')).join(); res.scales = !!document.querySelector('.view-sync .sy-scales');
+        document.querySelector('.view-sync .sy-history-back')?.click(); await wait(250);
+        res.historyBack = !document.querySelector('.view-sync .sy-history') && !!document.querySelector('.view-sync .sy-report');
         // the thumbnails: small, the photo's own
         const img = fresh?.querySelector('.sy-rep-thumb img');
         for (let i = 0; i < 60 && !card.isConnected; i++) await wait(50);
         res.thumbs = [...document.querySelectorAll('.view-sync .sy-rep-thumb')].length; res.thumbSize = ra?.querySelector('.sy-rep-thumb')?.getBoundingClientRect().width;
         res.thumbA = (ra?.querySelector('.sy-rep-thumb img')?.getAttribute('src') || '').startsWith('lionthumb://t/${A.id}?');
-        // a petal of the wheel filters the list (again: all)
-        document.querySelector('.view-sync .sy-wheel .sy-petal[data-kind="mark"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(250);
-        res.byMark = [...document.querySelectorAll('.view-sync .sy-rep-row')].map((x) => x.dataset.rel).join(); res.markOn = !!document.querySelector('.view-sync .sy-petal.is-on[data-kind="mark"]') && !!document.querySelector('.view-sync .sy-wheel-note');
-        document.querySelector('.view-sync .sy-wheel-all')?.click(); await wait(250);
+        // a petal of the wheel, and a ring of the circles, open their photos as a gallery (1.122.0)
+        const galleryOf = async (el) => { el?.dispatchEvent(new MouseEvent('click', { bubbles: true })); for (let i = 0; i < 50 && !document.querySelector('.view-sync .sy-gallery .sy-gallery-tile'); i++) await wait(100);
+          const list = [...document.querySelectorAll('.view-sync .sy-gallery .sy-gallery-tile')].map((x) => x.dataset.rel).sort().join(); document.querySelector('.view-sync .sy-gallery-back')?.click(); await wait(200); return list; };
+        res.byMark = await galleryOf(document.querySelector('.view-sync .sy-wheel .sy-petal[data-kind="mark"]'));
+        res.byConflict = await galleryOf(document.querySelector('.view-sync .sy-nest g.is-pick[data-set="conflict"]'));
+        res.byNew = await galleryOf(document.querySelector('.view-sync .sy-nest circle.is-pick[data-set="new"]'));
         res.allAgain = document.querySelectorAll('.view-sync .sy-rep-row').length;
         res.calendar = document.querySelectorAll('.view-sync .sy-cal-grid td:not(.is-empty)').length; res.calendarSum = [...document.querySelectorAll('.view-sync .sy-cal-grid td:not(.is-empty)')].reduce((a, x) => a + Number(x.textContent), 0);
-        res.map = [...document.querySelectorAll('.view-sync .sy-map-row')].map((x) => !!x.querySelector('.sy-map-station') + '/' + !!x.querySelector('.sy-map-ring')).join(); res.scales = !!document.querySelector('.view-sync .sy-scales');
+        // a month of the calendar opens its photos as a gallery, with Back; so does a label it made
+        document.querySelector('.view-sync .sy-cal-cell')?.click();
+        for (let i = 0; i < 50 && !document.querySelector('.view-sync .sy-gallery .sy-gallery-tile'); i++) await wait(100);
+        res.galMonth = [...document.querySelectorAll('.view-sync .sy-gallery .sy-gallery-tile')].map((x) => x.dataset.rel).join();
+        res.galImg = !!document.querySelector('.view-sync .sy-gallery .sy-gallery-tile img');
+        document.querySelector('.view-sync .sy-gallery-back')?.click(); await wait(200);
+        res.galBack = !document.querySelector('.view-sync .sy-gallery') && !!document.querySelector('.view-sync .sy-cal');
+        document.querySelector('.view-sync .sy-label-chip')?.click();
+        for (let i = 0; i < 50 && !document.querySelector('.view-sync .sy-gallery .sy-gallery-tile'); i++) await wait(100);
+        res.galLabel = [...document.querySelectorAll('.view-sync .sy-gallery .sy-gallery-tile')].map((x) => x.dataset.rel).sort().join();
+        res.galTitle = document.querySelector('.view-sync .sy-gallery .pc-title')?.textContent;
+        document.querySelector('.view-sync .sy-gallery .sy-gallery-tile')?.click(); await wait(500);
+        res.galViewer = s.viewer.isOpen; s.viewer.close(); await wait(200);
+        document.querySelector('.view-sync .sy-gallery-back')?.click(); await wait(200);
         // only the conflicts, then all again
         [...document.querySelectorAll('.view-sync .sy-rep-seg')][3]?.click(); await wait(200);
         res.onlyConflicts = [...document.querySelectorAll('.view-sync .sy-rep-row')].map((x) => x.dataset.rel).join();
@@ -4153,20 +4155,23 @@ app.whenReady().then(async () => {
         s.viewer.close(); await wait(300);
         // closed, and opened again from the history
         document.querySelector('.view-sync .sy-rep-close')?.click(); await wait(200);
-        res.closed = !document.querySelector('.view-sync .sy-report') && !!document.querySelector('.view-sync .sy-history-row');
+        res.closed = !document.querySelector('.view-sync .sy-report');
+        document.querySelector('.view-sync .sy-history-btn')?.click(); await wait(250);
         document.querySelector('.view-sync .sy-history-row')?.click();
         for (let i = 0; i < 40 && !document.querySelector('.view-sync .sy-report'); i++) await wait(100);
         res.reopened = document.querySelector('.view-sync .sy-report')?.dataset.report === String(r.id) && document.querySelectorAll('.view-sync .sy-rep-row').length;
         return res; })()`);
       check(!rep.err && rep.totals?.copied === 1 && rep.totals.synced === 2 && rep.totals.conflicts === 1 && rep.totals.failed === 0 && rep.saved === `${rep.id},1,2,1;${simu.reportId ?? rep.id - 1},1,2,1`
-        && rep.title === 'Sync report' && rep.chart === '1,1,1' && rep.circles === 4 && rep.labels === 'new, copied to the master|synced, no conflict|with an editing conflict' && rep.nestTotal === '3 in the other folder' && rep.history === 2 && /1 new · 2 synced.*1 conflict/.test(rep.historyRow || ''),
+        && rep.title === 'Sync report' && rep.chart === '1,1,1' && rep.circles === 4 && rep.labels === 'new, copied to the master|synced, no conflict|with an editing conflict' && rep.nestTotal === '3 in the other folder' && rep.history === 2 && /^History2$/.test(rep.historyBtn || '') && rep.historyHidesReport && rep.historyBack && /1 new · 2 synced.*1 conflict/.test(rep.historyRow || ''),
         'the report of a sync, on the page when it ends and kept in the history: the photos of the other folder as nested circles (new in the master / synced / with a conflict)', JSON.stringify(rep));
       check(rep.rows === 3 && rep.segs === 'All3|New1|Synced2|Conflicts1' && rep.freshName === 'extra.jpg' && rep.freshFolder === 'Novas/sub' && rep.freshTags === 'New in the master'
         && /Copied to “Novas\/sub”/.test(rep.fresh || '') && /Mark: Great/.test(rep.fresh) && /Photo description: new one/.test(rep.fresh) && /Album: E2E sync album/.test(rep.fresh)
         && rep.aTags === 'SyncedEditing conflict' && /Editing conflict in Photo description, Adjustments: both editions kept/.test(rep.a || '') && rep.diff && rep.see
         && rep.bTags === 'Synced' && /Mark: OK/.test(rep.b || '') && /Album: E2E sync album/.test(rep.b) && rep.created === 'E2E sync album'
-        && rep.petals === 'album:2,mark:2,text:1' && rep.byMark === `Novas/sub/extra.jpg,${B.rel}` && rep.markOn && rep.allAgain === 3 && rep.calendar >= 1 && rep.calendarSum === 1 && rep.map === 'true/true,true/true' && !rep.scales,
+        && rep.petals === 'album:2,mark:2,text:1' && rep.byMark === [`${B.rel}`, 'Novas/sub/extra.jpg'].sort().join() && rep.byConflict === A.rel && rep.byNew === 'Novas/sub/extra.jpg' && rep.allAgain === 3 && rep.calendar >= 1 && rep.calendarSum === 1 && rep.map === 'true/true,true/true' && !rep.scales,
         'the report lists each photo with its file name and folder and all it got; a wheel of what they got filters the list; a calendar of when the new photos were taken; the history as a line map', JSON.stringify(rep));
+      check(rep.galMonth === 'Novas/sub/extra.jpg' && rep.galImg && rep.galBack && rep.galLabel === [`${B.rel}`, 'Novas/sub/extra.jpg'].sort().join() && rep.galTitle === 'E2E sync album' && rep.galViewer,
+        'a month of the calendar and a label made open their photos as a gallery (thumbnails, the viewer on a click), with Back', JSON.stringify(rep));
       check(rep.thumbs === 3 && rep.thumbSize <= 72 && rep.thumbA && rep.onlyConflicts === A.rel && rep.onlyNew === 'Novas/sub/extra.jpg' && rep.viewer && rep.viewerList && rep.edit && rep.closed && rep.reopened === 3,
         'in the report each photo has a small thumbnail; a click shows it large in the viewer, with Edit; the list filters by new, synced and conflicts; a report closed opens again from the history', JSON.stringify(rep));
       const got = await js(`(async () => { const s = ${S}, lib = s.library, wait = (ms) => new Promise((r) => setTimeout(r, ms));

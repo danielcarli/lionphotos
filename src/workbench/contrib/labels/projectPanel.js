@@ -96,7 +96,7 @@ export function renderProjectPanel(s, project) {
     p.raws ? stat(t('projects.stat.edited'), `${formatNumber(p.rawsEdited)} / ${formatNumber(p.raws)}`, t('projects.stat.editedHint')) : null,
     stat(t('projects.stat.chosen'), p.kept.length ? `${Math.round((p.chosen / p.kept.length) * 100)}%` : '—', tn('projects.stat.chosenHint', p.chosen, { albums: tn('projects.albumsCount', p.albums.length) })),
     p.inAlbums ? stat(t('projects.stat.alt'), formatNumber(p.inAlbums - p.altMissing), tn('projects.stat.altMissing', p.altMissing)) : null,
-    h('div.pp-stat.pp-backup', h('div.pp-stat-title.small', t('projects.stat.backup')), h('button.btn.btn-secondary.btn-sm', { onclick: () => layout.openView('backup') }, h('span', { html: icon('backup', 13) }), t('projects.checkBackup'))));
+    h('div.pp-stat.pp-backup', h('div.pp-stat-title.small', t('projects.stat.backup')), h('button.btn.btn-secondary.btn-sm', { onclick: () => layout.openView('sync') }, h('span', { html: icon('merge', 13) }), t('projects.checkSync'))));
 
   const albumCard = (a) => {
     const list = labels.albumItems().get(a.id) || [];

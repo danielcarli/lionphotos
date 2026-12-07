@@ -4,7 +4,7 @@
  *  Licensed under the MIT License. See LICENSE in the project root.
  *--------------------------------------------------------------------------------------------*/
 // Activity bar: the one navigation. The library (Photos, Albums, People, Pets, Places, Projects, To edit), each
-// plugin installed and turned on (its own page, right after To edit), then the Limbo (with how many wait there) and the Tools; at the bottom the side bar and Settings.
+// plugin installed and turned on (its own page, right after To edit), then the Limbo (with how many wait there), Sync and Backup and the Tools; at the bottom the side bar and Settings.
 import { h } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
 import { formatNumber } from '../../../base/common/format.js';
@@ -34,12 +34,14 @@ export class ActivitybarPart {
     this.limboBadge = h('span.activity-badge', { hidden: true });
     const limboBtn = item('limbo', limbo.icon, limbo.label, `${limbo.label} (${limbo.shortcut})`);
     limboBtn.append(this.limboBadge);
+    const sync = VIEWS.find((v) => v.id === 'sync');
+    const syncBtn = item('sync', sync.icon, sync.label, `${t('sync.title')} (${sync.shortcut})`);
     const tools = item('tools', 'tools', t('views.tools'), `${t('views.tools')} — ${TOOLS.map((id) => t(`views.${id}`)).join(' · ')}`);
-    this.fixed = [...lib, limboBtn, tools];
+    this.fixed = [...lib, limboBtn, syncBtn, tools];
     this.buttons = this.fixed;
     this.pluginSlot = h('div.activity-plugins');
     this.element = h('nav.part.activitybar', { 'aria-label': t('activitybar.ariaLabel') },
-      h('div.activity-top', lib, this.pluginSlot, h('div.activity-sep'), limboBtn, tools),
+      h('div.activity-top', lib, this.pluginSlot, h('div.activity-sep'), limboBtn, syncBtn, tools),
       h('div.activity-bottom',
         // who made it, the license, the version: by name, in sight (it was only a small link inside Settings)
         h('button.activity-item.activity-about', { title: t('about.title'), 'aria-label': t('about.title'), onclick: () => showAboutDialog(services.host) },

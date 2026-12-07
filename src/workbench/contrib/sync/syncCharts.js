@@ -44,7 +44,8 @@ function figure(cls, height, draw) {
 /**
  * @param {{ copied:number, synced:number, conflicts:number, unchanged:number }} tt the report's totals
  */
-export function nestChart(tt, simulated = false) {
+/** @param {(set: 'new'|'synced'|'conflict', title: string) => void} [onPick] a ring clicked: its photos */
+export function nestChart(tt, simulated = false, onPick = null) {
   const copied = tt.copied || 0, unchanged = tt.unchanged || 0, synced = tt.synced || 0, conflicts = Math.min(tt.conflicts || 0, synced);
   const total = copied + unchanged + synced;
   if (!total) return null;
@@ -66,7 +67,9 @@ export function nestChart(tt, simulated = false) {
     const cx = rMax + 4;
     const at = (r) => [cx + r * Math.SQRT1_2, bottom - r - r * Math.SQRT1_2];
     let out = '';
-    for (const c of circles) out += `<circle class="sy-nest-c is-${rings[c.i].tone}" cx="${cx}" cy="${bottom - c.r}" r="${c.r}"/>`;
+    // the rings that hold photos of the report open them (the photos already the same are not in it)
+    const pickable = (tone) => !!onPick && tone !== 'same';
+    for (const c of circles) { const tone = rings[c.i].tone; out += `<circle class="sy-nest-c is-${tone}${pickable(tone) && rings[c.i].n ? ' is-pick' : ''}" data-set="${tone}" cx="${cx}" cy="${bottom - c.r}" r="${c.r}"/>`; }
     // each ring that holds photos, labelled outside on the right; its leader starts half way across the ring
     const shown = [];
     circles.forEach((c, j) => {
@@ -84,13 +87,24 @@ export function nestChart(tt, simulated = false) {
     const over = Math.max(0, (ys[ys.length - 1] ?? 0) - (H - 26));
     shown.forEach((s, j) => {
       const [x, y] = s.p, ty = Math.max(24, ys[j] - over), mx = (x + lx) / 2;
+      out += `<g class="sy-nest-label${pickable(s.ring.tone) ? ' is-pick' : ''}" data-set="${s.ring.tone}">`;
       out += `<path class="sy-nest-lead is-${s.ring.tone}" d="M${x.toFixed(1)} ${y.toFixed(1)} C${mx} ${y.toFixed(1)}, ${mx} ${ty}, ${lx - 10} ${ty}"/>`
         + `<circle class="sy-nest-pin is-${s.ring.tone}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`
         + `<text class="sy-nest-n" x="${lx}" y="${ty - 1}">${esc(formatNumber(s.ring.n))}</text>`
-        + `<text class="sy-nest-l" x="${lx}" y="${ty + 16}">${esc(s.ring.label)}</text>`;
+        + `<text class="sy-nest-l" x="${lx}" y="${ty + 16}">${esc(s.ring.label)}</text></g>`;
     });
     out += `<text class="sy-nest-total" x="${cx}" y="${bottom - 2 * circles[0].r + 20}" text-anchor="middle">${esc(tn('sync.chart.nest.total', total, { count: formatNumber(total) }))}</text>`;
     el.innerHTML = `<svg role="img" aria-label="${esc(shown.map((s) => `${s.ring.n} ${s.ring.label}`).join(', '))}">${out}</svg>`;
+    if (onPick) {
+      el.querySelectorAll('.is-pick').forEach((g) => {
+        const ring = rings.find((r) => r.tone === g.dataset.set);
+        g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+        const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title'); titleEl.textContent = t('sync.gallery.open'); g.prepend(titleEl);
+        const go = (e) => { e.stopPropagation(); onPick(g.dataset.set === 'same' ? 'new' : g.dataset.set, `${formatNumber(ring.n)} ${ring.label}`); };
+        g.addEventListener('click', go);
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+      });
+    }
   });
   fig.dataset.total = String(total);
   return fig;
@@ -149,7 +163,7 @@ export function kindWheel(kinds, active, onPick) {
     });
     el.innerHTML = `<svg>${out}</svg>`;
     el.querySelectorAll('.sy-petal:not(.is-empty)').forEach((g) => {
-      const pick = () => onPick(active === g.dataset.kind ? null : g.dataset.kind);
+      const pick = () => onPick(g.dataset.kind);
       g.addEventListener('click', pick);
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     });
@@ -159,7 +173,11 @@ export function kindWheel(kinds, active, onPick) {
 
 // ------------------------------------------------------------------ when the new photos were taken
 /** @param {Record<string, number>} months 'YYYY-MM' → photos */
-export function captureCalendar(months) {
+/**
+ * @param {Record<string, number>} months 'YYYY-MM' → photos
+ * @param {(filter: { month?: string, year?: string }, title: string) => void} [onPick] a month or a year clicked: its photos
+ */
+export function captureCalendar(months, onPick) {
   const keys = Object.keys(months || {}).filter((k) => months[k] > 0).sort();
   if (!keys.length) return null;
   const last = Number(keys[keys.length - 1].slice(0, 4));
@@ -174,7 +192,11 @@ export function captureCalendar(months) {
     const n = months[`${y}-${String(m + 1).padStart(2, '0')}`] || 0;
     if (!n) return h('td.is-empty');
     const tone = 0.2 + 0.8 * Math.sqrt(n / max);
-    return h(`td${tone > 0.58 ? '.is-deep' : ''}`, { style: `--tone: ${Math.round(tone * 100)}%`, title: `${monthName(m, 'long')} ${y}: ${tn('sync.chart.cal.photos', n, { count: formatNumber(n) })}` }, formatNumber(n));
+    const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+    const title = `${monthName(m, 'long')} ${y}`;
+    return h(`td${tone > 0.58 ? '.is-deep' : ''}`, { style: `--tone: ${Math.round(tone * 100)}%` },
+      h('button.sy-cal-cell', { type: 'button', 'data-month': key, title: `${title}: ${tn('sync.chart.cal.photos', n, { count: formatNumber(n) })} — ${t('sync.gallery.open')}`,
+        onclick: () => onPick?.({ month: key }, new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(y, m, 1))) }, formatNumber(n)));
   };
   const byYear = new Map();
   for (const k of keys) { const y = Math.max(Number(k.slice(0, 4)), first); byYear.set(y, (byYear.get(y) || 0) + months[k]); }
@@ -186,7 +208,12 @@ export function captureCalendar(months) {
         h('thead', h('tr', h('th'), Array.from({ length: 12 }, (_, m) => h('th', { scope: 'col', title: monthName(m, 'long') }, monthName(m, 'short').replace('.', ''))))),
         h('tbody', years.map((y) => h('tr', h('th', { scope: 'row' }, String(y)), Array.from({ length: 12 }, (_, m) => cell(y, m))))))),
       h('div.sy-cal-years', h('span.small.muted', t('sync.chart.cal.byYear')),
-        [...byYear].map(([y, n]) => h('div.sy-cal-year', h('span', y === first && first > Number(keys[0].slice(0, 4)) ? `≤${y}` : String(y)), h('i', { style: { width: `${(n / ymax) * 100}%` } }), h('strong', formatNumber(n)))))));
+        [...byYear].map(([y, n]) => {
+          const older = y === first && first > Number(keys[0].slice(0, 4));   // this row sums the older years too
+          const parts = [h('span', older ? `≤${y}` : String(y)), h('i', { style: { width: `${(n / ymax) * 100}%` } }), h('strong', formatNumber(n))];
+          return older ? h('div.sy-cal-year', parts)
+            : h('button.sy-cal-year', { type: 'button', 'data-year': String(y), title: t('sync.gallery.open'), onclick: () => onPick?.({ year: String(y) }, String(y)) }, parts);
+        }))));
 }
 
 // ------------------------------------------------------------------ the history

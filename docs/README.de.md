@@ -28,7 +28,7 @@ LionPhotos öffnet die Ordner, in denen Ihre Fotos und Videos schon liegen (Ihre
 
 **Kein Import** · **Nichts verlässt Ihren Computer** · **100.000 Fotos scrollen wie 100** · **Kostenlos und Open Source**
 
-![Version 1.121.0](https://img.shields.io/badge/version-1.121.0-161214)
+![Version 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
 ![Status: Betatest](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Lizenz: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plattformen: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -105,6 +105,12 @@ Doppelte Dateien werden an ihrem Inhalt erkannt, und die überzähligen Kopien g
 
 <p align="center"><img src="screenshots/reorganize.webp" alt="Sammlung neu ordnen: der Vorschlag, Ordner für Ordner, bevor sich etwas bewegt" width="860"></p>
 
+### Eine Kopie aktuell halten, auf einem anderen Laufwerk
+
+*Abgleich & Sicherung*, eigener Tab direkt nach dem Limbo, vergleicht zwei Ordner nach ihrem Inhalt: Die Fotos, die dem Ziel fehlen, werden in dieselben Unterordner kopiert, jede Kopie geprüft, nichts ersetzt oder gelöscht. Alben, Personen, Markierungen und Beschreibungen kommen mit, eine Simulation zeigt vorher alles, und ein Bericht hält fest, was jeder Abgleich getan hat.
+
+<p align="center"><img src="screenshots/sync.webp" alt="Abgleich und Sicherung" width="49%"> <img src="screenshots/sync-report.webp" alt="Abgleichsbericht" width="49%"><br><sub><b>Abgleich und Sicherung</b>: die Analyse, von einer SD-Karte in die Sammlung · <b>Abgleichsbericht</b>: was hinzukam, in Kreisen, Monaten und Jahren</sub></p>
+
 **Bereit, Ihre Fotos wiederzufinden?** [LionPhotos herunterladen](#herunterladen) für Windows, macOS oder Linux: kostenlos, ohne Konto, in 10 Sprachen.
 
 ## Warum LionPhotos
@@ -157,7 +163,7 @@ LionPhotos ist in der **Beta**. Das bedeutet:
 
 - Es wird täglich mit einer echten Sammlung benutzt, und jede Version besteht über 100 automatische End-to-End-Prüfungen, wurde aber noch nicht auf vielen verschiedenen Computern und Sammlungen eingesetzt.
 - **Getestet mit einer großen Sammlung auf einer gewöhnlichen Festplatte:** mehr als 70.000 Dateien auf einer externen USB-3.1-Festplatte — einer normalen Festplatte, keiner SSD. In diesem Test hat sich die Leistung als zufriedenstellend erwiesen.
-- Bevor Sie eine Sammlung zum ersten Mal ordnen, umbenennen oder neu ordnen, **legen Sie eine Sicherung an** (der Tab Sicherung kann das). Jeder Vorgang lässt sich rückgängig machen und nichts wird endgültig gelöscht – eine Sicherung ist aber das sicherste Netz.
+- Bevor Sie eine Sammlung zum ersten Mal ordnen, umbenennen oder neu ordnen, **legen Sie eine Sicherung an** („Abgleich & Sicherung“, der Tab direkt nach dem Limbo, kann sie auf eine andere Platte kopieren). Jeder Vorgang lässt sich rückgängig machen und nichts wird endgültig gelöscht – eine Sicherung ist aber das sicherste Netz.
 - Die Installationsprogramme sind noch nicht mit einem kostenpflichtigen Zertifikat signiert (siehe [Herunterladen](#herunterladen)).
 - Eine RAW-Datei wird standardmäßig auf dem JPG bearbeitet, das die Kamera darin gespeichert hat (8 Bit) und das sofort öffnet. Der Schalter **RAW entwickeln (16 Bit)** unter Anpassungen bearbeitet stattdessen die Sensordaten, auf diesem Computer mit LibRaw entwickelt, mit mehr Spielraum in Lichtern und Schatten. Er ist neu und noch in Abstimmung (die Farben sind weder die der Kamera noch die von Lightroom) und braucht eine Grafikkarte mit WebGL 2. Das **?** neben dem Schalter erklärt beides gleich dort.
 - Ein Problem gefunden oder eine Idee? Öffnen Sie ein [Issue](https://github.com/danielcarli/lionphotos/issues) mit der Version (in der Statusleiste) und dem, was Sie getan haben. LionPhotos sendet nie selbst etwas.
@@ -187,8 +193,7 @@ LionPhotos ist in der **Beta**. Das bedeutet:
 | **Doppelte Dateien** | SHA-256 in drei Stufen (Größe → erste/letzte 64 KB → ganze Datei), nebeneinander mit ihren Vorschaubildern. Jede Kopie zeigt den Ordner, in dem sie gespeichert ist, öffnet sich in LionPhotos oder im Programm des Computers, zeigt sich in ihrem Ordner oder kopiert ihren Pfad; *Nebeneinander vergleichen* stellt die behaltene Kopie neben eine andere (Videos öffnen sich im Programm des Computers). Eine andere Kopie zu wählen verschiebt die Markierung, nicht die Kopien. Ordner, die sich wiederholen, werden vollständig gezeigt, mit *Hier behalten* für alle ihre Dateien. Wählen Sie doppelte Dateien aus (einzeln, eine Ordnergruppe oder alle) und schicken Sie ihre überzähligen Kopien in den Limbo, über die Leiste oben oder die Schaltfläche am Ende. |
 | **Ähnliche Fotos** | Für jeden Tag werden Aufnahmen, die praktisch dasselbe Bild sind (eine Serie, dieselbe Pose mehrmals), anhand der Vorschaubilder auf dem Computer gruppiert; die schärfste und am besten belichtete wird zum Behalten vorgeschlagen. Ein Klick behält oder verwirft jedes Foto; die anderen gehen zusammen in den Limbo, RAW und JPG als eines. Drei Stufen: fast gleich, ähnlich, gleiche Szene. Auch über die Leiste von Fotos, neben *Nur Fotos ohne Album*: die angezeigten Fotos — ein Ordner, ein Jahr, ein Album — über mehrere Tage. |
 | **Suche nach dem, was das Foto zeigt** | *Strand*, *Hund*, *Geburtstagsfeier* oder *Sonnenuntergang* eingeben und die Fotos finden, die es zeigen, egal wie sie heißen. Ein kleines Modell (TinyCLIP, MIT) liest jedes Vorschaubild auf dem Computer, mit dem Prozessor, während „was die Fotos zeigen“ analysiert wird, und vergleicht es mit 605 Arten von Szenen, Ereignissen, Gegenständen und Orten, benannt in den zehn Sprachen der App. Das Infofeld zeigt, was ein Foto zeigt; jeder Name sucht danach. Nichts wird heruntergeladen oder gesendet. |
-| **Sicherung** | Haupt- und Sicherungsordner nach Inhalt verglichen; geprüfte Kopien des Fehlenden, in dieselben Unterordner oder in Datumsordner. |
-| **Mit dem Hauptordner abgleichen** | Werkzeuge › *Mit dem Hauptordner abgleichen* (`Ctrl+Shift+M`): Hauptordner und einen weiteren Ordner wählen. Die Fotos, die dem Hauptordner fehlen (nach Inhalt verglichen), werden dorthin kopiert, in dieselben Ordner und Unterordner, jede Kopie geprüft, keine Datei ersetzt oder gelöscht. Was in LionPhotos daraus gemacht wurde – Alben, Personen, Etiketten, Markierungen, Beschreibungen, Anpassungen – kommt zum Katalog des Hauptordners hinzu. Ein auf beiden Seiten unterschiedlich bearbeitetes Foto ist ein **Bearbeitungskonflikt**: Beide Bearbeitungen bleiben erhalten, die neueste wird verwendet; ein Warndreieck auf der Miniatur öffnet sie nebeneinander, nur mit den Unterschieden, um die andere zu verwenden oder bei einer zu bleiben. |
+| **Abgleich und Sicherung** | *Abgleich & Sicherung*, eigener Tab direkt nach dem Limbo (`Ctrl+Shift+M`): Hauptordner und einen weiteren Ordner wählen. Die Fotos, die dem Hauptordner fehlen (nach Inhalt verglichen), werden dorthin kopiert, in dieselben Ordner und Unterordner, jede Kopie geprüft, keine Datei ersetzt oder gelöscht. Was in LionPhotos daraus gemacht wurde – Alben, Personen, Etiketten, Markierungen, Beschreibungen, Anpassungen – kommt zum Katalog des Hauptordners hinzu. Ein auf beiden Seiten unterschiedlich bearbeitetes Foto ist ein **Bearbeitungskonflikt**: Beide Bearbeitungen bleiben erhalten, die neueste wird verwendet; ein Warndreieck auf der Miniatur öffnet sie nebeneinander, nur mit den Unterschieden, um die andere zu verwenden oder bei einer zu bleiben. |
 | **Umwandeln** | HEIC/HEIF → JPG oder PNG in voller Auflösung, EXIF und Farbprofil bleiben erhalten, neben dem Original. |
 | **Formate** | Fotos: JPEG, PNG, GIF, WebP, AVIF, BMP, HEIC/HEIF, TIFF, PSD/PSB, Kamera-RAW (CR3, CR2, NEF, NRW, ARW, SR2, ORF, RW2, RAF, SRW, PEF, DNG, 3FR, IIQ, ERF, RWL). Videos: MP4, MOV, M4V, 3GP, WebM, MKV, MTS/M2TS, AVI. |
 | **10 Sprachen** | English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, 简体中文, 日本語, 한국어 – vom System übernommen, in der Statusleiste umschaltbar. |
@@ -214,7 +219,7 @@ Dieselben Regeln wie bei LionOrganizer:
 | `Strg+Umschalt+E` | Zu bearbeiten |
 | `Strg+6` … `Strg+9` | Projekte · Personen · Haustiere · Orte |
 | `Strg+L` | Limbus |
-| `Strg+2` · `Strg+3` · `Strg+4` · `Strg+0` | Übersicht · Doppelte Dateien · Ordnen · Sicherung |
+| `Strg+2` · `Strg+3` · `Strg+4` | Übersicht · Doppelte Dateien · Ordnen |
 | `Alt+←` · `Alt+Pos1` | Zurück aus einem Album, Projekt oder einer Person · die ganze Sammlung, ohne Filter |
 | `Strg+B` · `\` | Seitenleiste ein/aus · Fokusmodus (nur die Fotos) |
 | `1` `2` `3` · `0` | Auswahl als sehr gut · OK · zum Löschen vorgemerkt markieren · Markierung entfernen |
@@ -322,7 +327,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\fotos-kopie"; npm run test:e2e
 
 ## Änderungsprotokoll
 
-Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **1.121.0**.
+Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **1.125.1**.
 
 ## Mitwirkende
 

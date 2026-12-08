@@ -138,6 +138,13 @@ export class LabelsService {
 
   /** The places of the photos (from their metadata), as shown now. */
   autoPlaces() { return this.labels.filter((l) => l.auto && this.visible(l)); }
+  /** The places Collections lists: the cities read from the photos, the countries with no city under them, and
+   *  one's own places. */
+  placesShown() {
+    const auto = this.autoPlaces();
+    const parents = new Set(auto.map((l) => l.parentId).filter(Boolean));
+    return [...auto.filter((l) => l.auto === 'city' || !parents.has(l.id)), ...this.ofType('place')];
+  }
 
   /** Only the places of the photos again (a place written in Description): redrawn only when they changed. */
   async #refreshPlaces() {

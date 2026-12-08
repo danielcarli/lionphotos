@@ -28,7 +28,7 @@ LionPhotos apre le cartelle dove le tue foto e i tuoi video si trovano già (il 
 
 **Nessuna importazione** · **Nulla lascia il tuo computer** · **100.000 foto scorrono come 100** · **Gratuito e open source**
 
-![Versione 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
+![Versione 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
 ![Stato: versione beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licenza: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Piattaforme: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -74,6 +74,10 @@ Contrassegna mentre sfogli: `1` ottima, `2` OK, `3` nel Limbo. *Impila foto* riu
 ### Organizzare senza spostare un file
 
 Album, le tue etichette, persone, animali, luoghi e progetti vivono nel catalogo: una foto può stare in più di uno, e i file restano dove sono. *Suggerisci album* raggruppa le foto così come sono state scattate e le intitola in base a ciò che mostrano; i luoghi si compilano dal GPS e compaiono su un planisfero disegnato sul tuo computer.
+
+*Raccolte* riunisce album, persone e animali, etichette e luoghi in un’unica scheda: *Tutto* mostra una fila di ciascuno, con una ricerca per i tre e *Nuova raccolta* per crearne uno; i pulsanti in alto portano a un solo tipo, e la barra laterale li elenca tutti in un albero. *Strumenti* è un’unica icona con un menu: Panoramica, File ripetuti, Organizza, Cronologia del Cestino e Impostazioni.
+
+<p align="center"><img src="screenshots/collections.webp" alt="Raccolte" width="860"><br><sub><b>Raccolte</b>: album, persone e animali, etichette e luoghi in una scheda</sub></p>
 
 <p align="center"><img src="screenshots/albums.webp" alt="Album" width="49%"> <img src="screenshots/album.webp" alt="Dentro un album" width="49%"><br><sub><b>Album</b>: un mosaico per anno · <b>Dentro un album</b>: mosaico, griglia uniforme, elenco o in evidenza</sub></p>
 
@@ -215,11 +219,11 @@ Le stesse regole di LionOrganizer:
 | `Ctrl+O` | Apri una cartella |
 | `F5` | Cerca file nuovi e modificati |
 | `Ctrl+K` · `Ctrl+F` | Cerca in tutta la raccolta (barra del titolo) |
-| `Ctrl+1` · `Ctrl+Shift+A` | Foto · Album |
+| `Ctrl+1` · `Ctrl+Shift+C` · `Ctrl+Shift+A` | Foto · Raccolte · Album |
 | `Ctrl+Shift+E` | Da modificare |
 | `Ctrl+6` … `Ctrl+9` | Progetti · Persone · Animali · Luoghi |
 | `Ctrl+L` | Limbo |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | Panoramica · File ripetuti · Organizza |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+,` | Panoramica · File ripetuti · Organizza · Impostazioni |
 | `Alt+←` · `Alt+Home` | Torna da un album, progetto o persona · l'intera raccolta, senza filtri |
 | `Ctrl+B` · `\` | Mostra/nascondi la barra laterale · modalità concentrazione (solo le foto) |
 | `1` `2` `3` · `0` | Segna la selezione come ottima · OK · da eliminare · togli il segno |
@@ -327,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-foto"; npm run test:e2e
 
 ## Registro delle modifiche
 
-Vedi [CHANGELOG.md](../CHANGELOG.md) (in inglese) — versione attuale: **1.125.1**.
+Vedi [CHANGELOG.md](../CHANGELOG.md) (in inglese) — versione attuale: **1.128.0**.
 
 ## Riconoscimenti
 

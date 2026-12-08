@@ -18,7 +18,8 @@ import { createAlbumsFromFolders } from '../../contrib/albums/folderAlbums.js';
 import { showContextMenu } from '../contextMenu.js';
 import { PANELS } from '../../services/layout/browser/layoutService.js';
 import { datesPanel } from './sidebarPanels.js';
-import { labelTreeRows, peopleTreeRows, tagTreeRows } from './sidebarLabels.js';
+import { labelTreeRows, collectionTreeRows } from './sidebarLabels.js';
+import { COLLECTIONS, COLLECTION_TYPES } from '../../services/layout/browser/layoutService.js';
 
 const MAX_CHILDREN = 200;
 
@@ -73,7 +74,7 @@ export class SidebarPart {
     this.library.onDidChangeFilter(showSide);
     this.labels.onDidChange(() => { if (this.#mode() !== 'folders') this.renderHead(); this.renderTree(); });
     // the faces on the people's rows
-    for (const r of [this.faces, this.pets]) r?.onDidChange?.(() => { if (this.#mode() === 'people') this.renderTree(); });
+    for (const r of [this.faces, this.pets]) r?.onDidChange?.(() => { if (this.#mode() === 'collections') this.renderTree(); });
     this.renderHead();
     this.renderControls();
     this.renderTree();
@@ -96,17 +97,16 @@ export class SidebarPart {
     return this.#mode() !== 'folders' || (this.layout.activeView === 'photos' && !this.library.filter.labelId);
   }
 
-  /** 'album' or 'project' in their views and with one of them opened into Photos; else 'folders'. */
+  /** 'collections' in Collections and with an album, person, pet or label opened into Photos; 'project' likewise; else 'folders'. */
   #mode() {
     const v = this.layout.activeView;
-    if (v === 'album' || v === 'project') return v;
-    if (v === 'person' || v === 'pet') return 'people';
-    if (v === 'tag') return 'tag';
+    // Collections (albums, people and pets, labels): one tree for the three
+    if (COLLECTIONS.includes(v)) return 'collections';
+    if (v === 'project') return v;
     const id = v === 'photos' ? this.library.filter.labelId : null;
     const type = id ? this.labels.get(id)?.type : null;
-    if (type === 'person' || type === 'pet') return 'people';
-    if (type === 'tag') return 'tag';
-    return type === 'album' || type === 'project' ? type : 'folders';
+    if (COLLECTION_TYPES.includes(type)) return 'collections';
+    return type === 'project' ? type : 'folders';
   }
 
   renderHead() {
@@ -115,10 +115,9 @@ export class SidebarPart {
     const mode = this.#mode();
     this.element.dataset.mode = mode;
     if (mode !== 'folders') {
-      const view = mode === 'people' ? 'person' : mode;
-      const n = mode === 'people' ? this.labels.ofType('person').length + this.labels.ofType('pet').length : this.labels.ofType(mode).length;
-      setChildren(this.head, h('button.side-collection.side-labels-title', { title: t(`views.${view}`), onclick: () => this.layout.openView(view) },
-        h('span', { html: icon(mode === 'album' ? 'album' : mode === 'people' ? 'users' : mode === 'tag' ? 'tag' : 'layers', 15) }), h('span.side-collection-name', t(`views.${view}`)), h('span.tree-size', n ? formatNumber(n) : '')), this.hideBtn);
+      const n = mode === 'collections' ? ['album', 'person', 'pet', 'tag'].reduce((s, x) => s + this.labels.ofType(x).length, 0) + this.labels.placesShown().length : this.labels.ofType(mode).length;
+      setChildren(this.head, h('button.side-collection.side-labels-title', { title: t(`views.${mode}`), onclick: () => this.layout.openView(mode) },
+        h('span', { html: icon(mode === 'collections' ? 'collections' : 'layers', 15) }), h('span.side-collection-name', t(`views.${mode}`)), h('span.tree-size', n ? formatNumber(n) : '')), this.hideBtn);
       return;
     }
     setChildren(this.head,
@@ -256,21 +255,13 @@ export class SidebarPart {
     const { library } = this;
     clear(this.treeBody);
     const mode = this.#mode();
-    if (mode === 'people') {
+    if (mode === 'collections') {
       // the search field stays the same element between renders: it keeps the focus and what is typed
-      this.peopleSearch ||= h('input.side-search-input', { type: 'search', placeholder: t('sidebar.peopleSearch'), 'aria-label': t('sidebar.peopleSearch'),
-        oninput: () => this.renderTree(), onkeydown: (e) => { if (e.key === 'Escape' && this.peopleSearch.value) { e.stopPropagation(); this.peopleSearch.value = ''; this.renderTree(); } } });
-      const had = document.activeElement === this.peopleSearch;
-      this.treeBody.append(...peopleTreeRows(this, this.labelOpen, () => this.renderTree(), this.peopleSearch));
-      if (had) this.peopleSearch.focus();
-      return;
-    }
-    if (mode === 'tag') {
-      this.tagSearch ||= h('input.side-search-input', { type: 'search', placeholder: t('sidebar.tagsSearch'), 'aria-label': t('sidebar.tagsSearch'),
-        oninput: () => this.renderTree(), onkeydown: (e) => { if (e.key === 'Escape' && this.tagSearch.value) { e.stopPropagation(); this.tagSearch.value = ''; this.renderTree(); } } });
-      const had = document.activeElement === this.tagSearch;
-      this.treeBody.append(...tagTreeRows(this, this.tagSearch));
-      if (had) this.tagSearch.focus();
+      this.collSearch ||= h('input.side-search-input', { type: 'search', placeholder: t('collections.search'), 'aria-label': t('collections.search'),
+        oninput: () => this.renderTree(), onkeydown: (e) => { if (e.key === 'Escape' && this.collSearch.value) { e.stopPropagation(); this.collSearch.value = ''; this.renderTree(); } } });
+      const had = document.activeElement === this.collSearch;
+      this.treeBody.append(...collectionTreeRows(this, this.labelOpen, () => this.renderTree(), this.collSearch));
+      if (had) this.collSearch.focus();
       return;
     }
     if (mode !== 'folders') {

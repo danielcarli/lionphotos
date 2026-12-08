@@ -28,7 +28,7 @@ LionPhotos 直接打开照片和视频所在的文件夹（本机磁盘、外置
 
 **无需导入** · **数据不出本机** · **10 万张照片如 100 张般流畅** · **免费开源**
 
-![版本 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
+![版本 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
 ![状态：Beta 测试](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![许可证：MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![平台：Windows、macOS、Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -74,6 +74,10 @@ LionPhotos 直接打开照片和视频所在的文件夹（本机磁盘、外置
 ### 不移动文件就能整理
 
 相册、你自己的标签、人物、宠物、地点和项目都存在目录里：一张照片可以属于多个，文件仍留在原处。*建议相册*按拍摄时的分组归类照片，并根据画面内容命名；地点根据 GPS 自动填入，并显示在你电脑上绘制的世界地图上。
+
+*收藏集* 把相册、人物与宠物、标签和地点放在一个标签页里：*全部* 每种各显示一行，三者共用一个搜索，*新建收藏集* 可创建任意一种；顶部按钮切换到单一类型，侧栏用一棵树列出全部。*工具* 合并为一个图标，菜单中有概览、重复文件、整理、回收站记录和设置。
+
+<p align="center"><img src="screenshots/collections.webp" alt="收藏集" width="860"><br><sub><b>收藏集</b>: 相册、人物与宠物、标签和地点集中在一个标签页</sub></p>
 
 <p align="center"><img src="screenshots/albums.webp" alt="相册" width="49%"> <img src="screenshots/album.webp" alt="相册内" width="49%"><br><sub><b>相册</b>：按年份的马赛克 · <b>相册内</b>：马赛克、均匀网格、列表或精选</sub></p>
 
@@ -215,11 +219,11 @@ LionPhotos 处于 **Beta** 阶段。这意味着：
 | `Ctrl+O` | 打开文件夹 |
 | `F5` | 查找新增和更改的文件 |
 | `Ctrl+K` · `Ctrl+F` | 搜索整个收藏（标题栏） |
-| `Ctrl+1` · `Ctrl+Shift+A` | 照片 · 相册 |
+| `Ctrl+1` · `Ctrl+Shift+C` · `Ctrl+Shift+A` | 照片 · 收藏集 · 相册 |
 | `Ctrl+Shift+E` | 待编辑 |
 | `Ctrl+6` … `Ctrl+9` | 项目 · 人物 · 宠物 · 地点 |
 | `Ctrl+L` | 待删区 |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | 概览 · 重复文件 · 整理 |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+,` | 概览 · 重复文件 · 整理 · 设置 |
 | `Alt+←` · `Alt+Home` | 从相册、项目或人物返回 · 整个收藏，不加筛选 |
 | `Ctrl+B` · `\` | 显示/隐藏侧边栏 · 专注模式（只显示照片） |
 | `1` `2` `3` · `0` | 把所选标记为很好 · 可以 · 待删除 · 清除标记 |
@@ -327,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## 更新日志
 
-参见 [CHANGELOG.md](../CHANGELOG.md)（英文）— 当前版本：**1.125.1**。
+参见 [CHANGELOG.md](../CHANGELOG.md)（英文）— 当前版本：**1.128.0**。
 
 ## 致谢
 

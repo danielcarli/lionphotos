@@ -7,18 +7,22 @@
 import { Emitter } from '../../../../base/common/event.js';
 import { t } from '../../../../base/common/nls.js';
 
-// The activity bar is the one navigation (1.1): the library — Photos, Albums, People, Pets, Places,
-// Projects — then the Limbo and the Tools (Overview, Repeated files, Organize, Backup: one entry, with
-// a switcher at the top of each tool). The shortcuts stay the same.
+// The activity bar is the one navigation (1.1): the library — Photos, Collections (albums, people and pets,
+// labels, places), Projects, To edit — then the Limbo, Sync and Backup and one entry for the Tools (Overview,
+// Repeated files, Organize, Recycle Bin history) and Settings. The shortcuts stay the same.
 export const VIEWS = [
   { id: 'photos', icon: 'image', shortcut: 'Ctrl+1', group: 'library' },
-  { id: 'album', icon: 'album', shortcut: 'Ctrl+Shift+A', group: 'library' },
+  // Collections (1.126.0): albums, people and pets, labels and places (1.127.0) behind one tab — an overview of all three, and
+  // each one a switch away at the top (as the tools)
+  { id: 'collections', icon: 'collections', shortcut: 'Ctrl+Shift+C', group: 'library' },
+  { id: 'album', icon: 'album', shortcut: 'Ctrl+Shift+A', group: 'collections' },
+  // people and pets: one switch ("People and pets"), the pets a switch away inside it
+  { id: 'person', icon: 'users', shortcut: 'Ctrl+7', group: 'collections' },
+  { id: 'pet', icon: 'paw', shortcut: 'Ctrl+8', group: 'collections' },
   // the person's own labels, each one opened like an album
-  { id: 'tag', icon: 'tag', shortcut: 'Ctrl+Shift+L', group: 'library' },
-  // people and pets: one tab ("People and pets"), the pets a switch away inside it
-  { id: 'person', icon: 'users', shortcut: 'Ctrl+7', group: 'library' },
-  { id: 'pet', icon: 'paw', shortcut: 'Ctrl+8', group: 'person' },
-  { id: 'place', icon: 'pin', shortcut: 'Ctrl+9', group: 'library' },
+  { id: 'tag', icon: 'tag', shortcut: 'Ctrl+Shift+L', group: 'collections' },
+  // places (from the photos' GPS, and the person's own): in Collections too (1.127.0)
+  { id: 'place', icon: 'pin', shortcut: 'Ctrl+9', group: 'collections' },
   { id: 'project', icon: 'layers', shortcut: 'Ctrl+6', group: 'library' },
   // the albums and projects marked with the pencil, in the order they are to be done
   { id: 'todo', icon: 'pencil', shortcut: 'Ctrl+Shift+E', group: 'library' },
@@ -27,9 +31,14 @@ export const VIEWS = [
   { id: 'duplicates', icon: 'copy', shortcut: 'Ctrl+3', group: 'tools' },
   { id: 'organize', icon: 'organize', shortcut: 'Ctrl+4', group: 'tools' },
   { id: 'trash', icon: 'trash', shortcut: 'Ctrl+5', group: 'tools' },
+  // Settings: the last tab of the Tools (1.128.0), a page of its own
+  { id: 'settings', icon: 'gear', shortcut: 'Ctrl+,', group: 'tools' },
   // another folder's photos and edits brought into a master folder: its own tab, right after the Limbo
   { id: 'sync', icon: 'merge', shortcut: 'Ctrl+Shift+M', group: 'sync' },
 ].map((v) => ({ ...v, label: t('views.' + v.id) }));
+/** The views behind the Collections tab, and the label types they show. */
+export const COLLECTIONS = ['collections', 'album', 'person', 'pet', 'tag', 'place'];
+export const COLLECTION_TYPES = ['album', 'person', 'pet', 'tag', 'place'];
 export const TOOLS = VIEWS.filter((v) => v.group === 'tools').map((v) => v.id);
 
 // The side bar: the collection's folders, or its dates (years)

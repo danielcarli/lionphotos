@@ -1988,6 +1988,66 @@ button.person-pending { border: 0; cursor: pointer; z-index: 1; }
 .tool-tab.active { background: var(--accent-soft); color: var(--accent); }
 .tool-count { min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--accent); color: #fff; }
 
+/* ---- Collections' switcher (All · Albums · People and pets · Labels): chips, on top of each of them ---- */
+.coll-switch { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 28px 0; }
+.coll-tab { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-primary); font-size: 13px; font-weight: 600; }
+.coll-tab:hover { background: var(--hover); }
+.coll-tab .cv-count { color: var(--text-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.coll-tab.active { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-editor); }
+.coll-tab.active .cv-count { color: inherit; opacity: 0.7; }
+.focus-mode .coll-switch { display: none !important; }
+
+/* ---- Collections: All — a search, New collection, the faces to check, then a shelf of each kind ---- */
+.view-collections .cv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 16px; }
+.cv-search { flex: 1 1 240px; max-width: 380px; display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-input); color: var(--text-muted); }
+.cv-search .cv-search-input { flex: 1; border: 0; background: none; padding: 0; height: 100%; box-shadow: none; outline: none; }
+.cv-hint { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 20px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.cv-hint-text { flex: 1; }
+.cv-none { padding: 24px 0; }
+.cv-shelf { margin-bottom: 26px; }
+.cv-shelf-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.cv-shelf-head h2 { font-size: 17px; font-weight: 800; margin: 0; }
+.cv-shelf-count { color: var(--text-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.cv-all { color: var(--accent); }
+.cv-row { display: flex; gap: 16px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+.cv-row > * { flex: none; scroll-snap-align: start; }
+.cv-name { display: block; font-size: 13.5px; font-weight: 700; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-meta { display: block; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.cv-face { width: 108px; text-align: center; padding: 4px; border-radius: 12px; }
+.cv-face:hover { background: var(--hover); }
+.cv-face-pic { position: relative; display: block; width: 88px; height: 88px; margin: 0 auto 7px; border-radius: 50%; overflow: hidden; background: var(--bg-subtle); }
+.cv-face-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv-face-empty { display: grid; place-items: center; width: 100%; height: 100%; color: var(--text-muted); }
+.cv-face-kind { position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-elevated); color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.cv-album { width: 212px; text-align: left; padding: 0; border-radius: 12px; }
+.cv-cover { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; height: 142px; border-radius: 11px; overflow: hidden; background: var(--bg-subtle); margin-bottom: 7px; }
+.cv-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s cubic-bezier(.2, .7, .2, 1); }
+.cv-cover img:first-child { grid-row: 1 / 3; }
+.cv-cover.n1 img, .cv-cover.n2 img:first-child { grid-column: 1 / 3; }
+.cv-cover.n2 img:last-child { display: none; }
+.cv-album:hover .cv-cover img:first-child { transform: scale(1.03); }
+.cv-cover-empty { grid-column: 1 / 3; grid-row: 1 / 3; display: grid; place-items: center; color: var(--text-muted); }
+.cv-tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.cv-tag { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 14px 8px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elevated); text-align: left; }
+.cv-tag:hover { border-color: var(--border-strong); }
+.cv-tag .cv-tag-text { flex: 1; min-width: 0; }
+.cv-tag .cv-meta { font-variant-numeric: tabular-nums; }
+.cv-tag-pics { flex: none; display: flex; }
+.cv-tag-pics img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 2px solid var(--bg-elevated); margin-left: -14px; }
+.cv-tag-pics img:first-child { margin-left: 0; }
+.cv-tag-empty { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 6px; background: var(--bg-subtle); color: var(--text-muted); }
+/* People and pets in circles (what the page opens to) */
+.people-circles { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 18px 10px; margin-top: 8px; }
+.people-circle { position: relative; display: flex; justify-content: center; }
+.people-circle .cv-face { width: 100%; max-width: 150px; }
+.people-circle .cv-face-pic { width: 112px; height: 112px; }
+.people-circle-pending { position: absolute; top: 2px; right: auto; left: calc(50% - 66px); }
+/* the side bar of Collections: three groups that fold, a "see all" arrow on each */
+.cv-tree-head .tree-label { font-weight: 700; }
+.cv-tree-open { width: 22px; height: 22px; color: var(--text-muted); opacity: 0; }
+.cv-tree-head:hover .cv-tree-open, .cv-tree-open:focus-visible { opacity: 1; }
+.cv-tree-group { margin-left: 10px; margin-bottom: 4px; }
+
 /* ---- the side bar: the collection in one line, then its folders (or its dates) ---- */
 .sidebar { width: 240px; }
 .side-head { flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 10px 6px 10px; }
@@ -2116,7 +2176,10 @@ button.person-pending { border: 0; cursor: pointer; z-index: 1; }
 .set-themes { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9px; background: var(--bg-subtle); flex: none; }
 .set-theme { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 7px; font-size: 12.5px; color: var(--text-secondary); }
 .set-theme.active { background: var(--bg-elevated); color: var(--accent); font-weight: 650; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
-.settings-dialog .select { min-width: 190px; }
+.settings-dialog .select, .view-settings .select { min-width: 190px; }
+/* Settings as a page (the last tab of the Tools) */
+.view-settings .settings-card { max-width: 760px; padding: 6px 22px; }
+.view-settings .settings-foot { max-width: 760px; margin-top: 12px; }
 
 /* ---- focus mode (\): only the photos ---- */
 .focus-mode .part.sidebar, .focus-mode .info-panel, .focus-mode .photos-toolbar, .focus-mode .tool-switch, .focus-mode .label-back { display: none !important; }

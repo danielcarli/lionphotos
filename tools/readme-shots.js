@@ -36,7 +36,7 @@ app.whenReady().then(async () => {
   const js = (code) => win.webContents.executeJavaScript(code);
   const ready = async () => { while (!(await js('!!window.__lionphotos').catch(() => false))) await wait(100); };
   await ready();
-  await js(`localStorage.setItem('lionphotos.theme', 'city'); localStorage.setItem('lionphotos.locale', 'en'); localStorage.setItem('lionphotos.photosLayout', 'grid'); localStorage.setItem('lionphotos.infoSections', JSON.stringify({ organize: true, adjust: true, describe: true, place: true })); localStorage.setItem('lionphotos.panel.tab', 'organize'); localStorage.setItem('lionphotos.infoMoreFields', '0'); localStorage.setItem('lionphotos.mode.place', 'map'); true`);
+  await js(`localStorage.setItem('lionphotos.theme', 'city'); localStorage.setItem('lionphotos.locale', ${JSON.stringify(process.env.LIONPHOTOS_LOCALE || 'en')}); localStorage.setItem('lionphotos.photosLayout', 'grid'); localStorage.setItem('lionphotos.infoSections', JSON.stringify({ organize: true, adjust: true, describe: true, place: true })); localStorage.setItem('lionphotos.panel.tab', 'organize'); localStorage.setItem('lionphotos.infoMoreFields', '0'); localStorage.setItem('lionphotos.mode.place', 'map'); true`);
   win.webContents.reload(); await wait(1500); await ready();
   const S = 'window.__lionphotos.services';
   const shot = async (name, ms = 700) => {
@@ -101,6 +101,13 @@ app.whenReady().then(async () => {
     const lis = by(/Lisbon/);
     const tall = lis.find((x) => x.h > x.w) || lis[1];
     await lib.describe([tall.id], { adjust: { bw: 1, contrast: 30, vignette: -35 } }, { history: false });
+    // labels: a few themes that cross the trips
+    const TAGS = { Sunset: /Costa Rica|^2026/, Sea: /Costa Rica|Lisbon/, Night: /Night sky|Kyoto/, Towers: /Architecture/, 'To print': /Rome|Lake Garda|^2026/ };
+    for (const [name, re] of Object.entries(TAGS)) {
+      const id = await L.save({ type: 'tag', name });
+      const list = lib.items.filter((x) => re.test(x.folder.split(sep).pop() || x.folder) || re.test(x.folder)).filter((_, i) => i % 2 === 0);
+      await L.link({ ids: list.map((x) => x.id), add: [id] });
+    }
     // two in the Limbo
     await lib.setMark(by(/Night sky/).slice(-2).map((x) => x.id), 3);
     return { albums: Object.keys(ids).length, items: lib.items.length, night: night.name, tall: tall.name, garda: garda.length, cr: cr.length };
@@ -116,6 +123,7 @@ app.whenReady().then(async () => {
   await step('photos-list', `
     info(false); s.library.clearSelection(); localStorage.setItem('lionphotos.photosLayout', 'list'); const v = window.__lionphotos.views.photos; v.mode = 'list'; v.render(); return null;`);
   await js(`(() => { localStorage.setItem('lionphotos.photosLayout', 'grid'); const v = window.__lionphotos.views.photos; v.mode = 'grid'; v.render(); return true; })()`);
+  await step('collections', `s.library.clearSelection(); s.layout.openView('collections'); return null;`, 1200);
   await step('albums', `s.library.clearSelection(); localStorage.setItem('lionphotos.mode.album', 'grid'); s.layout.openView('album'); return null;`);
   await step('places-map', `s.layout.openView('place'); return null;`, 2500);
   await step('duplicates', `s.layout.openView('duplicates'); await s.duplicates.find(); return null;`, 1500);

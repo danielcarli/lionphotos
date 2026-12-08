@@ -28,7 +28,7 @@ LionPhotos는 사진과 동영상이 이미 있는 폴더(내장 디스크, 외�
 
 **가져오기 없음** · **컴퓨터 밖으로 나가는 것 없음** · **10만 장도 100장처럼 매끄럽게** · **무료 오픈 소스**
 
-![버전 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
+![버전 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
 ![상태: 베타 테스트](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![라이선스: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![플랫폼: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -74,6 +74,10 @@ LionPhotos는 사진과 동영상이 이미 있는 폴더(내장 디스크, 외�
 ### 파일을 옮기지 않고 정리하기
 
 앨범, 직접 만든 라벨, 인물, 반려동물, 장소, 프로젝트는 카탈로그에 있습니다. 사진 한 장이 여러 곳에 속할 수 있고, 파일은 원래 자리에 그대로 있습니다. *앨범 추천*은 촬영된 흐름대로 사진을 묶고 보이는 내용으로 이름을 붙입니다. 장소는 GPS에서 채워지며, 사용자의 컴퓨터에서 그려지는 세계 지도에 표시됩니다.
+
+*컬렉션*은 앨범, 인물과 반려동물, 라벨, 장소를 한 탭에 모읍니다. *전체*에는 각각이 한 줄로 보이고, 세 가지를 한 번에 검색하며, *새 컬렉션*으로 무엇이든 만들 수 있습니다. 위의 버튼으로 한 종류로 바꾸고, 사이드바에는 모두가 한 트리로 나옵니다. *도구*는 아이콘 하나에 메뉴로 개요, 중복 파일, 정리, 휴지통 기록, 설정을 엽니다.
+
+<p align="center"><img src="screenshots/collections.webp" alt="컬렉션" width="860"><br><sub><b>컬렉션</b>: 앨범, 인물과 반려동물, 라벨, 장소를 한 탭에</sub></p>
 
 <p align="center"><img src="screenshots/albums.webp" alt="앨범" width="49%"> <img src="screenshots/album.webp" alt="앨범 안" width="49%"><br><sub><b>앨범</b>: 연도별 모자이크 · <b>앨범 안</b>: 모자이크, 균일 그리드, 목록, 하이라이트</sub></p>
 
@@ -215,11 +219,11 @@ LionOrganizer와 같은 규칙입니다.
 | `Ctrl+O` | 폴더 열기 |
 | `F5` | 새 파일과 바뀐 파일 찾기 |
 | `Ctrl+K` · `Ctrl+F` | 컬렉션 전체 검색(제목 표시줄) |
-| `Ctrl+1` · `Ctrl+Shift+A` | 사진 · 앨범 |
+| `Ctrl+1` · `Ctrl+Shift+C` · `Ctrl+Shift+A` | 사진 · 컬렉션 · 앨범 |
 | `Ctrl+Shift+E` | 편집 대기 |
 | `Ctrl+6` … `Ctrl+9` | 프로젝트 · 인물 · 반려동물 · 장소 |
 | `Ctrl+L` | 림보 |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | 개요 · 중복 파일 · 정리 |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+,` | 개요 · 중복 파일 · 정리 · 설정 |
 | `Alt+←` · `Alt+Home` | 앨범, 프로젝트, 인물에서 돌아가기 · 필터 없이 컬렉션 전체 |
 | `Ctrl+B` · `\` | 사이드바 표시/숨기기 · 집중 모드(사진만) |
 | `1` `2` `3` · `0` | 선택 항목을 아주 좋음 · 괜찮음 · 삭제 후보로 표시 · 표시 지우기 |
@@ -327,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## 변경 내역
 
-[CHANGELOG.md](../CHANGELOG.md)(영어)를 참고하세요. 현재 버전: **1.125.1**.
+[CHANGELOG.md](../CHANGELOG.md)(영어)를 참고하세요. 현재 버전: **1.128.0**.
 
 ## 만든 사람들
 

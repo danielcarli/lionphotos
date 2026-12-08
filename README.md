@@ -28,7 +28,7 @@ LionPhotos opens the folders where your photos and videos already are (your disk
 
 **No import** · **Nothing leaves your computer** · **100,000 photos scroll like 100** · **Free and open source**
 
-![Version 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
+![Version 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
 ![Status: beta test](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![License: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Platforms: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -74,6 +74,10 @@ Mark as you browse: `1` great, `2` OK, `3` to the Limbo. *Stack photos* gathers 
 ### Organize without moving a file
 
 Albums, your own labels, people, pets, places and projects live in the catalog: one photo can be in many of them, and the files stay where they are. *Suggest albums* groups the photos as they were taken and names them by what they show; places fill in from the GPS and appear on a world map drawn on your computer.
+
+*Collections* puts albums, people and pets, labels and places behind one tab: *All* shows a shelf of each, with one search for all of them and *New collection* to make any of them; the switch at the top goes to one kind, and the side bar lists them all in one tree. *Tools* is one entry with a menu: Overview, Repeated files, Organize, Recycle Bin history and Settings.
+
+<p align="center"><img src="docs/screenshots/collections.webp" alt="Collections" width="860"><br><sub><b>Collections</b>: albums, people and pets, labels and places in one tab</sub></p>
 
 <p align="center"><img src="docs/screenshots/albums.webp" alt="Albums" width="49%"> <img src="docs/screenshots/album.webp" alt="Inside an album" width="49%"><br><sub><b>Albums</b>: a mosaic by year · <b>Inside an album</b>: mosaic, even grid, list or highlights</sub></p>
 
@@ -215,11 +219,11 @@ The same rules as LionOrganizer:
 | `Ctrl+O` | Open a folder |
 | `F5` | Look for new and changed files |
 | `Ctrl+K` · `Ctrl+F` | Search the whole collection (title bar) |
-| `Ctrl+1` · `Ctrl+Shift+A` | Photos · Albums |
+| `Ctrl+1` · `Ctrl+Shift+C` · `Ctrl+Shift+A` | Photos · Collections · Albums |
 | `Ctrl+Shift+E` | To edit |
 | `Ctrl+6` … `Ctrl+9` | Projects · People · Pets · Places |
 | `Ctrl+L` | Limbo |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | Overview · Repeated files · Organize |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+,` | Overview · Repeated files · Organize · Settings |
 | `Alt+←` · `Alt+Home` | Back from an album, project or person · the whole collection, without filters |
 | `Ctrl+B` · `\` | Show/hide the side bar · focus mode (only the photos) |
 | `1` `2` `3` · `0` | Mark the selection great · OK · candidate to delete · clear |
@@ -327,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) — current version: **1.125.1**.
+See [CHANGELOG.md](CHANGELOG.md) — current version: **1.128.0**.
 
 ## Credits
 

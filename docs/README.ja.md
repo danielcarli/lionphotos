@@ -28,7 +28,7 @@ LionPhotos は、写真と動画がすでにあるフォルダー（内蔵ディ
 
 **インポート不要** · **何もコンピューターの外に出ない** · **10万枚でも100枚のように軽快** · **無料・オープンソース**
 
-![バージョン 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
+![バージョン 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
 ![ステータス：ベータテスト](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![ライセンス: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![対応: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -74,6 +74,10 @@ LionPhotos は、写真と動画がすでにあるフォルダー（内蔵ディ
 ### ファイルを動かさずに整理する
 
 アルバム、自分で付けるラベル、人物、ペット、場所、プロジェクトはカタログの中にあります。1枚の写真を複数に入れられ、ファイルは元の場所のままです。*アルバムを提案* は撮影のまとまりごとに写真をグループ化し、写っているものから名前を付けます。場所は GPS から自動で入り、お使いのコンピューター上で描かれる世界地図に表示されます。
+
+*コレクション* は、アルバム、人物とペット、ラベル、場所を 1 つのタブにまとめます。*すべて* ではそれぞれが 1 列に並び、3 つを一度に検索でき、*新しいコレクション* でどれでも作成できます。上部のボタンで 1 種類に切り替え、サイドバーにはすべてが 1 つのツリーで並びます。*ツール* は 1 つのアイコンにまとめられ、メニューから概要、重複ファイル、整理、ごみ箱の履歴、設定を開けます。
+
+<p align="center"><img src="screenshots/collections.webp" alt="コレクション" width="860"><br><sub><b>コレクション</b>: アルバム、人物とペット、ラベル、場所を 1 つのタブに</sub></p>
 
 <p align="center"><img src="screenshots/albums.webp" alt="アルバム" width="49%"> <img src="screenshots/album.webp" alt="アルバムの中" width="49%"><br><sub><b>アルバム</b>：年ごとのモザイク · <b>アルバムの中</b>：モザイク、均等グリッド、リスト、ハイライト</sub></p>
 
@@ -215,11 +219,11 @@ LionOrganizer と同じルールです。
 | `Ctrl+O` | フォルダーを開く |
 | `F5` | 新しいファイルと変更されたファイルを探す |
 | `Ctrl+K` · `Ctrl+F` | コレクション全体を検索（タイトルバー） |
-| `Ctrl+1` · `Ctrl+Shift+A` | 写真 · アルバム |
+| `Ctrl+1` · `Ctrl+Shift+C` · `Ctrl+Shift+A` | 写真 · コレクション · アルバム |
 | `Ctrl+Shift+E` | 編集待ち |
 | `Ctrl+6` … `Ctrl+9` | プロジェクト · 人物 · ペット · 場所 |
 | `Ctrl+L` | リンボ |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | 概要 · 重複ファイル · 整理 |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+,` | 概要 · 重複ファイル · 整理 · 設定 |
 | `Alt+←` · `Alt+Home` | アルバム、プロジェクト、人物から戻る · フィルターなしでコレクション全体 |
 | `Ctrl+B` · `\` | サイドバーの表示/非表示 · 集中モード（写真だけ） |
 | `1` `2` `3` · `0` | 選択項目をとても良い · OK · 削除候補にする · マークを外す |
@@ -327,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## 変更履歴
 
-[CHANGELOG.md](../CHANGELOG.md)（英語）を参照してください。現在のバージョン：**1.125.1**。
+[CHANGELOG.md](../CHANGELOG.md)（英語）を参照してください。現在のバージョン：**1.128.0**。
 
 ## クレジット
 

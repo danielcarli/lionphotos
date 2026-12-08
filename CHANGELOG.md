@@ -2,6 +2,34 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.128.0]
+
+### Changed
+- **Settings is a page**, the last tab of the Tools (Overview · Repeated files · Organize · Recycle Bin history · Settings), in place of a dialog; also in the Tools menu and with `Ctrl+,`. The plugins' "Manage" opens it too.
+- **People and pets opens to the faces in circles**, as on Collections' first page: the face (or a photo of them), the name, how many photos, and in yellow the suggestions waiting for a check; the right button has open, check faces, rename and delete. Mosaic, even grid, list and highlights stay a click away (the choice is remembered).
+- README: `Ctrl+,` in the shortcuts; the Tools screenshots retaken.
+
+## [1.127.0]
+
+### Changed
+- **Places** joined Collections: the Places tab left the activity bar, and Collections has *Places* in its switch, a shelf of places on *All* (the cities read from the photos, with their country, and one's own places) and a Places group in its side bar tree. *New collection* can make a place. `Ctrl+9` still opens Places, and Places now has the side bar.
+- **Tools and Settings in one entry**: the Tools icon opens a menu with Overview, Repeated files, Organize, Recycle Bin history and Settings; the gear at the bottom of the activity bar is gone.
+- Collections' counts agree everywhere (switch, side bar, shelf): one list of the places shown.
+- README in 10 languages: Collections with places, the Tools menu; every screenshot retaken.
+
+## [1.126.0]
+
+### Added
+- **Collections**: albums, people and pets and labels behind one tab of the activity bar (`Ctrl+Shift+C`), in place of three.
+  - *All*, its first page: one search for the three, *New collection* (an album, a person, a pet or a label), the faces waiting for a check, then a shelf of each kind — people and pets as round faces, albums as covers with two more of their photos, labels as cards with three of theirs — each with *See all*.
+  - A switch at the top of Collections, Albums, People and pets and Labels (All · Albums · People and pets · Labels, with how many of each).
+  - One tree in the side bar for the three: albums by year, people and pets, labels, each group folding, with one search field.
+  - An album, person, pet or label opened into Photos keeps the Collections tab on.
+- New icon for Collections; strings in 10 languages; README section and screenshot (all screenshots retaken with the new activity bar).
+
+### Changed
+- The Albums, Labels and People and pets tabs left the activity bar; their pages, shortcuts (`Ctrl+Shift+A`, `Ctrl+Shift+L`, `Ctrl+7`, `Ctrl+8`) and everything in them stay.
+
 ## [1.125.1]
 
 ### Documentation

@@ -28,7 +28,7 @@ O LionPhotos abre as pastas onde as suas fotos e vídeos já estão (o seu disco
 
 **Sem importar nada** · **Nada sai do seu computador** · **100 mil fotos rolam como 100** · **Gratuito e de código aberto**
 
-![Versão 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
+![Versão 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
 ![Status: teste beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licença: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plataformas: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -74,6 +74,10 @@ Marque enquanto navega: `1` ótima, `2` OK, `3` para o Limbo. *Empilhar fotos* j
 ### Organizar sem mover um arquivo
 
 Álbuns, os seus próprios rótulos, pessoas, pets, lugares e projetos ficam no catálogo: uma foto pode estar em vários, e os arquivos continuam onde estão. *Sugerir álbuns* agrupa as fotos como foram tiradas e dá nome pelo que elas mostram; os lugares se preenchem pelo GPS e aparecem num mapa-múndi desenhado no seu computador.
+
+*Coleções* junta álbuns, pessoas e pets, rótulos e lugares numa aba só: *Tudo* mostra uma faixa de cada, com uma busca para todos e *Nova coleção* para criar qualquer um; os botões no alto levam a um tipo só, e a barra lateral lista todos numa árvore. *Ferramentas* é um ícone só, com um menu: Visão geral, Arquivos repetidos, Organizar, Histórico da Lixeira e Configurações.
+
+<p align="center"><img src="screenshots/collections.webp" alt="Coleções" width="860"><br><sub><b>Coleções</b>: álbuns, pessoas e pets, rótulos e lugares numa aba só</sub></p>
 
 <p align="center"><img src="screenshots/albums.webp" alt="Álbuns" width="49%"> <img src="screenshots/album.webp" alt="Dentro de um álbum" width="49%"><br><sub><b>Álbuns</b>: mosaico por ano · <b>Dentro de um álbum</b>: mosaico, grade uniforme, lista ou destaques</sub></p>
 
@@ -215,11 +219,11 @@ As mesmas regras do LionOrganizer:
 | `Ctrl+O` | Abrir uma pasta |
 | `F5` | Procurar arquivos novos e alterados |
 | `Ctrl+K` · `Ctrl+F` | Buscar em toda a coleção (barra do título) |
-| `Ctrl+1` · `Ctrl+Shift+A` | Fotos · Álbuns |
+| `Ctrl+1` · `Ctrl+Shift+C` · `Ctrl+Shift+A` | Fotos · Coleções · Álbuns |
 | `Ctrl+Shift+E` | Por editar |
 | `Ctrl+6` … `Ctrl+9` | Projetos · Pessoas · Pets · Lugares |
 | `Ctrl+L` | Limbo |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | Visão geral · Arquivos repetidos · Organizar |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+,` | Visão geral · Arquivos repetidos · Organizar · Configurações |
 | `Alt+←` · `Alt+Home` | Voltar de um álbum, projeto ou pessoa · a coleção inteira, sem filtros |
 | `Ctrl+B` · `\` | Mostrar/esconder a barra lateral · modo foco (só as fotos) |
 | `1` `2` `3` · `0` | Marcar a seleção como ótima · OK · candidata a apagar · limpar |
@@ -327,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-fotos"; npm run test:e2e
 
 ## Histórico de versões
 
-Veja o [CHANGELOG.md](../CHANGELOG.md) (em inglês) — versão atual: **1.125.1**.
+Veja o [CHANGELOG.md](../CHANGELOG.md) (em inglês) — versão atual: **1.128.0**.
 
 ## Créditos
 

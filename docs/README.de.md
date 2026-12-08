@@ -28,7 +28,7 @@ LionPhotos öffnet die Ordner, in denen Ihre Fotos und Videos schon liegen (Ihre
 
 **Kein Import** · **Nichts verlässt Ihren Computer** · **100.000 Fotos scrollen wie 100** · **Kostenlos und Open Source**
 
-![Version 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
+![Version 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
 ![Status: Betatest](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Lizenz: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plattformen: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -74,6 +74,10 @@ Markieren Sie beim Durchblättern: `1` sehr gut, `2` OK, `3` in den Limbo. *Foto
 ### Ordnen, ohne eine Datei zu bewegen
 
 Alben, Ihre eigenen Etiketten, Personen, Haustiere, Orte und Projekte leben im Katalog: Ein Foto kann in mehreren sein, und die Dateien bleiben, wo sie sind. *Alben vorschlagen* gruppiert die Fotos so, wie sie aufgenommen wurden, und benennt sie nach dem, was sie zeigen; Orte füllen sich aus dem GPS und erscheinen auf einer Weltkarte, die auf Ihrem Computer gezeichnet wird.
+
+*Sammlungen* bündelt Alben, Personen und Haustiere, Etiketten und Orte in einem Tab: *Alle* zeigt eine Reihe von jedem, mit einer Suche für alle drei und *Neue Sammlung*, um eines anzulegen; die Schalter oben führen zu einer Art, und die Seitenleiste listet alle in einem Baum. *Werkzeuge* ist ein Symbol mit einem Menü: Übersicht, Doppelte Dateien, Ordnen, Papierkorb-Verlauf und Einstellungen.
+
+<p align="center"><img src="screenshots/collections.webp" alt="Sammlungen" width="860"><br><sub><b>Sammlungen</b>: Alben, Personen und Haustiere, Etiketten und Orte in einem Tab</sub></p>
 
 <p align="center"><img src="screenshots/albums.webp" alt="Alben" width="49%"> <img src="screenshots/album.webp" alt="In einem Album" width="49%"><br><sub><b>Alben</b>: ein Mosaik nach Jahr · <b>In einem Album</b>: Mosaik, gleichmäßiges Raster, Liste oder Highlights</sub></p>
 
@@ -215,11 +219,11 @@ Dieselben Regeln wie bei LionOrganizer:
 | `Strg+O` | Ordner öffnen |
 | `F5` | Nach neuen und geänderten Dateien suchen |
 | `Strg+K` · `Strg+F` | Die ganze Sammlung durchsuchen (Titelleiste) |
-| `Strg+1` · `Strg+Umschalt+A` | Fotos · Alben |
+| `Strg+1` · `Strg+Umschalt+C` · `Strg+Umschalt+A` | Fotos · Sammlungen · Alben |
 | `Strg+Umschalt+E` | Zu bearbeiten |
 | `Strg+6` … `Strg+9` | Projekte · Personen · Haustiere · Orte |
 | `Strg+L` | Limbus |
-| `Strg+2` · `Strg+3` · `Strg+4` | Übersicht · Doppelte Dateien · Ordnen |
+| `Strg+2` · `Strg+3` · `Strg+4` · `Strg+,` | Übersicht · Doppelte Dateien · Ordnen · Einstellungen |
 | `Alt+←` · `Alt+Pos1` | Zurück aus einem Album, Projekt oder einer Person · die ganze Sammlung, ohne Filter |
 | `Strg+B` · `\` | Seitenleiste ein/aus · Fokusmodus (nur die Fotos) |
 | `1` `2` `3` · `0` | Auswahl als sehr gut · OK · zum Löschen vorgemerkt markieren · Markierung entfernen |
@@ -327,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\fotos-kopie"; npm run test:e2e
 
 ## Änderungsprotokoll
 
-Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **1.125.1**.
+Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **1.128.0**.
 
 ## Mitwirkende
 

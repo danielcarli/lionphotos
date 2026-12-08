@@ -209,7 +209,10 @@ export class PeopleView extends ViewPane {
     this.covers = distinctCovers([...people].sort((a, b) => (items.get(b.id)?.length || 0) - (items.get(a.id)?.length || 0)), items,
       (l, list) => (l.cover ? list.find((x) => x.path === l.cover) : null));
     const range = (l) => { const list = items.get(l.id) || []; return list.length ? { from: dateOf(list[0]), to: dateOf(list[list.length - 1]) } : null; };
-    const mode = modeOf(this.type, ['showcase', 'even']);
+    // the faces in circles, as on Collections' first page — what People and pets opens to (1.128.0)
+    let stored = null;
+    try { stored = localStorage.getItem(`lionphotos.mode.${this.type}`); } catch { /* storage unavailable */ }
+    const mode = stored == null ? 'faces' : modeOf(this.type, ['showcase', 'even', 'faces']);
     this.element.classList.toggle('is-even', mode === 'even');
     // drawn again in place (more groups shown, a name saved, news from the recognition): where the person was
     // reading stays where it was — the page is not sent back to the top
@@ -227,8 +230,11 @@ export class PeopleView extends ViewPane {
         this.#switch(),
         h('span.toolbar-spacer'),
         name, h('button.btn.btn-primary', { onclick: create }, h('span', { html: icon('plus', 14) }), t(`labels.type.${this.type}.new`)),
-        modeToggle(mode, (m) => { setMode(this.type, m); this.render(); }, [showcaseMode()], { grid: ['mosaic', t('albums.modeMosaic')], beside: [['even', 'grid', t('albums.modeEven')]] })),
-      people.length && mode === 'showcase'
+        modeToggle(mode, (m) => { setMode(this.type, m); this.render(); }, [showcaseMode()], { grid: ['mosaic', t('albums.modeMosaic')], beside: [['even', 'grid', t('albums.modeEven')]], before: [['faces', 'face', t('faces.modeCircles')]] })),
+      people.length && mode === 'faces'
+        ? h('div.people-circles', [...people].sort((a, b) => (items.get(b.id)?.length || 0) - (items.get(a.id)?.length || 0) || a.name.localeCompare(b.name))
+          .map((l) => this.#circle(l, items.get(l.id) || [], faces.get(l.id))))
+        : people.length && mode === 'showcase'
         ? renderShowcase(this.services, { type: this.type, labels: people, picks: labels.picks(this.type), counts: stats, emptyIcon: this.icon, onAll: () => { setMode(this.type, 'grid'); this.render(); } })
         : people.length
         ? renderGroups({
@@ -300,6 +306,34 @@ export class PeopleView extends ViewPane {
         h('div.alb-tile-foot',
           face ? h('span.alb-faces', h('img', { src: this.svc.faceUrl(face.id), alt: l.name, draggable: false })) : null,
           h('span.alb-meta', list.length ? tn('common.items', list.length) : t('labels.noItems')))));
+  }
+
+  /**
+   * A person (a pet) as a circle: their face (or a photo of them), the name, how many photos and, in yellow, how
+   * many suggestions wait for a check (a click shows them). A click opens their photos; the rest is on the right
+   * button.
+   */
+  #circle(l, list, f) {
+    const pending = f?.suggested.length || 0;
+    const face = f ? (f.confirmed[0] || f.suggested[0]) : null;
+    const cover = face ? null : (this.covers?.get(l.id) || this.labels.coverOf(l, list));
+    const open = () => { if (list.length) { this.library.openLabel(l.id, this.type); this.layout.openView('photos'); } };
+    const menu = (x, y) => showContextMenu(x, y, [
+      { label: t('labels.open'), icon: 'image', disabled: !list.length, run: open },
+      f ? { label: pending ? tn(`${this.k}.pendingTitle`, pending) : t(`${this.k}.review`), icon: 'face', run: () => this.openPerson(l.id) } : null,
+      '-',
+      { label: t('labels.editTitle'), icon: 'rename', run: () => this.#rename(l) },
+      { label: t('labels.delete'), icon: 'trash', danger: true, run: () => this.#delete(l, { count: list.length }) },
+    ].filter(Boolean));
+    const pic = face ? h('img', { src: this.svc.faceUrl(face.id), alt: '', draggable: false })
+      : cover ? focusImage(this.thumbs.shown(h('img', { alt: '', draggable: false, decoding: 'async', 'data-item': String(cover.id) }), cover), cover)
+        : h('span.cv-face-empty', { html: icon(this.icon, 30) });
+    return h('div.people-circle', { 'data-person': String(l.id), oncontextmenu: (e) => { e.preventDefault(); menu(e.clientX, e.clientY); } },
+      h('button.cv-face', { title: `${l.name}\n${tn('common.items', list.length)}`, onclick: open },
+        h('span.cv-face-pic', pic),
+        h('span.cv-name', l.name),
+        h('span.cv-meta', list.length ? tn('common.items', list.length) : t('labels.noItems'))),
+      pending ? h('button.person-pending.people-circle-pending', { title: tn(`${this.k}.pendingTitle`, pending), onclick: () => this.openPerson(l.id) }, h('span', { html: icon('face', 12) }), formatNumber(pending)) : null);
   }
 
   #personRow(l, s, f) {

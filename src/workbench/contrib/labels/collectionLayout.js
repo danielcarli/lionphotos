@@ -25,11 +25,12 @@ export function setMode(view, mode) {
 
 /**
  * Grid · List — the same control as in Photos (plus views of their own: Places' map, the Highlights). `grid`
- * renames the first (Albums: the mosaic) and `beside` puts views right after it (Albums: the even grid).
+ * renames the first (Albums: the mosaic) and `beside` puts views right after it (Albums: the even grid);
+ * `before` puts views ahead of it (People and pets: the faces in circles).
  */
-export function modeToggle(mode, onPick, extra = [], { grid = ['grid', t('photos.modeGrid')], beside = [] } = {}) {
+export function modeToggle(mode, onPick, extra = [], { grid = ['grid', t('photos.modeGrid')], beside = [], before = [] } = {}) {
   return h('div.view-mode.coll-mode', { role: 'radiogroup', 'aria-label': t('photos.modeLabel') },
-    [['grid', ...grid], ...beside, ['list', 'list', t('photos.modeList')], ...extra].map(([m, ic, label]) =>
+    [...before, ['grid', ...grid], ...beside, ['list', 'list', t('photos.modeList')], ...extra].map(([m, ic, label]) =>
       h('button', {
         class: `view-mode-btn${mode === m ? ' active' : ''}`, role: 'radio', 'aria-checked': String(mode === m), title: label, 'aria-label': label,
         onclick: () => { if (m !== mode) onPick(m); },

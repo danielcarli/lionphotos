@@ -32,6 +32,8 @@ import { TrashHistoryView } from '../contrib/trash/trashHistoryView.js';
 import { Viewer } from '../contrib/viewer/viewer.js';
 import { LabelsView } from '../contrib/labels/labelsView.js';
 import { AlbumsView } from '../contrib/albums/albumsView.js';
+import { CollectionsView } from '../contrib/collections/collectionsView.js';
+import { SettingsView } from '../contrib/settings/settingsDialog.js';
 import { TodoView } from '../contrib/todo/todoView.js';
 import { BrandService } from '../services/brand/browser/brandService.js';
 import { PeopleView } from '../contrib/faces/peopleView.js';
@@ -98,6 +100,9 @@ services.viewer = new Viewer(services);
 const views = {
   photos: new PhotosView(services),
   limbo: new PhotosView(services, { limbo: true }),
+  // albums, people and pets and labels behind one tab: its first page, All (1.126.0)
+  collections: new CollectionsView(services),
+  settings: new SettingsView(services), // the last tab of the Tools
   album: new AlbumsView(services),
   overview: new OverviewView(services),
   duplicates: new DuplicatesView(services),
@@ -188,6 +193,8 @@ window.addEventListener('keydown', (e) => {
   else if (e.altKey && e.key === 'ArrowLeft' && services.layout.activeView === 'photos' && services.library.filter.labelId) { e.preventDefault(); views.photos.backFromLabel(); }
   else if (e.altKey && e.key === 'Home') { e.preventDefault(); services.library.goHome(); services.layout.openView('photos'); }
   else if (mod && e.shiftKey && key === 'a') { e.preventDefault(); services.layout.openView('album'); }
+  else if (mod && e.key === ',') { e.preventDefault(); if (services.library.filter.labelId) services.library.closeLabel(); services.layout.openView('settings'); }
+  else if (mod && e.shiftKey && key === 'c') { e.preventDefault(); services.layout.openView('collections'); }
   else if (mod && e.shiftKey && key === 'l') { e.preventDefault(); services.layout.openView('tag'); }
   else if (mod && e.shiftKey && key === 'e') { e.preventDefault(); services.layout.openView('todo'); }
   else if (mod && e.shiftKey && key === 'm') { e.preventDefault(); services.layout.openView('sync'); }

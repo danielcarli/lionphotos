@@ -28,7 +28,7 @@ LionPhotos ouvre les dossiers où se trouvent déjà vos photos et vidéos (votr
 
 **Aucune importation** · **Rien ne quitte votre ordinateur** · **100 000 photos défilent comme 100** · **Gratuit et open source**
 
-![Version 1.125.1](https://img.shields.io/badge/version-1.125.1-161214)
+![Version 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
 ![Statut : version bêta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licence : MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plateformes : Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -74,6 +74,10 @@ Marquez en parcourant : `1` excellente, `2` OK, `3` vers les Limbes. *Empiler le
 ### Organiser sans déplacer un fichier
 
 Les albums, vos propres étiquettes, les personnes, les animaux, les lieux et les projets vivent dans le catalogue : une photo peut se trouver dans plusieurs, et les fichiers restent où ils sont. *Suggérer des albums* regroupe les photos telles qu’elles ont été prises et les nomme d’après ce qu’elles montrent ; les lieux se remplissent à partir du GPS et s’affichent sur une carte du monde dessinée sur votre ordinateur.
+
+*Collections* réunit albums, personnes et animaux, étiquettes et lieux dans un seul onglet : *Tout* montre une rangée de chacun, avec une recherche pour les trois et *Nouvelle collection* pour en créer un ; les boutons en haut mènent à un seul type, et la barre latérale les liste tous dans un arbre. *Outils* est une seule icône avec un menu : Vue d’ensemble, Fichiers en double, Ranger, Historique de la Corbeille et Réglages.
+
+<p align="center"><img src="screenshots/collections.webp" alt="Collections" width="860"><br><sub><b>Collections</b>: albums, personnes et animaux, étiquettes et lieux dans un onglet</sub></p>
 
 <p align="center"><img src="screenshots/albums.webp" alt="Albums" width="49%"> <img src="screenshots/album.webp" alt="Dans un album" width="49%"><br><sub><b>Albums</b> : une mosaïque par année · <b>Dans un album</b> : mosaïque, grille régulière, liste ou sélection</sub></p>
 
@@ -215,11 +219,11 @@ Les mêmes règles que LionOrganizer :
 | `Ctrl+O` | Ouvrir un dossier |
 | `F5` | Chercher les fichiers nouveaux et modifiés |
 | `Ctrl+K` · `Ctrl+F` | Rechercher dans toute la collection (barre de titre) |
-| `Ctrl+1` · `Ctrl+Shift+A` | Photos · Albums |
+| `Ctrl+1` · `Ctrl+Shift+C` · `Ctrl+Shift+A` | Photos · Collections · Albums |
 | `Ctrl+Shift+E` | À traiter |
 | `Ctrl+6` … `Ctrl+9` | Projets · Personnes · Animaux · Lieux |
 | `Ctrl+L` | Limbes |
-| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` | Vue d'ensemble · Fichiers en double · Ranger |
+| `Ctrl+2` · `Ctrl+3` · `Ctrl+4` · `Ctrl+,` | Vue d'ensemble · Fichiers en double · Ranger · Paramètres |
 | `Alt+←` · `Alt+Home` | Revenir d'un album, d'un projet ou d'une personne · toute la collection, sans filtres |
 | `Ctrl+B` · `\` | Afficher/masquer la barre latérale · mode concentration (les photos seules) |
 | `1` `2` `3` · `0` | Marquer la sélection excellente · correcte · à supprimer · effacer |
@@ -327,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copie-photos"; npm run test:e2e
 
 ## Historique des versions
 
-Voir [CHANGELOG.md](../CHANGELOG.md) (en anglais) — version actuelle : **1.125.1**.
+Voir [CHANGELOG.md](../CHANGELOG.md) (en anglais) — version actuelle : **1.128.0**.
 
 ## Crédits
 

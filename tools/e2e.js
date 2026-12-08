@@ -523,6 +523,68 @@ app.whenReady().then(async () => {
     check(fa.top > 0 && fa.checked === fa.top && fa.made === fa.top && fa.again >= fa.top && !fa.open,
       'albums from the folders: one per first-level folder, with all its photos; a second time they are there already', JSON.stringify(fa));
 
+    // Collections (1.126.0): albums, people and pets and labels behind one tab — All (a shelf of each, one search,
+    // New collection), the switch on top of each kind, one tree in the side bar; the tab stays on in any of them
+    {
+      const co = await js(`(async () => {
+        const s = ${S}, L = s.labels, lib = s.library, lay = s.layout, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const its = lib.items.slice(0, 4).map((x) => x.id);
+        const made = [];
+        for (const [type, name] of [['album', 'Coleção Álbum'], ['person', 'Coleção Pessoa'], ['pet', 'Coleção Pet'], ['tag', 'Coleção Rótulo']]) {
+          const id = await L.save({ type, name }); made.push(id); await L.link({ ids: its, add: [id] });
+        }
+        lay.openView('collections'); await wait(500);
+        const bar = document.querySelector('.activitybar');
+        const v = document.querySelector('.view-collections');
+        const sw = document.querySelector('.coll-switch');
+        const side = document.querySelector('aside.sidebar');
+        const r = {
+          tabs: ['album', 'tag', 'person', 'pet'].filter((x) => bar.querySelector('[data-view="' + x + '"]')).length,
+          lit: bar.querySelector('[data-view="collections"]')?.classList.contains('active'),
+          sw: !sw.hidden && [...sw.querySelectorAll('.coll-tab')].map((b) => b.dataset.view).join(),
+          all: sw.querySelector('.coll-tab.active')?.dataset.view,
+          shelves: [...v.querySelectorAll('.cv-shelf')].map((x) => x.className.match(/cv-shelf-(\\w+)/)[1]).join(),
+          faces: v.querySelectorAll('.cv-face').length >= 2, album: !!v.querySelector('.cv-album[data-label="' + made[0] + '"] img'), tag: !!v.querySelector('.cv-tag[data-label="' + made[3] + '"] img'),
+          side: side.dataset.mode + ':' + !side.hidden + ':' + [...side.querySelectorAll('.cv-tree-head')].map((x) => x.dataset.coll).join(),
+        };
+        // one search for the three
+        const q = v.querySelector('.cv-search-input'); q.value = 'coleção p'; q.dispatchEvent(new Event('input')); await wait(200);
+        r.search = [...document.querySelectorAll('.view-collections [data-label]')].map((x) => x.dataset.label).sort().join() === [made[1], made[2]].sort().join();
+        q.value = 'zzzz'; q.dispatchEvent(new Event('input')); await wait(150);
+        r.none = !!document.querySelector('.view-collections .cv-none');
+        q.value = ''; q.dispatchEvent(new Event('input')); await wait(150);
+        // "See all" of the albums: the albums' view, the switch and the tab with it
+        document.querySelector('.view-collections .cv-shelf-albums .cv-all').click(); await wait(300);
+        r.seeAll = lay.activeView === 'album' && sw.querySelector('.coll-tab.active')?.dataset.view === 'album' && bar.querySelector('.activity-item.active')?.dataset.view === 'collections';
+        lay.openView('pet'); await wait(200);
+        r.pet = sw.querySelector('.coll-tab.active')?.dataset.view === 'person' && bar.querySelector('.activity-item.active')?.dataset.view === 'collections';
+        sw.querySelector('[data-view="collections"]').click(); await wait(300);
+        // a label opened from its card: its photos, Collections still on, the tree marks it
+        document.querySelector('.view-collections .cv-tag[data-label="' + made[3] + '"]').click(); await wait(400);
+        r.opened = lay.activeView === 'photos' && lib.filter.labelId === made[3] && bar.querySelector('.activity-item.active')?.dataset.view === 'collections' && side.dataset.mode === 'collections' && !!side.querySelector('.tree-row.selected[data-tag="' + made[3] + '"]') && sw.hidden;
+        lib.closeLabel(); await wait(100);
+        lay.openView('photos'); await wait(150);
+        r.away = sw.hidden && side.dataset.mode === 'folders';
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'C', ctrlKey: true, shiftKey: true, bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'C', ctrlKey: true, shiftKey: true }));
+        await wait(150); r.key = lay.activeView === 'collections';
+        // Tools and Settings: one entry, a menu with the four tools and Settings
+        document.querySelector('.activitybar .activity-tools').click(); await wait(150);
+        const menu = [...document.querySelectorAll('.ctx-menu .ctx-item')].map((b) => b.textContent);
+        r.tools = menu.length === 5 && /Settings/.test(menu[4]) && !document.querySelector('.activitybar .activity-small') && !bar.querySelector('[data-view="place"]');
+        [...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => /Repeated files/.test(b.textContent)).click(); await wait(200);
+        r.tools = r.tools && lay.activeView === 'duplicates' && bar.querySelector('.activity-item.active')?.dataset.view === 'tools';
+        // places: in Collections, the switch and the tree
+        lay.openView('place'); await wait(300);
+        r.place = bar.querySelector('.activity-item.active')?.dataset.view === 'collections' && sw.querySelector('.coll-tab.active')?.dataset.view === 'place' && side.dataset.mode === 'collections' && !side.hidden;
+        for (const id of made) await L.remove(id);
+        lay.openView('photos'); await wait(200);
+        return r; })()`);
+      check(co.tabs === 0 && co.lit && co.sw === 'collections,album,person,tag,place' && co.all === 'collections' && /^people,albums,tags(,places)?$/.test(co.shelves) && co.faces && co.album && co.tag
+        && co.side === 'collections:true:album,person,tag,place' && co.search && co.none && co.seeAll && co.pet && co.opened && co.away && co.key && co.tools && co.place,
+        'Collections: one tab for albums, people and pets, labels and places — All with a shelf of each and one search, the switch on top, one tree in the side bar; Tools and Settings in one menu', JSON.stringify(co));
+    }
+
     // a project's photos keep the Projects tab on; Photos (or any other tab) leaves them
     const tabs = await js(`(async () => {
       const lib = ${S}.library, lay = ${S}.layout, wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -534,8 +596,8 @@ app.whenReady().then(async () => {
       document.querySelector('.activity-item.activity-photos').click(); await wait(150);
       r.photos = on(); r.closed = !lib.filter.labelId;
       lib.openLabel(p.id, 'project'); lay.openView('photos'); await wait(100);
-      document.querySelector('.activity-item.activity-person').click(); await wait(150);
-      r.leftByTab = !lib.filter.labelId && on() === 'person';
+      document.querySelector('.activity-item.activity-collections').click(); await wait(150);
+      r.leftByTab = !lib.filter.labelId && on() === 'collections';
       lay.openView('photos'); await wait(100);
       return r; })()`);
     // descriptions: a photo's description and audio description (info panel), for one or several photos, kept
@@ -766,7 +828,7 @@ app.whenReady().then(async () => {
         await type('Para imprimir'); await type('para IMPRIMIR');
         const tag = s.labels.ofType('tag');
         out.tag = { chips: [...top().querySelectorAll('.ip-tags .sel-chip-name')].map((x) => x.textContent).join(), made: tag.map((l) => l.name).join(), focus: document.activeElement?.classList.contains('ip-tag-input'),
-          has: tag.length === 1 && s.labels.of(lib.byId.get(jpg.id)).ids.has(tag[0].id), tab: !!document.querySelector('.activity-tag') };
+          has: tag.length === 1 && s.labels.of(lib.byId.get(jpg.id)).ids.has(tag[0].id), tab: !!document.querySelector('.activity-collections') && !document.querySelector('.activity-tag') };
         if (tag.length) { lib.openLabel(tag[0].id, 'tag'); await wait(300); out.tag.opened = lib.view('main').map((x) => x.id).join() === String(jpg.id); lib.closeLabel(); await wait(200);
           await s.labels.remove(tag[0].id); await wait(300); out.tag.removed = !s.labels.ofType('tag').length; }
         lib.setSelection([jpg.id]); await wait(500); }
@@ -1557,11 +1619,11 @@ app.whenReady().then(async () => {
       // with the button that brings it back; the activity bar has no such button
       const fold = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
         s.library.goHome(); s.layout.openView('album'); await wait(400);
-        const side = document.querySelector('aside.sidebar'), res = { inBar: !!document.querySelector('.activitybar .activity-small .activity-icon svg') && document.querySelectorAll('.activitybar .activity-small').length };
+        const side = document.querySelector('aside.sidebar'), res = { inBar: document.querySelectorAll('.activitybar .activity-small').length + document.querySelectorAll('.activitybar .activity-tools').length };
         res.open = !side.hidden && !side.classList.contains('is-collapsed') && !!side.querySelector('.side-head .side-hide');
         side.querySelector('.side-head .side-hide').click(); await wait(200);
         res.folded = !side.hidden && side.classList.contains('is-collapsed') && side.getBoundingClientRect().width < 40 && getComputedStyle(side.querySelector('.tree-wrap')).display === 'none';
-        s.layout.openView('place'); await wait(300); res.noneElsewhere = side.hidden;
+        s.layout.openView('overview'); await wait(300); res.noneElsewhere = side.hidden;
         s.layout.openView('album'); await wait(300);
         side.querySelector('.side-show').click(); await wait(200);
         res.back = !side.classList.contains('is-collapsed') && side.getBoundingClientRect().width > 150;
@@ -1606,8 +1668,8 @@ app.whenReady().then(async () => {
       // Settings › Name and logo: one's own name and logo in the title bar, with "Powered by LionPhotos" beside
       // the name (and in the window's title); About keeps LionPhotos's credits; "Back to LionPhotos" undoes it
       const brand = await js(`(async () => { try { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-        document.querySelector('.activitybar .activity-small').click(); await wait(300);
-        const row = [...document.querySelectorAll('.settings-dialog .set-row')].find((r) => r.textContent.includes('Name and logo'));
+        document.querySelector('.activitybar .activity-tools').click(); await wait(150); [...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => /Settings/.test(b.textContent)).click(); await wait(300);
+        const row = [...document.querySelectorAll('.view-settings .set-row')].find((r) => r.textContent.includes('Name and logo'));
         const res = { row: !!row, rowNow: row?.querySelector('.app-name')?.textContent };
         row.querySelector('button').click(); await wait(300);
         const d = document.querySelector('.brand-dialog');
@@ -1632,8 +1694,8 @@ app.whenReady().then(async () => {
         // the name LionPhotos itself is not a name of one's own
         s.brand.set({ name: 'lionphotos' }); res.same = s.brand.custom === false && !document.querySelector('.titlebar-left .powered-by');
         s.brand.set({ name: 'Estúdio Lumen' });
-        document.querySelector('.activitybar .activity-small').click(); await wait(300);
-        [...document.querySelectorAll('.settings-dialog .set-row')].find((r) => r.textContent.includes('Name and logo')).querySelector('button').click(); await wait(300);
+        document.querySelector('.activitybar .activity-tools').click(); await wait(150); [...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => /Settings/.test(b.textContent)).click(); await wait(300);
+        [...document.querySelectorAll('.view-settings .set-row')].find((r) => r.textContent.includes('Name and logo')).querySelector('button').click(); await wait(300);
         const d2 = document.querySelector('.brand-dialog');
         [...d2.querySelectorAll('.cm-actions .btn')].find((b) => b.textContent === 'Back to LionPhotos').click();
         [...d2.querySelectorAll('.cm-actions .btn')].find((b) => b.textContent === 'Save').click(); await wait(300);
@@ -1938,8 +2000,8 @@ app.whenReady().then(async () => {
           const bar = () => document.querySelector('.titlebar-left').textContent;
           const res = { on: bar(), source: s.brand.source, logo: document.querySelector('.titlebar-left img').src.startsWith('data:image/png') };
           // the dialog says where it comes from; one's own name goes before it
-          document.querySelector('.activitybar .activity-small').click(); await wait(300);
-          [...document.querySelectorAll('.settings-dialog .set-row')].find((r) => r.textContent.includes('Name and logo')).querySelector('button').click(); await wait(300);
+          document.querySelector('.activitybar .activity-tools').click(); await wait(150); [...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => /Settings/.test(b.textContent)).click(); await wait(300);
+          [...document.querySelectorAll('.view-settings .set-row')].find((r) => r.textContent.includes('Name and logo')).querySelector('button').click(); await wait(300);
           let d = document.querySelector('.brand-dialog');
           res.note = !!d.querySelector('.brand-plugin') && /Studio Plugin|Simple gallery|gallery/i.test(d.querySelector('.brand-plugin').textContent);
           const n = d.querySelector('#brand-name'); n.value = 'Meu Estúdio'; n.dispatchEvent(new Event('input'));
@@ -2135,8 +2197,8 @@ app.whenReady().then(async () => {
     // 13c) People: the face recognition card is there (switch, Index now — or why this computer cannot)
     await js(`${S}.layout.openView('person'); true`);
     await wait(600);
-    const fc = await js(`({ card: !!document.querySelector('.view-labels-person .rec-dock [data-act=indexBoth]'), sw: !!document.querySelector('.view-labels-person .rec-dock [data-act=again]'), tiles: !!document.querySelector('.view-labels-person .alb-grid, .view-labels-person .empty-state'), state: ${S}.faces.state })`);
-    check(fc.card && fc.sw && fc.tiles && fc.state.auto === false, 'People: the recognition in the top right corner (Analyse, Analyse again), the people as album tiles; automatic off by default', fc.state.support ? (fc.state.support.supported ? 'supported' : `not supported here: ${fc.state.support.reason}`) : '');
+    const fc = await js(`({ card: !!document.querySelector('.view-labels-person .rec-dock [data-act=indexBoth]'), sw: !!document.querySelector('.view-labels-person .rec-dock [data-act=again]'), tiles: !!document.querySelector('.view-labels-person .people-circles, .view-labels-person .alb-grid, .view-labels-person .empty-state'), state: ${S}.faces.state })`);
+    check(fc.card && fc.sw && fc.tiles && fc.state.auto === false, 'People: the recognition in the top right corner (Analyse, Analyse again), the people in circles (or as album tiles); automatic off by default', fc.state.support ? (fc.state.support.supported ? 'supported' : `not supported here: ${fc.state.support.reason}`) : '');
     // 13c') a person's faces: taking one out (×) keeps the page where it was, even when the faces above
     // change (new suggestions) — the one after it takes its place
     const zp = await js(`(async () => {
@@ -2153,6 +2215,17 @@ app.whenReady().then(async () => {
       ${S}.layout.openView('person');
       return pid; })()`);
     await wait(700);
+    // People and pets opens to the faces in circles (the suggestions waiting on each); the mosaic is a click away
+    const zc = await js(`(async () => {
+      const view = document.querySelector('.view-labels-person');
+      const c = view.querySelector('.people-circle[data-person="' + window.__zp + '"]');
+      const r = { circles: view.querySelectorAll('.people-circles .people-circle').length, face: !!c?.querySelector('.cv-face-pic img'), pending: !!c?.querySelector('.people-circle-pending'),
+        modes: [...view.querySelectorAll('.coll-mode button')].map((b) => b.title).join() };
+      [...view.querySelectorAll('.coll-mode button')].find((b) => b.title === 'Mosaic').click(); await new Promise((res) => setTimeout(res, 400));
+      r.mosaic = !!document.querySelector('.view-labels-person .person-tile');
+      return r; })()`);
+    check(zc.circles >= 1 && zc.face && !zc.pending && zc.modes.startsWith('Faces,Mosaic') && zc.mosaic,
+      'People and pets opens to the faces in circles (a yellow count only where suggestions wait); the mosaic is one click away', JSON.stringify(zc));
     const zr = await js(`(async () => {
       const view = document.querySelector('.view-labels-person');
       const card = [...view.querySelectorAll('.person-tile')].find((c) => c.textContent.includes('Zé Faces'));
@@ -2177,7 +2250,7 @@ app.whenReady().then(async () => {
       delete ${S}.faces.person; delete ${S}.faces.people; delete ${S}.faces.reject;
       await ${S}.labels.remove(window.__zp);
       return r; })()`);
-    check(zr.asProject.view === 'photos' && zr.asProject.label && zr.asProject.tab === 'person' && zr.asProject.faces,
+    check(zr.asProject.view === 'photos' && zr.asProject.label && zr.asProject.tab === 'collections' && zr.asProject.faces,
       'a person opens like a project: their photos under People; “Check faces” leads to their faces', JSON.stringify(zr.asProject));
     check(zr.suggested === 14 && zr.after !== null && Math.abs(zr.after - zr.before) <= 1, 'taking a face out of a person keeps the page in place', JSON.stringify(zr));
 
@@ -3146,7 +3219,7 @@ app.whenReady().then(async () => {
       await wait(300);
       return { card, head, shown, pink, grey, badge, noAlbum, tree };
     })()`);
-    check(mx.tree.mode === 'album' && mx.tree.shown && mx.tree.years > 0 && mx.tree.has && mx.tree.opened,
+    check(mx.tree.mode === 'collections' && mx.tree.shown && mx.tree.years > 0 && mx.tree.has && mx.tree.opened,
       'the side bar of Albums: by year, the album opened from it and marked while its photos are shown', JSON.stringify(mx.tree));
     check(mx.card === 'personal professional none' && mx.head === mx.card && mx.shown === 6 && mx.pink === 2 && mx.grey === 1 && mx.badge && mx.noAlbum.n === mx.noAlbum.free && mx.noAlbum.none && mx.noAlbum.n > 0,
       'an album mixing categories: an icon per category; under "personal" it shows all its photos, the professional ones pink, the uncategorized grey; the selection bar stands out; the filter “only photos in no album”', JSON.stringify(mx));
@@ -3193,7 +3266,7 @@ app.whenReady().then(async () => {
       const ui = await js(`(async () => { const s = ${S}; s.layout.openView('person'); await new Promise((r) => setTimeout(r, 400));
         const v = document.querySelector('.activitybar');
         return { petTab: !!v.querySelector('[data-view="pet"]'), switch: [...document.querySelectorAll('.people-switch .seg')].filter((b) => b.offsetParent).map((b) => b.dataset.type).join(','),
-          index: !!document.querySelector('[data-act=indexBoth]'), lit: v.querySelector('[data-view="person"]')?.classList.contains('active') }; })()`);
+          index: !!document.querySelector('[data-act=indexBoth]'), lit: v.querySelector('[data-view="collections"]')?.classList.contains('active') && document.querySelector('.coll-switch [data-view="person"]')?.classList.contains('active') }; })()`);
       // the side bar lists the people and the pets, with a search field over them
       ui.side = await js(`(async () => { const s = ${S}; const w = (ms) => new Promise((r) => setTimeout(r, ms));
         const id = await s.labels.save({ type: 'person', name: 'Zuleica Side' }); await w(300);
@@ -3204,7 +3277,7 @@ app.whenReady().then(async () => {
         await s.labels.remove(id); await w(200);
         return { field: !!f, before, only: only.length === 1 && only[0].includes('Zuleica Side') }; })()`);
       await js(`(async () => { const s = ${S}; [...document.querySelectorAll('.people-switch [data-type=pet]')].find((b) => b.offsetParent).click(); await new Promise((r) => setTimeout(r, 300)); return true; })()`);
-      ui.petLit = await js(`(() => { const s = ${S}; return s.layout.activeView === 'pet' && document.querySelector('.activitybar [data-view="person"]')?.classList.contains('active'); })()`);
+      ui.petLit = await js(`(() => { const s = ${S}; return s.layout.activeView === 'pet' && document.querySelector('.activitybar [data-view="collections"]')?.classList.contains('active') && document.querySelector('.coll-switch [data-view="person"]')?.classList.contains('active'); })()`);
       process.env.LIONPHOTOS_RECOGNIZE_LIMIT = '3';
       await js(`(async () => { [...document.querySelectorAll('[data-act=indexBoth]')].find((b) => b.offsetParent).click(); return true; })()`);
       let st = null;

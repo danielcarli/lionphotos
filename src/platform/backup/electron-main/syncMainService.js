@@ -22,6 +22,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 const { compareFolders } = require('../node/folderCompare');
+const { partialHash, fullHash, EDGE } = require('../../duplicates/node/duplicateFinder');
 const { copyVerified } = require('../node/copyVerified');
 const { mergeCatalogs } = require('../../library/node/catalogMerge');
 const { exportCatalog, FORMAT, README } = require('../../library/node/portableCatalog');
@@ -106,6 +107,7 @@ class SyncMainService {
     ipc.handle('sync:analyze', (e, opts) => this.analyze(e.sender, opts || {}));
     ipc.handle('sync:cancel', () => { this.token++; return true; });
     ipc.handle('sync:merge', (_e, sessionId) => this.merge(sessionId));
+    ipc.handle('sync:deletedToLimbo', (_e, id, rels) => this.deletedToLimbo(String(id || ''), Array.isArray(rels) ? rels : null));
     // what the sync would do, as a report, with nothing copied or written (the real sync may follow)
     ipc.handle('sync:simulate', (_e, sessionId) => this.simulate(sessionId));
     // the history of syncs and the report of one (each photo with where it is in this computer's catalog, if it is)
@@ -233,8 +235,13 @@ class SyncMainService {
     const names = { master: path.basename(m) || m, source: path.basename(s) || s };
     const dry = theirs.catalog ? mergeCatalogs({ master: mine.catalog, masterFaces: mine.faces, source: theirs.catalog, sourceFaces: theirs.faces, map, newFolders, names }) : null;
 
-    this.session = { id: crypto.randomUUID(), master: m, source: s, copies, map, newFolders, names, hasCatalog: !!theirs.catalog, done: null, preview: dry?.stats || null, srcOf,
+    // what LionPhotos sent to the Recycle Bin in the other folder and the master still has (asked at the end) —
+    // only among the master's files the other folder has nothing like (a copy still there keeps it out)
+    const deleted = await this.#deletedIn(s, m, res.onlyMaster, mine.catalog, token);
+    if (token !== this.token) return { cancelled: true };
+    this.session = { id: crypto.randomUUID(), master: m, source: s, copies, map, newFolders, names, hasCatalog: !!theirs.catalog, done: null, preview: dry?.stats || null, srcOf, deleted,
       matched: res.both.reduce((n, g) => n + g.backup.length, 0) };
+    this.deletedOffer = deleted.length ? { id: this.session.id, master: m, files: deleted } : null;
     const row = (c) => {
       const r = db.closed ? null : db.getByPath(c.src);
       const thumb = r && r.thumb_state === 1 && r.thumb_size === r.size && r.thumb_mtime === r.mtime;
@@ -255,6 +262,7 @@ class SyncMainService {
       },
       already: { count: res.both.length, elsewhere: res.stats.elsewhere },
       onlyMaster: res.stats.onlyMasterCount,
+      deleted: { id: this.session.id, count: deleted.length, bytes: deleted.reduce((n, d) => n + d.size, 0), files: deleted.slice(0, LIST_MAX), masterOpen: this.#isOpen(m) },
       catalog: st ? {
         has: true, labels: st.labels, labelsNew: st.labelsNew, links: st.links, adopted: st.adopted, merged: st.merged, known: st.known, settled: st.settled, faces: st.faces,
         conflicts: st.conflicts.length, conflictList: st.conflicts.slice(0, LIST_MAX),
@@ -362,7 +370,10 @@ class SyncMainService {
     const report = this.#report(s, st, error);
     let reportId = 0;
     if (!this.db.closed) { try { reportId = this.db.saveSyncReport(report); } catch (err) { console.warn('sync report', err?.message || err); } }
+    // the files deleted in the other folder that the master still has: offered to the master's Limbo now
+    this.deletedOffer = s.deleted?.length ? { id: s.id, master: s.master, files: s.deleted } : null;
     return {
+      deleted: this.deletedOffer ? { id: this.deletedOffer.id, count: s.deleted.length, bytes: s.deleted.reduce((n, d) => n + d.size, 0), files: s.deleted.slice(0, LIST_MAX), masterOpen: this.#isOpen(s.master) } : null,
       has: !!st, labelsNew: st?.labelsNew || 0, links: st?.links || 0, adopted: st?.adopted || 0, merged: st?.merged || 0, known: st?.known || 0, settled: st?.settled || 0,
       conflicts: st?.conflicts.length || 0, faces: st?.faces || 0, ...s.done, synced: report.totals.synced, reportId, error,
     };
@@ -389,6 +400,88 @@ class SyncMainService {
       await writeFolderCatalog(s.master, out, this.appVersion);
     }
     return out.stats;
+  }
+
+  // ------------------------------------------------------------------ deleted in the other folder
+  /**
+   * The files LionPhotos sent to the Recycle Bin from the other folder (its history, Tools › Recycle Bin history)
+   * that the master still has — the same file by its content (the quick hash kept when it was deleted, or the whole
+   * file's when small) and size; for one deleted before 1.129.0 (no hash kept), the same size and the same name.
+   * Those already in the master's Limbo are left out; so is a file that is back in the other folder.
+   * @returns {Promise<{ rel:string, name:string, size:number, at:number, from:string, sure:boolean }[]>}
+   */
+  async #deletedIn(src, master, masterFiles, masterCatalog, token) {
+    if (this.db.closed) return [];
+    const sl = src.toLowerCase();
+    const seen = new Set();
+    const gone = [];
+    for (const e of this.db.trashHistory()) {
+      if (!e.path || !Number.isFinite(e.size) || !inside(sl, path.resolve(e.path).toLowerCase())) continue;
+      const k = e.path.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (await exists(e.path)) continue;
+      gone.push(e);
+      if (gone.length >= 20000) break;
+    }
+    if (!gone.length) return [];
+    const inLimbo = new Set(Object.entries(masterCatalog?.items || {}).filter(([, it]) => it?.mark === 3).map(([rel]) => lower(rel)));
+    const bySize = new Map();
+    for (const f of masterFiles) { if (inLimbo.has(lower(f.rel))) continue; let l = bySize.get(f.size); if (!l) bySize.set(f.size, (l = [])); l.push(f); }
+    const keyOf = new Map();
+    const key = async (f) => {
+      if (!keyOf.has(f.path)) keyOf.set(f.path, await (f.size <= EDGE * 2 ? fullHash(f.path, () => {}, () => token !== this.token) : partialHash(f.path, f.size)).catch(() => null));
+      return keyOf.get(f.path);
+    };
+    const out = [];
+    const taken = new Set();
+    for (const e of gone) {
+      if (token !== this.token) return [];
+      const name = path.basename(e.path).toLowerCase();
+      for (const f of bySize.get(e.size) || []) {
+        if (taken.has(f.path)) continue;
+        const sure = !!e.q && (await key(f)) === e.q;
+        if (sure || (!e.q && path.basename(f.path).toLowerCase() === name)) {
+          taken.add(f.path);
+          out.push({ rel: relKey(f.rel), name: path.basename(f.path), size: f.size, at: e.at, from: relKey(path.relative(src, e.path)), sure });
+          break;
+        }
+      }
+    }
+    return out.sort((a, b) => b.at - a.at);
+  }
+
+  /**
+   * The files deleted in the other folder, to the master's Limbo too (marked "to delete", nothing deleted): in
+   * the master's catalog — or, when the master is the open collection, returned (their ids) for the window to mark.
+   * @param {string[]|null} rels only these (null: all of them)
+   */
+  async deletedToLimbo(id, rels) {
+    const o = this.deletedOffer;
+    if (!o || o.id !== id) throw new Error(t('main.backup.errors.expired'));
+    this.deletedOffer = null;
+    const want = rels ? new Set(rels.map(lower)) : null;
+    const files = o.files.filter((f) => !want || want.has(lower(f.rel)));
+    if (!files.length) return { marked: 0 };
+    if (this.#isOpen(o.master)) {
+      const ids = this.db.closed ? [] : files.map((f) => this.db.getByPath(path.join(o.master, f.rel))?.id).filter(Boolean);
+      return { marked: ids.length, ids, open: true };
+    }
+    const lock = foreignLock(o.master);
+    if (lock) throw new Error(t('main.sync.errors.locked', { by: lock }));
+    const dir = path.join(o.master, DIR);
+    const catalog = (await readJson(path.join(dir, 'catalog.json'))) || { format: 1, labels: [], links: [], items: {} };
+    if (catalog.format > FORMAT) throw new Error(t('main.sync.errors.newer', { folder: path.basename(o.master) }));
+    catalog.items ||= {};
+    const keyOf = new Map(Object.keys(catalog.items).map((k) => [lower(k), k]));
+    for (const f of files) {
+      const k = keyOf.get(lower(f.rel)) || f.rel;
+      catalog.items[k] = { ...(catalog.items[k] || {}), mark: 3 };
+    }
+    catalog.updatedAt = Date.now();
+    catalog.rev = (Number(catalog.rev) || 0) + 1;
+    await writeFolderCatalog(o.master, { catalog, faces: await readJson(path.join(dir, 'faces.json')) }, this.appVersion);
+    return { marked: files.length, open: false };
   }
 
   /**

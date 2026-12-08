@@ -28,7 +28,7 @@ LionPhotos öffnet die Ordner, in denen Ihre Fotos und Videos schon liegen (Ihre
 
 **Kein Import** · **Nichts verlässt Ihren Computer** · **100.000 Fotos scrollen wie 100** · **Kostenlos und Open Source**
 
-![Version 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
+![Version 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
 ![Status: Betatest](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Lizenz: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plattformen: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -75,7 +75,7 @@ Markieren Sie beim Durchblättern: `1` sehr gut, `2` OK, `3` in den Limbo. *Foto
 
 Alben, Ihre eigenen Etiketten, Personen, Haustiere, Orte und Projekte leben im Katalog: Ein Foto kann in mehreren sein, und die Dateien bleiben, wo sie sind. *Alben vorschlagen* gruppiert die Fotos so, wie sie aufgenommen wurden, und benennt sie nach dem, was sie zeigen; Orte füllen sich aus dem GPS und erscheinen auf einer Weltkarte, die auf Ihrem Computer gezeichnet wird.
 
-*Sammlungen* bündelt Alben, Personen und Haustiere, Etiketten und Orte in einem Tab: *Alle* zeigt eine Reihe von jedem, mit einer Suche für alle drei und *Neue Sammlung*, um eines anzulegen; die Schalter oben führen zu einer Art, und die Seitenleiste listet alle in einem Baum. *Werkzeuge* ist ein Symbol mit einem Menü: Übersicht, Doppelte Dateien, Ordnen, Papierkorb-Verlauf und Einstellungen.
+*Sammlungen* bündelt Alben, Personen und Haustiere, Etiketten und Orte in einem Tab: *Alle* zeigt eine Reihe von jedem, mit einer Suche für alle drei und *Neue Sammlung*, um eines anzulegen; die Schalter oben führen zu einer Art, und die Seitenleiste listet alle in einem Baum. *Werkzeuge* ist ein Symbol: Übersicht, Doppelte Dateien, Ordnen, Papierkorb-Verlauf und Einstellungen sind Tabs oben.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Sammlungen" width="860"><br><sub><b>Sammlungen</b>: Alben, Personen und Haustiere, Etiketten und Orte in einem Tab</sub></p>
 
@@ -111,7 +111,7 @@ Doppelte Dateien werden an ihrem Inhalt erkannt, und die überzähligen Kopien g
 
 ### Eine Kopie aktuell halten, auf einem anderen Laufwerk
 
-*Abgleich & Sicherung*, eigener Tab direkt nach dem Limbo, vergleicht zwei Ordner nach ihrem Inhalt: Die Fotos, die dem Ziel fehlen, werden in dieselben Unterordner kopiert, jede Kopie geprüft, nichts ersetzt oder gelöscht. Alben, Personen, Markierungen und Beschreibungen kommen mit, eine Simulation zeigt vorher alles, und ein Bericht hält fest, was jeder Abgleich getan hat.
+*Abgleich & Sicherung*, eigener Tab direkt nach dem Limbo, vergleicht zwei Ordner nach ihrem Inhalt: Die Fotos, die dem Ziel fehlen, werden in dieselben Unterordner kopiert, jede Kopie geprüft, nichts ersetzt oder gelöscht. Alben, Personen, Markierungen und Beschreibungen kommen mit, eine Simulation zeigt vorher alles, und ein Bericht hält fest, was jeder Abgleich getan hat. Dateien, die LionPhotos in der Quelle gelöscht hat und die das Ziel noch hat, werden über ihren Inhalt gefunden, und am Ende werden Sie gefragt, ob sie auch in den Limbo des Ziels sollen.
 
 <p align="center"><img src="screenshots/sync.webp" alt="Abgleich und Sicherung" width="49%"> <img src="screenshots/sync-report.webp" alt="Abgleichsbericht" width="49%"><br><sub><b>Abgleich und Sicherung</b>: die Analyse, von einer SD-Karte in die Sammlung · <b>Abgleichsbericht</b>: was hinzukam, in Kreisen, Monaten und Jahren</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\fotos-kopie"; npm run test:e2e
 
 ## Änderungsprotokoll
 
-Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **1.128.0**.
+Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **1.129.0**.
 
 ## Mitwirkende
 

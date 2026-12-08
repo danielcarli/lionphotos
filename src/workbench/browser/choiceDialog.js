@@ -14,11 +14,11 @@ import { t, tn } from '../../base/common/nls.js';
  * `check`: an option under the message — `{ label, checked }`; its `checked` is updated when the dialog closes
  * (read it after a confirm).
  */
-export function showChoiceDialog({ icon: iconName = 'info', eyebrow, title, message, facts = [], note, check, confirmLabel }) {
+export function showChoiceDialog({ icon: iconName = 'info', eyebrow, title, message, facts = [], note, check, confirmLabel, cancelLabel }) {
   return new Promise((resolve) => {
     let box = null;
     const confirm = h('button.btn.btn-primary', confirmLabel || t('common.confirm'));
-    const cancel = h('button.btn.btn-secondary', t('common.cancel'));
+    const cancel = h('button.btn.btn-secondary', cancelLabel || t('common.cancel'));
     const dialog = h('div.cm-dialog.choice-dialog', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cd-title' },
       h('header.cm-head',
         h('span.cm-icon', { html: icon(iconName, 20) }),

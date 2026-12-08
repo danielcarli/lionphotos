@@ -28,7 +28,7 @@ O LionPhotos abre as pastas onde as suas fotos e vídeos já estão (o seu disco
 
 **Sem importar nada** · **Nada sai do seu computador** · **100 mil fotos rolam como 100** · **Gratuito e de código aberto**
 
-![Versão 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
+![Versão 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
 ![Status: teste beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licença: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plataformas: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -75,7 +75,7 @@ Marque enquanto navega: `1` ótima, `2` OK, `3` para o Limbo. *Empilhar fotos* j
 
 Álbuns, os seus próprios rótulos, pessoas, pets, lugares e projetos ficam no catálogo: uma foto pode estar em vários, e os arquivos continuam onde estão. *Sugerir álbuns* agrupa as fotos como foram tiradas e dá nome pelo que elas mostram; os lugares se preenchem pelo GPS e aparecem num mapa-múndi desenhado no seu computador.
 
-*Coleções* junta álbuns, pessoas e pets, rótulos e lugares numa aba só: *Tudo* mostra uma faixa de cada, com uma busca para todos e *Nova coleção* para criar qualquer um; os botões no alto levam a um tipo só, e a barra lateral lista todos numa árvore. *Ferramentas* é um ícone só, com um menu: Visão geral, Arquivos repetidos, Organizar, Histórico da Lixeira e Configurações.
+*Coleções* junta álbuns, pessoas e pets, rótulos e lugares numa aba só: *Tudo* mostra uma faixa de cada, com uma busca para todos e *Nova coleção* para criar qualquer um; os botões no alto levam a um tipo só, e a barra lateral lista todos numa árvore. *Ferramentas* é um ícone só: Visão geral, Arquivos repetidos, Organizar, Histórico da Lixeira e Configurações são abas no alto.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Coleções" width="860"><br><sub><b>Coleções</b>: álbuns, pessoas e pets, rótulos e lugares numa aba só</sub></p>
 
@@ -111,7 +111,7 @@ Arquivos repetidos são encontrados pelo conteúdo, e as cópias a mais vão par
 
 ### Mantenha uma cópia em dia, em outro disco
 
-*Sinc. e Backup*, aba própria logo depois do Limbo, compara duas pastas pelo conteúdo: as fotos que faltam no destino são copiadas para as mesmas subpastas, cada cópia conferida, nada substituído nem apagado. Álbuns, pessoas, marcações e descrições vão junto, uma simulação mostra tudo antes, e um relatório guarda o que cada sincronização fez.
+*Sinc. e Backup*, aba própria logo depois do Limbo, compara duas pastas pelo conteúdo: as fotos que faltam no destino são copiadas para as mesmas subpastas, cada cópia conferida, nada substituído nem apagado. Álbuns, pessoas, marcações e descrições vão junto, uma simulação mostra tudo antes, e um relatório guarda o que cada sincronização fez. Os arquivos que o LionPhotos apagou na origem e que o destino ainda tem são encontrados pelo conteúdo, e ao final ele pergunta se você quer enviá-los também para o Limbo do destino.
 
 <p align="center"><img src="screenshots/sync.webp" alt="Sincronização e Backup" width="49%"> <img src="screenshots/sync-report.webp" alt="Relatório da sincronização" width="49%"><br><sub><b>Sincronização e Backup</b>: a análise, de um cartão SD para a coleção · <b>Relatório da sincronização</b>: o que chegou, em círculos, meses e anos</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-fotos"; npm run test:e2e
 
 ## Histórico de versões
 
-Veja o [CHANGELOG.md](../CHANGELOG.md) (em inglês) — versão atual: **1.128.0**.
+Veja o [CHANGELOG.md](../CHANGELOG.md) (em inglês) — versão atual: **1.129.0**.
 
 ## Créditos
 

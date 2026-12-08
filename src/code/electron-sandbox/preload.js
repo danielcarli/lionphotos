@@ -211,6 +211,7 @@ contextBridge.exposeInMainWorld('host', {
     analyze: (opts) => ipcRenderer.invoke('sync:analyze', opts),
     cancel: () => ipcRenderer.invoke('sync:cancel'),
     merge: (session) => ipcRenderer.invoke('sync:merge', session),
+    deletedToLimbo: (id, rels) => ipcRenderer.invoke('sync:deletedToLimbo', id, rels || null),
     simulate: (session) => ipcRenderer.invoke('sync:simulate', session),
     indexState: (folders) => ipcRenderer.invoke('sync:indexState', folders),
     sources: (folders) => ipcRenderer.invoke('sync:sources', folders),

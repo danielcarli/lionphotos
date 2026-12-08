@@ -28,7 +28,7 @@ LionPhotos ouvre les dossiers où se trouvent déjà vos photos et vidéos (votr
 
 **Aucune importation** · **Rien ne quitte votre ordinateur** · **100 000 photos défilent comme 100** · **Gratuit et open source**
 
-![Version 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
+![Version 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
 ![Statut : version bêta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licence : MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plateformes : Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -75,7 +75,7 @@ Marquez en parcourant : `1` excellente, `2` OK, `3` vers les Limbes. *Empiler le
 
 Les albums, vos propres étiquettes, les personnes, les animaux, les lieux et les projets vivent dans le catalogue : une photo peut se trouver dans plusieurs, et les fichiers restent où ils sont. *Suggérer des albums* regroupe les photos telles qu’elles ont été prises et les nomme d’après ce qu’elles montrent ; les lieux se remplissent à partir du GPS et s’affichent sur une carte du monde dessinée sur votre ordinateur.
 
-*Collections* réunit albums, personnes et animaux, étiquettes et lieux dans un seul onglet : *Tout* montre une rangée de chacun, avec une recherche pour les trois et *Nouvelle collection* pour en créer un ; les boutons en haut mènent à un seul type, et la barre latérale les liste tous dans un arbre. *Outils* est une seule icône avec un menu : Vue d’ensemble, Fichiers en double, Ranger, Historique de la Corbeille et Réglages.
+*Collections* réunit albums, personnes et animaux, étiquettes et lieux dans un seul onglet : *Tout* montre une rangée de chacun, avec une recherche pour les trois et *Nouvelle collection* pour en créer un ; les boutons en haut mènent à un seul type, et la barre latérale les liste tous dans un arbre. *Outils* est une seule icône : Vue d’ensemble, Fichiers en double, Ranger, Historique de la Corbeille et Paramètres sont des onglets en haut.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Collections" width="860"><br><sub><b>Collections</b>: albums, personnes et animaux, étiquettes et lieux dans un onglet</sub></p>
 
@@ -111,7 +111,7 @@ Les fichiers en double sont trouvés par leur contenu, et leurs copies en trop v
 
 ### Gardez une copie à jour, sur un autre disque
 
-*Sync. et sauvegarde*, onglet à part juste après les Limbes, compare deux dossiers par leur contenu : les photos qui manquent à la destination sont copiées dans les mêmes sous-dossiers, chaque copie vérifiée, rien remplacé ni supprimé. Albums, personnes, marques et descriptions suivent, une simulation montre tout d’abord, et un rapport garde ce que chaque synchronisation a fait.
+*Sync. et sauvegarde*, onglet à part juste après les Limbes, compare deux dossiers par leur contenu : les photos qui manquent à la destination sont copiées dans les mêmes sous-dossiers, chaque copie vérifiée, rien remplacé ni supprimé. Albums, personnes, marques et descriptions suivent, une simulation montre tout d’abord, et un rapport garde ce que chaque synchronisation a fait. Les fichiers que LionPhotos a supprimés à la source et que la destination a encore sont retrouvés par leur contenu, et à la fin on vous demande s’il faut les envoyer aussi dans les Limbes de la destination.
 
 <p align="center"><img src="screenshots/sync.webp" alt="Synchronisation et sauvegarde" width="49%"> <img src="screenshots/sync-report.webp" alt="Rapport de synchronisation" width="49%"><br><sub><b>Synchronisation et sauvegarde</b>: l’analyse, d’une carte SD vers la collection · <b>Rapport de synchronisation</b>: ce qui est arrivé, en cercles, mois et années</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copie-photos"; npm run test:e2e
 
 ## Historique des versions
 
-Voir [CHANGELOG.md](../CHANGELOG.md) (en anglais) — version actuelle : **1.128.0**.
+Voir [CHANGELOG.md](../CHANGELOG.md) (en anglais) — version actuelle : **1.129.0**.
 
 ## Crédits
 

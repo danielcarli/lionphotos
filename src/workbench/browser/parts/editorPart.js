@@ -61,7 +61,7 @@ export class EditorPart {
     this.toolsKey = key;
     setChildren(this.toolbar, VIEWS.filter((v) => TOOLS.includes(v.id)).map((v) =>
       h('button', {
-        class: `tool-tab${v.id === active ? ' active' : ''}`, role: 'tab', 'aria-selected': String(v.id === active),
+        class: `tool-tab${v.id === active ? ' active' : ''}`, role: 'tab', 'aria-selected': String(v.id === active), 'data-view': v.id,
         title: `${v.label} (${v.shortcut})`, onclick: () => this.layout.openView(v.id),
       }, h('span', { html: icon(v.icon, 14) }), v.label,
       v.id === 'duplicates' && this.duplicates.groups.length ? h('span.tool-count', String(this.duplicates.groups.length)) : null)));

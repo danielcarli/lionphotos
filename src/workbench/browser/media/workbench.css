@@ -1988,6 +1988,9 @@ button.person-pending { border: 0; cursor: pointer; z-index: 1; }
 .tool-tab.active { background: var(--accent-soft); color: var(--accent); }
 .tool-count { min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--accent); color: #fff; }
 
+.view-sync .sy-deleted { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--brand-yellow) 45%, var(--border)); background: color-mix(in srgb, var(--brand-yellow) 10%, var(--bg-elevated)); }
+.view-sync .sy-deleted-text { flex: 1; }
+
 /* ---- Collections' switcher (All · Albums · People and pets · Labels): chips, on top of each of them ---- */
 .coll-switch { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 28px 0; }
 .coll-tab { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-primary); font-size: 13px; font-weight: 600; }

@@ -568,12 +568,12 @@ app.whenReady().then(async () => {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'C', ctrlKey: true, shiftKey: true, bubbles: true }));
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'C', ctrlKey: true, shiftKey: true }));
         await wait(150); r.key = lay.activeView === 'collections';
-        // Tools and Settings: one entry, a menu with the four tools and Settings
-        document.querySelector('.activitybar .activity-tools').click(); await wait(150);
-        const menu = [...document.querySelectorAll('.ctx-menu .ctx-item')].map((b) => b.textContent);
-        r.tools = menu.length === 5 && /Settings/.test(menu[4]) && !document.querySelector('.activitybar .activity-small') && !bar.querySelector('[data-view="place"]');
-        [...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => /Repeated files/.test(b.textContent)).click(); await wait(200);
-        r.tools = r.tools && lay.activeView === 'duplicates' && bar.querySelector('.activity-item.active')?.dataset.view === 'tools';
+        // Tools: one entry, no menu — it opens a tool, Settings the last of the tabs on top
+        lay.openView('duplicates'); lay.openView('collections'); await wait(100);
+        document.querySelector('.activitybar .activity-tools').click(); await wait(200);
+        const tabs = [...document.querySelectorAll('.tool-switch .tool-tab')].map((b) => b.dataset.view);
+        r.tools = !document.querySelector('.ctx-menu') && lay.activeView === 'duplicates' && tabs.join() === 'overview,duplicates,organize,trash,settings'
+          && bar.querySelector('.activity-item.active')?.dataset.view === 'tools' && !document.querySelector('.activitybar .activity-small') && !bar.querySelector('[data-view="place"]');
         // places: in Collections, the switch and the tree
         lay.openView('place'); await wait(300);
         r.place = bar.querySelector('.activity-item.active')?.dataset.view === 'collections' && sw.querySelector('.coll-tab.active')?.dataset.view === 'place' && side.dataset.mode === 'collections' && !side.hidden;
@@ -582,7 +582,7 @@ app.whenReady().then(async () => {
         return r; })()`);
       check(co.tabs === 0 && co.lit && co.sw === 'collections,album,person,tag,place' && co.all === 'collections' && /^people,albums,tags(,places)?$/.test(co.shelves) && co.faces && co.album && co.tag
         && co.side === 'collections:true:album,person,tag,place' && co.search && co.none && co.seeAll && co.pet && co.opened && co.away && co.key && co.tools && co.place,
-        'Collections: one tab for albums, people and pets, labels and places — All with a shelf of each and one search, the switch on top, one tree in the side bar; Tools and Settings in one menu', JSON.stringify(co));
+        'Collections: one tab for albums, people and pets, labels and places — All with a shelf of each and one search, the switch on top, one tree in the side bar; Tools one entry, Settings its last tab', JSON.stringify(co));
     }
 
     // a project's photos keep the Projects tab on; Photos (or any other tab) leaves them
@@ -1668,7 +1668,7 @@ app.whenReady().then(async () => {
       // Settings › Name and logo: one's own name and logo in the title bar, with "Powered by LionPhotos" beside
       // the name (and in the window's title); About keeps LionPhotos's credits; "Back to LionPhotos" undoes it
       const brand = await js(`(async () => { try { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-        document.querySelector('.activitybar .activity-tools').click(); await wait(150); [...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => /Settings/.test(b.textContent)).click(); await wait(300);
+        document.querySelector('.activitybar .activity-tools').click(); await wait(150); document.querySelector('.tool-switch [data-view="settings"]').click(); await wait(300);
         const row = [...document.querySelectorAll('.view-settings .set-row')].find((r) => r.textContent.includes('Name and logo'));
         const res = { row: !!row, rowNow: row?.querySelector('.app-name')?.textContent };
         row.querySelector('button').click(); await wait(300);
@@ -1694,7 +1694,7 @@ app.whenReady().then(async () => {
         // the name LionPhotos itself is not a name of one's own
         s.brand.set({ name: 'lionphotos' }); res.same = s.brand.custom === false && !document.querySelector('.titlebar-left .powered-by');
         s.brand.set({ name: 'Estúdio Lumen' });
-        document.querySelector('.activitybar .activity-tools').click(); await wait(150); [...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => /Settings/.test(b.textContent)).click(); await wait(300);
+        document.querySelector('.activitybar .activity-tools').click(); await wait(150); document.querySelector('.tool-switch [data-view="settings"]').click(); await wait(300);
         [...document.querySelectorAll('.view-settings .set-row')].find((r) => r.textContent.includes('Name and logo')).querySelector('button').click(); await wait(300);
         const d2 = document.querySelector('.brand-dialog');
         [...d2.querySelectorAll('.cm-actions .btn')].find((b) => b.textContent === 'Back to LionPhotos').click();
@@ -2000,7 +2000,7 @@ app.whenReady().then(async () => {
           const bar = () => document.querySelector('.titlebar-left').textContent;
           const res = { on: bar(), source: s.brand.source, logo: document.querySelector('.titlebar-left img').src.startsWith('data:image/png') };
           // the dialog says where it comes from; one's own name goes before it
-          document.querySelector('.activitybar .activity-tools').click(); await wait(150); [...document.querySelectorAll('.ctx-menu .ctx-item')].find((b) => /Settings/.test(b.textContent)).click(); await wait(300);
+          document.querySelector('.activitybar .activity-tools').click(); await wait(150); document.querySelector('.tool-switch [data-view="settings"]').click(); await wait(300);
           [...document.querySelectorAll('.view-settings .set-row')].find((r) => r.textContent.includes('Name and logo')).querySelector('button').click(); await wait(300);
           let d = document.querySelector('.brand-dialog');
           res.note = !!d.querySelector('.brand-plugin') && /Studio Plugin|Simple gallery|gallery/i.test(d.querySelector('.brand-plugin').textContent);
@@ -4068,6 +4068,41 @@ app.whenReady().then(async () => {
       await js(`${S}.library.describe([${xid}], { caption: 'after off' }).then(() => true)`);
       await wait(2600);
       check(!(await js(`${S}.xmp.status.enabled`)) && fs.readFileSync(sideX, 'utf8').includes('file side'), 'xmp: turned off, nothing more is written to the sidecars');
+    }
+
+    // ---- Sync and Backup (1.129.0): a file LionPhotos sent to the Recycle Bin in the source and that the
+    // destination still has (the same content, under another name) — told in the analysis, then asked: to the
+    // destination's Limbo too (marked in its catalog, nothing deleted); the other copy stays as it is
+    {
+      const MST = fs.mkdtempSync(path.join(os.tmpdir(), 'lp-e2e-del-'));
+      await js(`(async () => { const s = ${S}; s.layout.openView('photos'); s.library.setFilter({ folder: '', recursive: true, year: 0, day: '', labelId: 0, mark: '', query: '', category: '', kind: 'all', noAlbum: false, conflict: false }); await new Promise((r) => setTimeout(r, 300)); return true; })()`);
+      const pick = await js(`(() => { const all = ${S}.library.allItems || ${S}.library.items; const n = new Map(); for (const x of all) n.set(x.size, (n.get(x.size) || 0) + 1); return ${S}.library.items.filter((x) => x.kind === 1 && /^jpe?g$/i.test(x.ext) && !(x.mark || 0) && n.get(x.size) === 1).slice(-2).map((x) => ({ id: x.id, path: x.path, name: x.name })); })()`);
+      fs.mkdirSync(path.join(MST, 'Kept'), { recursive: true });
+      pick.forEach((x, i) => fs.copyFileSync(x.path, path.join(MST, 'Kept', `copy${i}-${x.name}`)));
+      fs.writeFileSync(path.join(MST, 'own.txt'), 'the destination’s own');
+      const tr = await op('trash', { ids: [pick[0].id] });
+      if (tr.res.removed === 1) {
+        const del = await js(`(async () => {
+          const s = ${S}, w = (ms) => new Promise((r) => setTimeout(r, ms));
+          s.sync.set({ master: ${JSON.stringify(MST)}, source: s.library.root, exact: false });
+          s.layout.openView('sync'); await w(200); s.sync.analyze();
+          for (let k = 0; k < 300 && !s.sync.result; k++) await w(100);
+          await w(300);
+          const d = s.sync.result?.deleted;
+          const r = { count: d?.count, rel: d?.files?.[0]?.rel, sure: d?.files?.[0]?.sure, note: !!document.querySelector('.view-sync .sy-deleted') };
+          const asked = s.sync.askDeleted(d, { master: ${JSON.stringify(MST)} }); await w(300);
+          r.dialog = document.querySelector('.choice-dialog h2')?.textContent;
+          [...document.querySelectorAll('.choice-dialog .cm-actions .btn')].find((b) => /Limbo/.test(b.textContent)).click();
+          r.ok = await asked;
+          s.sync.set({ master: '', source: s.library.root });
+          return r; })()`);
+        let cat = { items: {} };
+        try { cat = JSON.parse(fs.readFileSync(path.join(MST, '.lionphotos', 'catalog.json'), 'utf8')); } catch { /* not written */ }
+        const r0 = `Kept/copy0-${pick[0].name}`, r1 = `Kept/copy1-${pick[1].name}`;
+        check(del.count === 1 && del.rel === r0 && del.sure && del.note && del.ok && /still in the destination/.test(del.dialog || '') && cat.items[r0]?.mark === 3 && !cat.items[r1]?.mark,
+          'Sync and Backup: a file deleted in the source by LionPhotos and still in the destination is told, then asked — and goes to the destination’s Limbo', JSON.stringify({ ...del, mark: cat.items[r0] }));
+      } else check(true, 'Sync and Backup: deleted in the source (no Recycle Bin here)');
+      fs.rmSync(MST, { recursive: true, force: true });
     }
 
     // ---- Sync with the master (1.112.0): another folder's photos copied into the master, in the same subfolders;

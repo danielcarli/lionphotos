@@ -20,6 +20,7 @@ const { exportNames, DEFAULT_PATTERN } = require('../../export/node/exportFiles'
 const { copyVerified } = require('../../backup/node/copyVerified');
 const { proposeReorganization } = require('../node/reorganize');
 const { kindOf } = require('../../library/node/mediaTypes');
+const { partialHash, fullHash, EDGE } = require('../../duplicates/node/duplicateFinder');
 
 const ALPHABET = 'ACDEFHJKMNPRTUVWXY34679'; // no ambiguous characters (0/O, 1/I/L, 5/S, 8/B, 2/Z)
 const CODE_LENGTH = 3; // short to type; still checked here, never pasteable, five attempts at most
@@ -332,6 +333,9 @@ class OperationsMainService {
     for (const [i, r] of plan.rows.entries()) {
       if (run.cancelled) break;
       try {
+        // what the file was (its first and last 64 KB, or all of it when small): "Sync and Backup" finds the
+        // same file in another folder by it, to offer it to that folder's Limbo too
+        r.q = await (r.size <= EDGE * 2 ? fullHash(r.path, () => {}, () => false) : partialHash(r.path, r.size)).catch(() => null);
         await shell.trashItem(r.path);
         removed.push(r);
       } catch {
@@ -346,7 +350,7 @@ class OperationsMainService {
     if (removed.length) {
       // what went, how big, and from where (the Limbo: marked to delete) — for the Recycle Bin history in Tools
       this.db.logOperation({ kind: 'trash', root: this.library.currentRoot, summary: tn('main.ops.trash.summary', removed.length),
-        items: removed.map((r) => ({ src: r.path, size: r.size, from: r.mark === 3 ? 'limbo' : plan.origin || 'other' })) });
+        items: removed.map((r) => ({ src: r.path, size: r.size, from: r.mark === 3 ? 'limbo' : plan.origin || 'other', ...(r.q ? { q: r.q } : {}) })) });
     }
     return { removedIds: gone.map((r) => r.id), removed: removed.length, failed: failed.map((r) => r.path), missing: missing.length, bytes, cancelled: run.cancelled };
   }

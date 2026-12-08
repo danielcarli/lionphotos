@@ -4,7 +4,7 @@
  *  Licensed under the MIT License. See LICENSE in the project root.
  *--------------------------------------------------------------------------------------------*/
 // Activity bar: the one navigation. The library (Photos, Collections, Places, Projects, To edit), each
-// plugin installed and turned on (its own page, right after To edit), then the Limbo (with how many wait there), Sync and Backup and the Tools (a menu: the four tools and Settings); at the bottom About.
+// plugin installed and turned on (its own page, right after To edit), then the Limbo (with how many wait there), Sync and Backup and the Tools (Settings the last of them); at the bottom About.
 import { h } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
 import { formatNumber } from '../../../base/common/format.js';
@@ -12,7 +12,6 @@ import { VIEWS, TOOLS, COLLECTIONS, COLLECTION_TYPES } from '../../services/layo
 import { showAboutDialog } from '../../contrib/about/aboutDialog.js';
 import { t, tn } from '../../../base/common/nls.js';
 import { textOf } from '../../services/plugins/browser/pluginsService.js';
-import { showContextMenu } from '../contextMenu.js';
 
 export class ActivitybarPart {
   constructor(services) {
@@ -37,10 +36,8 @@ export class ActivitybarPart {
     limboBtn.append(this.limboBadge);
     const sync = VIEWS.find((v) => v.id === 'sync');
     const syncBtn = item('sync', sync.icon, sync.label, `${t('sync.title')} (${sync.shortcut})`);
-    // Tools and Settings (1.127.0): one entry; it opens a menu with the four tools and Settings
+    // the Tools, Settings the last of them: one entry; it opens the one used last, the others are tabs on top
     const tools = item('tools', 'tools', t('views.tools'), `${t('activitybar.toolsAndSettings')} — ${TOOLS.map((id) => t(`views.${id}`)).join(' · ')}`);
-    tools.onclick = () => this.#toolsMenu(tools);
-    tools.setAttribute('aria-haspopup', 'menu');
     this.fixed = [...lib, limboBtn, syncBtn, tools];
     this.buttons = this.fixed;
     this.pluginSlot = h('div.activity-plugins');
@@ -61,18 +58,6 @@ export class ActivitybarPart {
     library.onDidChangeFilter(badge);
     this.#renderPlugins();
     this.#renderBadge();
-  }
-
-  /** The Tools' menu: Overview, Repeated files, Organize, Recycle Bin history, then Settings (the one open checked). */
-  #toolsMenu(btn) {
-    const r = btn.getBoundingClientRect();
-    const view = this.layout.activeView;
-    showContextMenu(r.right + 6, r.top, [
-      ...VIEWS.filter((v) => TOOLS.includes(v.id)).flatMap((v) => [v.id === 'settings' ? '-' : null, {
-        label: v.label, icon: v.icon, hint: v.shortcut, checked: v.id === view,
-        run: () => { if (this.library.filter.labelId) this.library.closeLabel(); this.layout.openView(v.id); },
-      }]).filter(Boolean),
-    ]);
   }
 
   /** One tab per plugin turned on: its icon and its (short) name; it opens the plugin's page. */

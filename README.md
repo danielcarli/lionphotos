@@ -28,7 +28,7 @@ LionPhotos opens the folders where your photos and videos already are (your disk
 
 **No import** · **Nothing leaves your computer** · **100,000 photos scroll like 100** · **Free and open source**
 
-![Version 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
+![Version 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
 ![Status: beta test](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![License: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Platforms: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -75,7 +75,7 @@ Mark as you browse: `1` great, `2` OK, `3` to the Limbo. *Stack photos* gathers 
 
 Albums, your own labels, people, pets, places and projects live in the catalog: one photo can be in many of them, and the files stay where they are. *Suggest albums* groups the photos as they were taken and names them by what they show; places fill in from the GPS and appear on a world map drawn on your computer.
 
-*Collections* puts albums, people and pets, labels and places behind one tab: *All* shows a shelf of each, with one search for all of them and *New collection* to make any of them; the switch at the top goes to one kind, and the side bar lists them all in one tree. *Tools* is one entry with a menu: Overview, Repeated files, Organize, Recycle Bin history and Settings.
+*Collections* puts albums, people and pets, labels and places behind one tab: *All* shows a shelf of each, with one search for all of them and *New collection* to make any of them; the switch at the top goes to one kind, and the side bar lists them all in one tree. *Tools* is one entry: Overview, Repeated files, Organize, Recycle Bin history and Settings are tabs at the top.
 
 <p align="center"><img src="docs/screenshots/collections.webp" alt="Collections" width="860"><br><sub><b>Collections</b>: albums, people and pets, labels and places in one tab</sub></p>
 
@@ -111,7 +111,7 @@ Repeated files are found by their content, and their extra copies go to the Limb
 
 ### Keep a copy in step, on another disk
 
-*Sync & Backup*, its own tab after the Limbo, compares two folders by their content: the photos the destination lacks are copied into the same subfolders, each copy checked, nothing replaced or deleted. Albums, people, marks and descriptions go along, a simulation shows everything first, and a report keeps what each sync did.
+*Sync & Backup*, its own tab after the Limbo, compares two folders by their content: the photos the destination lacks are copied into the same subfolders, each copy checked, nothing replaced or deleted. Albums, people, marks and descriptions go along, a simulation shows everything first, and a report keeps what each sync did. Files LionPhotos deleted in the source that the destination still has are found by their content, and at the end you are asked whether to send them to the destination’s Limbo too.
 
 <p align="center"><img src="docs/screenshots/sync.webp" alt="Sync and Backup" width="49%"> <img src="docs/screenshots/sync-report.webp" alt="Sync report" width="49%"><br><sub><b>Sync and Backup</b>: the analysis, from an SD card to the collection · <b>Sync report</b>: what came in, by circles, months and years</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) — current version: **1.128.0**.
+See [CHANGELOG.md](CHANGELOG.md) — current version: **1.129.0**.
 
 ## Credits
 

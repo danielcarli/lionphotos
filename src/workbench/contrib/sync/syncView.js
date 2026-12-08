@@ -386,6 +386,11 @@ export class SyncView extends ViewPane {
         tile(c.has && c.conflicts ? 'conflicts' : null, 'conflict', t('sync.tile.conflicts'), c.has ? c.conflicts : 0, '',
           c.has && c.conflicts ? t('sync.tile.conflictsSub') : t('sync.tile.conflictsNone'))),
       notes,
+      // deleted in the source by LionPhotos, still in the destination: asked at the end of the sync (or now,
+      // when there is nothing else to sync)
+      r.deleted?.count ? h('div.sy-deleted', h('span', { html: icon('binQuestion', 16) }),
+        h('span.sy-deleted-text', tn(this.sync.pending ? 'sync.deleted.noteAtEnd' : 'sync.deleted.noteNow', r.deleted.count)),
+        !this.sync.pending ? h('button.btn.btn-secondary.btn-sm', { onclick: () => this.sync.askDeleted(r.deleted) }, t('sync.deleted.review')) : null) : null,
       h('div.sy-run',
         h('p.small.muted.sy-run-hint', !this.sync.pending ? t('sync.nothing') : this.sync.canRunAfterSimulation ? t('sync.sim.runHint') : t('sync.sim.hint')),
         h('span.toolbar-spacer'),

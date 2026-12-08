@@ -2,6 +2,20 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [1.129.0]
+
+### Added
+- **Sync and Backup keeps deletions in step**: a file LionPhotos sent to the Recycle Bin in the source folder that the destination still has (the same content, wherever and however it is named there) is found by the analysis, told on the page, and asked about at the end of the sync: *Send to the destination’s Limbo* or *Not now*. In the destination it is only marked to delete (in its catalog, or straight in the open collection): deleting stays the Limbo's.
+  - The Recycle Bin history now keeps what each file was (its first and last 64 KB, or all of it when small); files deleted before this version are found by name and size, and the question says so.
+  - Only the destination's files the source has nothing like are offered (a copy still in the source keeps a file out), nor those already in the destination's Limbo.
+  - When there is nothing else to sync, the note on the page has *Review* to ask right away.
+- Strings in 10 languages; README; e2e checks the whole path.
+
+## [1.128.1]
+
+### Changed
+- The Tools icon no longer opens a menu: it opens the tool used last, and Overview, Repeated files, Organize, Recycle Bin history and Settings are the tabs at the top (Settings the last). README updated in 10 languages.
+
 ## [1.128.0]
 
 ### Changed

@@ -1452,7 +1452,8 @@ class LibraryDatabase {
 
   /**
    * Every file sent to the Recycle Bin (newest first, at most `limit`): when, its path, its size and where
-   * from ('limbo' | 'duplicates' | 'other'; null for those logged before LionPhotos kept it).
+   * from ('limbo' | 'duplicates' | 'other'; null for those logged before LionPhotos kept it) and, since 1.129.0,
+   * `q`: what the file was (its quick hash, or the whole file's when small).
    */
   trashHistory(limit = 20000) {
     const out = [];
@@ -1460,7 +1461,7 @@ class LibraryDatabase {
       let items = [];
       try { items = JSON.parse(o.data).items || []; } catch { /* a damaged row */ }
       for (const it of items) {
-        out.push({ at: o.at, root: o.root, path: it.src, size: Number.isFinite(it.size) ? it.size : null, from: it.from || null });
+        out.push({ at: o.at, root: o.root, path: it.src, size: Number.isFinite(it.size) ? it.size : null, from: it.from || null, q: it.q || null });
         if (out.length >= limit) return out;
       }
     }

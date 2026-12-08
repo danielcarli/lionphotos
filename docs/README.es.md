@@ -28,7 +28,7 @@ LionPhotos abre las carpetas donde ya están tus fotos y vídeos (tu disco, un d
 
 **Sin importar nada** · **Nada sale de tu ordenador** · **100 000 fotos se desplazan como 100** · **Gratuito y de código abierto**
 
-![Versión 1.128.0](https://img.shields.io/badge/version-1.128.0-161214)
+![Versión 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
 ![Estado: prueba beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licencia: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plataformas: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -75,7 +75,7 @@ Marca mientras recorres: `1` excelente, `2` OK, `3` al Limbo. *Apilar fotos* re�
 
 Los álbumes, tus propias etiquetas, las personas, las mascotas, los lugares y los proyectos viven en el catálogo: una foto puede estar en varios, y los archivos siguen donde están. *Sugerir álbumes* agrupa las fotos tal como se hicieron y les pone nombre por lo que muestran; los lugares se rellenan con el GPS y aparecen en un mapamundi dibujado en tu ordenador.
 
-*Colecciones* reúne álbumes, personas y mascotas, etiquetas y lugares en una sola pestaña: *Todo* muestra una fila de cada uno, con una búsqueda para los tres y *Nueva colección* para crear cualquiera; los botones de arriba llevan a un solo tipo, y la barra lateral los lista todos en un árbol. *Herramientas* es un solo icono con un menú: Resumen, Archivos repetidos, Organizar, Historial de la Papelera y Configuración.
+*Colecciones* reúne álbumes, personas y mascotas, etiquetas y lugares en una sola pestaña: *Todo* muestra una fila de cada uno, con una búsqueda para los tres y *Nueva colección* para crear cualquiera; los botones de arriba llevan a un solo tipo, y la barra lateral los lista todos en un árbol. *Herramientas* es un solo icono: Resumen, Archivos repetidos, Organizar, Historial de la Papelera y Configuración son pestañas arriba.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Colecciones" width="860"><br><sub><b>Colecciones</b>: álbumes, personas y mascotas, etiquetas y lugares en una pestaña</sub></p>
 
@@ -111,7 +111,7 @@ Los archivos repetidos se encuentran por su contenido, y las copias de más van 
 
 ### Mantén una copia al día, en otro disco
 
-*Sinc. y copia*, pestaña propia justo después del Limbo, compara dos carpetas por su contenido: las fotos que faltan en el destino se copian en las mismas subcarpetas, cada copia verificada, nada reemplazado ni borrado. Álbumes, personas, marcas y descripciones van con ellas, una simulación lo muestra todo antes y un informe guarda lo que hizo cada sincronización.
+*Sinc. y copia*, pestaña propia justo después del Limbo, compara dos carpetas por su contenido: las fotos que faltan en el destino se copian en las mismas subcarpetas, cada copia verificada, nada reemplazado ni borrado. Álbumes, personas, marcas y descripciones van con ellas, una simulación lo muestra todo antes y un informe guarda lo que hizo cada sincronización. Los archivos que LionPhotos borró en el origen y que el destino aún tiene se encuentran por su contenido, y al final se te pregunta si quieres enviarlos también al Limbo del destino.
 
 <p align="center"><img src="screenshots/sync.webp" alt="Sincronización y copia" width="49%"> <img src="screenshots/sync-report.webp" alt="Informe de la sincronización" width="49%"><br><sub><b>Sincronización y copia</b>: el análisis, de una tarjeta SD a la colección · <b>Informe de la sincronización</b>: lo que llegó, en círculos, meses y años</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-fotos"; npm run test:e2e
 
 ## Historial de cambios
 
-Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **1.128.0**.
+Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **1.129.0**.
 
 ## Créditos
 

@@ -236,6 +236,36 @@ export class SyncService {
       if (res.failed || res.conflicts) this.notifications.warn(parts.join(' '), 12000); else this.notifications.success(parts.join(' '), 9000);
     }
     this.#onDidChange.fire();
+    // files deleted in the source (by LionPhotos) that the destination still has: asked now, at the end
+    if (res?.deleted?.count) await this.askDeleted(res.deleted, { master: this.last.master });
+  }
+
+  /**
+   * "These files were deleted in the source folder — the destination still has them": to the destination's Limbo
+   * too (marked to delete there; deleting stays the Limbo's), so the two folders stay alike. Asked at the end of
+   * a sync, and from the analysis when nothing else is to be synced.
+   * @param {{ id:string, count:number, bytes:number, files:{ rel:string, name:string, from:string, sure:boolean }[] }} d
+   */
+  async askDeleted(d, { master = this.master } = {}) {
+    const { showChoiceDialog } = await import('../../../browser/choiceDialog.js');
+    const folder = master ? master.split(/[\\/]/).filter(Boolean).pop() : '';
+    const byName = d.files.filter((f) => !f.sure).length;
+    const ok = await showChoiceDialog({
+      icon: 'binQuestion', eyebrow: t('views.sync'), title: tn('sync.deleted.title', d.count),
+      message: tn('sync.deleted.message', d.count, { folder, size: formatBytes(d.bytes) }),
+      facts: d.files.slice(0, 6).map((f) => [f.name, t('sync.deleted.where', { from: f.from, rel: f.rel })]).concat(d.count > 6 ? [['', tn('sync.deleted.more', d.count - 6)]] : []),
+      note: byName ? tn('sync.deleted.byName', byName) : null,
+      confirmLabel: t('sync.deleted.confirm'), cancelLabel: t('sync.deleted.notNow'),
+    });
+    if (!ok) return false;
+    try {
+      const r = await this.host.sync.deletedToLimbo(d.id, null);
+      if (r.open && r.ids?.length) await this.library.setMark(r.ids, 3);
+      this.notifications.success(tn('sync.deleted.done', r.marked, { folder }), 9000);
+      if (this.result?.deleted) this.result.deleted = { ...this.result.deleted, count: 0, files: [] };
+      this.#onDidChange.fire();
+      return true;
+    } catch (err) { this.notifications.warn(clean(err), 12000); return false; }
   }
 
   get ready() { return !!(this.master && this.source); }

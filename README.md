@@ -28,7 +28,7 @@ LionPhotos opens the folders where your photos and videos already are (your disk
 
 **No import** · **Nothing leaves your computer** · **100,000 photos scroll like 100** · **Free and open source**
 
-![Version 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
+![Version 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
 ![Status: beta test](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![License: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Platforms: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -67,7 +67,7 @@ Search by name, folder, camera, author, description, album, label, project, pers
 
 ### Sort a shoot in minutes
 
-Mark as you browse: `1` great, `2` OK, `3` to the Limbo. *Stack photos* gathers the shots that are in practice the same picture and shows the best of each; *Compare* puts two or more side by side. What you let go waits in the Limbo, and only the Limbo sends files to the Recycle Bin.
+Mark as you browse: `1` great, `2` OK, `3` to the Limbo. *Stack photos* (in the top bar, beside the category menu, with *Similar photos*) gathers the shots that are in practice the same picture and shows the best of each; *Compare* puts two or more side by side. What you let go waits in the Limbo, and only the Limbo sends files to the Recycle Bin.
 
 <p align="center"><img src="docs/screenshots/highlights.webp" alt="Highlights" width="860"><br><sub><b>Highlights</b>: only the photos marked great or OK, like a portfolio</sub></p>
 
@@ -75,7 +75,7 @@ Mark as you browse: `1` great, `2` OK, `3` to the Limbo. *Stack photos* gathers 
 
 Albums, your own labels, people, pets, places and projects live in the catalog: one photo can be in many of them, and the files stay where they are. *Suggest albums* groups the photos as they were taken and names them by what they show; places fill in from the GPS and appear on a world map drawn on your computer.
 
-*Collections* puts albums, people and pets, labels and places behind one tab: *All* shows a shelf of each, with one search for all of them and *New collection* to make any of them; the switch at the top goes to one kind, and the side bar lists them all in one tree. *Tools* is one entry: Overview, Repeated files, Organize, Recycle Bin history and Settings are tabs at the top.
+*Photos* holds the collections too: the switch on top goes *All photos* · *Collections* · *Albums* · *People and pets* · *Labels* · *Places* and the side bar has the folders and then the collections in one tree. *Collections* gathers albums, people and pets, labels and places: *All* shows a shelf of each, with one search for all of them and *New collection* to make any of them; the switch at the top goes to one kind, and the side bar lists them all in one tree. *Tools* is one entry: Overview, Repeated files, Organize, Recycle Bin history and Settings are tabs at the top.
 
 <p align="center"><img src="docs/screenshots/collections.webp" alt="Collections" width="860"><br><sub><b>Collections</b>: albums, people and pets, labels and places in one tab</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) — current version: **1.129.0**.
+See [CHANGELOG.md](CHANGELOG.md) — current version: **2.0.1**.
 
 ## Credits
 

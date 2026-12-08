@@ -3251,6 +3251,7 @@
   "collections.created": "“{name}”을(를) 만들었습니다.",
   "collections.toCheck.one": "확인할 얼굴 {count}개",
   "collections.toCheck.other": "확인할 얼굴 {count}개",
+  "collections.allPhotos": "모든 사진",
   "content.cat.birthdayKids": "어린이 생일 파티",
   "content.cat.birthday": "생일 파티",
   "content.cat.monthsary": "아기 개월 기념일",

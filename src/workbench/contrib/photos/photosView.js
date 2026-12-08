@@ -244,16 +244,30 @@ export class PhotosView extends ViewPane {
       // where: the start page, the folders down to the one in focus, and how many items are shown
       this.#crumbs(count),
       h('span.toolbar-spacer'),
-      // "Stack photos": each stack of similar photos shown as its best photo, with a little stack and how many it holds
-      !this.limbo ? this.#stackSwitch() : null,
-      // "Similar photos ▾": how alike, only the groups, reviewing them (to keep the best of each sequence), and why (not) together
-      !this.limbo ? this.#similarButton() : null,
       h('button.btn.btn-secondary.btn-sm.filters-btn', { class: `btn btn-secondary btn-sm filters-btn${chips.length ? ' is-active' : ''}`, title: t('photos.filtersTitle'), 'aria-haspopup': 'menu', onclick: (e) => this.#filtersMenu(e.currentTarget) },
         h('span', { html: icon('filter', 14) }), t('photos.filters'), chips.length ? h('span.filters-count', String(chips.length)) : null),
       chips.length ? h('div.filter-chips', chips) : null,
       // how the photos are shown (grid or list, their size, the order): one menu at the end of the row
       // (the panel is opened and folded on its own rail)
       this.#viewButton());
+    this.#renderTopTools();
+  }
+
+  /**
+   * In the app's top bar, beside the category menu (2.0.1): "Stack photos" (each stack of similar photos shown as
+   * its best photo) and "Similar photos ▾" (how alike, only the groups, reviewing them, why (not) together) —
+   * while Photos is shown; the Limbo has neither.
+   */
+  #renderTopTools() {
+    const slot = document.querySelector('.titlebar .titlebar-tools');
+    if (!slot) return;
+    if (this.limbo) { setChildren(slot); return; }
+    setChildren(slot, this.#stackSwitch(), this.#similarButton());
+  }
+
+  hide() {
+    super.hide();
+    if (!this.limbo) { const slot = document.querySelector('.titlebar .titlebar-tools'); if (slot) setChildren(slot); }
   }
 
   /**

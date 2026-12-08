@@ -3251,6 +3251,7 @@
   "collections.created": "已创建“{name}”。",
   "collections.toCheck.one": "{count} 张面孔待确认",
   "collections.toCheck.other": "{count} 张面孔待确认",
+  "collections.allPhotos": "全部照片",
   "content.cat.birthdayKids": "儿童生日派对",
   "content.cat.birthday": "生日派对",
   "content.cat.monthsary": "宝宝月生日",

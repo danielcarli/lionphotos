@@ -19,7 +19,7 @@ import { showContextMenu } from '../contextMenu.js';
 import { PANELS } from '../../services/layout/browser/layoutService.js';
 import { datesPanel } from './sidebarPanels.js';
 import { labelTreeRows, collectionTreeRows } from './sidebarLabels.js';
-import { COLLECTIONS, COLLECTION_TYPES } from '../../services/layout/browser/layoutService.js';
+import { COLLECTIONS } from '../../services/layout/browser/layoutService.js';
 
 const MAX_CHILDREN = 200;
 
@@ -61,6 +61,8 @@ export class SidebarPart {
       this.renderTree();
     });
     this.library.onDidChangeFilter(() => this.renderTree());
+    // the folder lit only in Photos (and the album, person… lit while open): drawn again when the page changes
+    this.layout.onDidChangeView(() => { if (this.#mode() === 'folders') this.renderTree(); });
     // the view decides what it lists: the folders, or the albums or projects
     const showSide = () => {
       this.#place();
@@ -74,7 +76,7 @@ export class SidebarPart {
     this.library.onDidChangeFilter(showSide);
     this.labels.onDidChange(() => { if (this.#mode() !== 'folders') this.renderHead(); this.renderTree(); });
     // the faces on the people's rows
-    for (const r of [this.faces, this.pets]) r?.onDidChange?.(() => { if (this.#mode() === 'collections') this.renderTree(); });
+    for (const r of [this.faces, this.pets]) r?.onDidChange?.(() => { if (this.#mode() === 'folders') this.renderTree(); });
     this.renderHead();
     this.renderControls();
     this.renderTree();
@@ -94,18 +96,18 @@ export class SidebarPart {
   }
 
   #wanted() {
-    return this.#mode() !== 'folders' || (this.layout.activeView === 'photos' && !this.library.filter.labelId);
+    const v = this.layout.activeView;
+    return this.#mode() !== 'folders' || v === 'photos' || COLLECTIONS.includes(v);
   }
 
-  /** 'collections' in Collections and with an album, person, pet or label opened into Photos; 'project' likewise; else 'folders'. */
+  /** 'project' in Projects and with a project opened into Photos; else 'folders' (Photos and its collections: one tree). */
   #mode() {
     const v = this.layout.activeView;
-    // Collections (albums, people and pets, labels): one tree for the three
-    if (COLLECTIONS.includes(v)) return 'collections';
+    // Photos and its collections (albums, people and pets, labels, places): one tree — the folders, then the rest
+    if (COLLECTIONS.includes(v)) return 'folders';
     if (v === 'project') return v;
     const id = v === 'photos' ? this.library.filter.labelId : null;
     const type = id ? this.labels.get(id)?.type : null;
-    if (COLLECTION_TYPES.includes(type)) return 'collections';
     return type === 'project' ? type : 'folders';
   }
 
@@ -115,9 +117,9 @@ export class SidebarPart {
     const mode = this.#mode();
     this.element.dataset.mode = mode;
     if (mode !== 'folders') {
-      const n = mode === 'collections' ? ['album', 'person', 'pet', 'tag'].reduce((s, x) => s + this.labels.ofType(x).length, 0) + this.labels.placesShown().length : this.labels.ofType(mode).length;
+      const n = this.labels.ofType(mode).length;
       setChildren(this.head, h('button.side-collection.side-labels-title', { title: t(`views.${mode}`), onclick: () => this.layout.openView(mode) },
-        h('span', { html: icon(mode === 'collections' ? 'collections' : 'layers', 15) }), h('span.side-collection-name', t(`views.${mode}`)), h('span.tree-size', n ? formatNumber(n) : '')), this.hideBtn);
+        h('span', { html: icon('layers', 15) }), h('span.side-collection-name', t(`views.${mode}`)), h('span.tree-size', n ? formatNumber(n) : '')), this.hideBtn);
       return;
     }
     setChildren(this.head,
@@ -255,15 +257,6 @@ export class SidebarPart {
     const { library } = this;
     clear(this.treeBody);
     const mode = this.#mode();
-    if (mode === 'collections') {
-      // the search field stays the same element between renders: it keeps the focus and what is typed
-      this.collSearch ||= h('input.side-search-input', { type: 'search', placeholder: t('collections.search'), 'aria-label': t('collections.search'),
-        oninput: () => this.renderTree(), onkeydown: (e) => { if (e.key === 'Escape' && this.collSearch.value) { e.stopPropagation(); this.collSearch.value = ''; this.renderTree(); } } });
-      const had = document.activeElement === this.collSearch;
-      this.treeBody.append(...collectionTreeRows(this, this.labelOpen, () => this.renderTree(), this.collSearch));
-      if (had) this.collSearch.focus();
-      return;
-    }
     if (mode !== 'folders') {
       this.treeBody.append(...labelTreeRows(this, mode, this.labelOpen, () => this.renderTree()));
       return;
@@ -272,8 +265,31 @@ export class SidebarPart {
       this.treeBody.append(h('p.empty-hint', t('sidebar.emptyTree')));
       return;
     }
+    // one tree (2.0.0): a search field for the collections, the folders, then the albums, people and pets,
+    // labels and places — each a group that folds
+    this.collSearch ||= h('input.side-search-input', { type: 'search', placeholder: t('collections.search'), 'aria-label': t('collections.search'),
+      oninput: () => this.renderTree(), onkeydown: (e) => { if (e.key === 'Escape' && this.collSearch.value) { e.stopPropagation(); this.collSearch.value = ''; this.renderTree(); } } });
+    const had = document.activeElement === this.collSearch;
+    const [search, ...groups] = collectionTreeRows(this, this.labelOpen, () => this.renderTree(), this.collSearch);
+    this.treeBody.append(search);
+    if (!this.labelOpen.has('seen:coll:folders')) { this.labelOpen.add('seen:coll:folders'); this.labelOpen.add('coll:folders'); }
+    const open = this.labelOpen.has('coll:folders');
     const { root } = library.tree;
-    this.#renderNode(root, 0, root.count || 1, true);
+    this.treeBody.append(h('div.tree-row.cv-tree-head', { role: 'treeitem', 'aria-expanded': String(open), style: { paddingLeft: '6px' }, 'data-coll': 'folders', title: t('sidebar.folders'),
+      onclick: () => { if (open) this.labelOpen.delete('coll:folders'); else this.labelOpen.add('coll:folders'); this.renderTree(); } },
+      h('span.tree-twistie', { html: icon(open ? 'chevronDown' : 'chevronRight', 14) }),
+      h('span.tree-icon', { html: icon('folder', 15) }),
+      h('span.tree-label', t('sidebar.folders')),
+      h('span.tree-size', formatNumber(root.count || 0))));
+    if (open) {
+      const group = h('div.cv-tree-group', { role: 'group' });
+      this.treeBody.append(group);
+      const at = this.treeBody;
+      this.treeBody = group;
+      try { this.#renderNode(root, 0, root.count || 1, true); } finally { this.treeBody = at; }
+    }
+    this.treeBody.append(...groups);
+    if (had) this.collSearch.focus();
   }
 
   #renderNode(node, level, parentCount, isRoot = false) {
@@ -281,7 +297,7 @@ export class SidebarPart {
     const children = [...node.children.values()].sort((a, b) => library.collator.compare(a.name, b.name));
     const hasChildren = children.length > 0;
     const open = this.expanded.has(node.rel);
-    const selected = library.filter.folder === node.rel;
+    const selected = library.filter.folder === node.rel && this.layout.activeView === 'photos' && !library.filter.labelId;
     const pct = Math.round((node.count / parentCount) * 100);
     const own = this.labels.ownFolder(node.rel);
 
@@ -289,7 +305,13 @@ export class SidebarPart {
       role: 'treeitem', 'aria-expanded': hasChildren ? String(open) : undefined, 'aria-selected': String(selected),
       style: { paddingLeft: `${8 + level * 12}px` },
       title: `${isRoot ? node.name : node.rel}\n${tn('common.items', node.count)}`,
-      onclick: () => { if (hasChildren) this.expanded.add(node.rel); library.setFilter({ folder: node.rel }); },
+      onclick: () => {
+        if (hasChildren) this.expanded.add(node.rel);
+        // from an album, a person… or a collection's page: the folder's photos, in Photos
+        if (library.filter.labelId) library.closeLabel();
+        library.setFilter({ folder: node.rel });
+        if (this.layout.activeView !== 'photos') this.layout.openView('photos');
+      },
       ondblclick: () => this.#toggle(node.rel),
       // the folder's actions in its menu (right click), not as icons over the row
       oncontextmenu: (e) => {

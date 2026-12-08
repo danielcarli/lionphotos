@@ -698,5 +698,6 @@ _merge(MESSAGES, {'collections': {'search': '搜索相册、人物、宠物、�
 _merge(MESSAGES, {'views': {'settings': '设置'}})
 _merge(MESSAGES, {'faces': {'modeCircles': '面孔'}})
 _merge(MESSAGES, {'sync': {'deleted': {'title': '源中已删除的 {count} 个文件仍在目标中', 'message': 'LionPhotos 已在源文件夹中将这些文件移到回收站，但“{folder}”中仍有它们（{size}）。是否也把它们送到目标的待删区，让两个文件夹保持一致？在那里只会标记为待删除，删除仍由你在待删区完成。', 'where': '原为 {from} · 目标中：{rel}', 'more': '还有 {count} 个', 'byName': '有 {count} 个是按名称和大小找到的（在 LionPhotos 记录文件内容之前删除）。', 'confirm': '送到目标的待删区', 'notNow': '以后再说', 'done': '已将 {count} 个文件送到“{folder}”的待删区。', 'noteAtEnd': '源中已删除的 {count} 个文件仍在目标中：结束时会询问是否也送到目标的待删区。', 'noteNow': '源中已删除的 {count} 个文件仍在目标中。', 'review': '查看'}}})
+_merge(MESSAGES, {'collections': {'allPhotos': '全部照片'}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}”已存在，就是这个。'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '已有名为“{name}”的项目。'}}}})

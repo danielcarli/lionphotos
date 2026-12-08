@@ -3251,6 +3251,7 @@
   "collections.created": "„{name}“ angelegt.",
   "collections.toCheck.one": "{count} Gesicht wartet auf Bestätigung",
   "collections.toCheck.other": "{count} Gesichter warten auf Bestätigung",
+  "collections.allPhotos": "Alle Fotos",
   "content.cat.birthdayKids": "Kindergeburtstag",
   "content.cat.birthday": "Geburtstagsfeier",
   "content.cat.monthsary": "Monatsgeburtstag",

@@ -539,8 +539,8 @@ app.whenReady().then(async () => {
         const sw = document.querySelector('.coll-switch');
         const side = document.querySelector('aside.sidebar');
         const r = {
-          tabs: ['album', 'tag', 'person', 'pet'].filter((x) => bar.querySelector('[data-view="' + x + '"]')).length,
-          lit: bar.querySelector('[data-view="collections"]')?.classList.contains('active'),
+          tabs: ['collections', 'album', 'tag', 'person', 'pet', 'place'].filter((x) => bar.querySelector('[data-view="' + x + '"]')).length,
+          lit: bar.querySelector('[data-view="photos"]')?.classList.contains('active'),
           sw: !sw.hidden && [...sw.querySelectorAll('.coll-tab')].map((b) => b.dataset.view).join(),
           all: sw.querySelector('.coll-tab.active')?.dataset.view,
           shelves: [...v.querySelectorAll('.cv-shelf')].map((x) => x.className.match(/cv-shelf-(\\w+)/)[1]).join(),
@@ -555,16 +555,22 @@ app.whenReady().then(async () => {
         q.value = ''; q.dispatchEvent(new Event('input')); await wait(150);
         // "See all" of the albums: the albums' view, the switch and the tab with it
         document.querySelector('.view-collections .cv-shelf-albums .cv-all').click(); await wait(300);
-        r.seeAll = lay.activeView === 'album' && sw.querySelector('.coll-tab.active')?.dataset.view === 'album' && bar.querySelector('.activity-item.active')?.dataset.view === 'collections';
+        r.seeAll = lay.activeView === 'album' && sw.querySelector('.coll-tab.active')?.dataset.view === 'album' && bar.querySelector('.activity-item.active')?.dataset.view === 'photos';
         lay.openView('pet'); await wait(200);
-        r.pet = sw.querySelector('.coll-tab.active')?.dataset.view === 'person' && bar.querySelector('.activity-item.active')?.dataset.view === 'collections';
+        r.pet = sw.querySelector('.coll-tab.active')?.dataset.view === 'person' && bar.querySelector('.activity-item.active')?.dataset.view === 'photos';
         sw.querySelector('[data-view="collections"]').click(); await wait(300);
         // a label opened from its card: its photos, Collections still on, the tree marks it
         document.querySelector('.view-collections .cv-tag[data-label="' + made[3] + '"]').click(); await wait(400);
-        r.opened = lay.activeView === 'photos' && lib.filter.labelId === made[3] && bar.querySelector('.activity-item.active')?.dataset.view === 'collections' && side.dataset.mode === 'collections' && !!side.querySelector('.tree-row.selected[data-tag="' + made[3] + '"]') && sw.hidden;
-        lib.closeLabel(); await wait(100);
-        lay.openView('photos'); await wait(150);
-        r.away = sw.hidden && side.dataset.mode === 'folders';
+        r.opened = lay.activeView === 'photos' && lib.filter.labelId === made[3] && bar.querySelector('.activity-item.active')?.dataset.view === 'photos' && side.dataset.mode === 'folders' && !!side.querySelector('.tree-row.selected[data-tag="' + made[3] + '"]') && !sw.hidden && sw.querySelector('.coll-tab.active')?.dataset.view === 'tag';
+        // All photos: the switch on top lights it; nothing of the collections over the photos
+        sw.querySelector('[data-view="photos"]').click(); await wait(300);
+        r.allPhotos = !lib.filter.labelId && lay.activeView === 'photos' && sw.querySelector('.coll-tab.active')?.dataset.view === 'photos' && !document.querySelector('.photos-coll-strip');
+        // Collections: the albums in two rows
+        lay.openView('collections'); await wait(300);
+        const g = document.querySelector('.view-collections .cv-albums');
+        r.allPhotos = r.allPhotos && !!g && getComputedStyle(g).gridTemplateRows.split(' ').filter((x) => parseFloat(x) > 0).length <= 2;
+        lay.openView('overview'); await wait(150);
+        r.away = sw.hidden && side.hidden;
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'C', ctrlKey: true, shiftKey: true, bubbles: true }));
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'C', ctrlKey: true, shiftKey: true }));
         await wait(150); r.key = lay.activeView === 'collections';
@@ -576,13 +582,13 @@ app.whenReady().then(async () => {
           && bar.querySelector('.activity-item.active')?.dataset.view === 'tools' && !document.querySelector('.activitybar .activity-small') && !bar.querySelector('[data-view="place"]');
         // places: in Collections, the switch and the tree
         lay.openView('place'); await wait(300);
-        r.place = bar.querySelector('.activity-item.active')?.dataset.view === 'collections' && sw.querySelector('.coll-tab.active')?.dataset.view === 'place' && side.dataset.mode === 'collections' && !side.hidden;
+        r.place = bar.querySelector('.activity-item.active')?.dataset.view === 'photos' && sw.querySelector('.coll-tab.active')?.dataset.view === 'place' && side.dataset.mode === 'folders' && !side.hidden;
         for (const id of made) await L.remove(id);
         lay.openView('photos'); await wait(200);
         return r; })()`);
-      check(co.tabs === 0 && co.lit && co.sw === 'collections,album,person,tag,place' && co.all === 'collections' && /^people,albums,tags(,places)?$/.test(co.shelves) && co.faces && co.album && co.tag
-        && co.side === 'collections:true:album,person,tag,place' && co.search && co.none && co.seeAll && co.pet && co.opened && co.away && co.key && co.tools && co.place,
-        'Collections: one tab for albums, people and pets, labels and places — All with a shelf of each and one search, the switch on top, one tree in the side bar; Tools one entry, Settings its last tab', JSON.stringify(co));
+      check(co.tabs === 0 && co.lit && co.sw === 'photos,collections,album,person,tag,place' && co.all === 'collections' && /^people,albums,tags(,places)?$/.test(co.shelves) && co.faces && co.album && co.tag
+        && co.side === 'folders:true:folders,album,person,tag,place' && co.search && co.none && co.seeAll && co.pet && co.opened && co.allPhotos && co.away && co.key && co.tools && co.place,
+        'Photos and Collections in one tab: All photos, Collections (albums in two rows), Albums, People and pets, Labels, Places on top; one tree (folders, then the collections); Tools one entry, Settings its last tab', JSON.stringify(co));
     }
 
     // a project's photos keep the Projects tab on; Photos (or any other tab) leaves them
@@ -596,8 +602,8 @@ app.whenReady().then(async () => {
       document.querySelector('.activity-item.activity-photos').click(); await wait(150);
       r.photos = on(); r.closed = !lib.filter.labelId;
       lib.openLabel(p.id, 'project'); lay.openView('photos'); await wait(100);
-      document.querySelector('.activity-item.activity-collections').click(); await wait(150);
-      r.leftByTab = !lib.filter.labelId && on() === 'collections';
+      document.querySelector('.activity-item.activity-photos').click(); await wait(150);
+      r.leftByTab = !lib.filter.labelId && on() === 'photos';
       lay.openView('photos'); await wait(100);
       return r; })()`);
     // descriptions: a photo's description and audio description (info panel), for one or several photos, kept
@@ -828,7 +834,7 @@ app.whenReady().then(async () => {
         await type('Para imprimir'); await type('para IMPRIMIR');
         const tag = s.labels.ofType('tag');
         out.tag = { chips: [...top().querySelectorAll('.ip-tags .sel-chip-name')].map((x) => x.textContent).join(), made: tag.map((l) => l.name).join(), focus: document.activeElement?.classList.contains('ip-tag-input'),
-          has: tag.length === 1 && s.labels.of(lib.byId.get(jpg.id)).ids.has(tag[0].id), tab: !!document.querySelector('.activity-collections') && !document.querySelector('.activity-tag') };
+          has: tag.length === 1 && s.labels.of(lib.byId.get(jpg.id)).ids.has(tag[0].id), tab: !document.querySelector('.activity-collections') && !document.querySelector('.activity-tag') };
         if (tag.length) { lib.openLabel(tag[0].id, 'tag'); await wait(300); out.tag.opened = lib.view('main').map((x) => x.id).join() === String(jpg.id); lib.closeLabel(); await wait(200);
           await s.labels.remove(tag[0].id); await wait(300); out.tag.removed = !s.labels.ofType('tag').length; }
         lib.setSelection([jpg.id]); await wait(500); }
@@ -2250,7 +2256,7 @@ app.whenReady().then(async () => {
       delete ${S}.faces.person; delete ${S}.faces.people; delete ${S}.faces.reject;
       await ${S}.labels.remove(window.__zp);
       return r; })()`);
-    check(zr.asProject.view === 'photos' && zr.asProject.label && zr.asProject.tab === 'collections' && zr.asProject.faces,
+    check(zr.asProject.view === 'photos' && zr.asProject.label && zr.asProject.tab === 'photos' && zr.asProject.faces,
       'a person opens like a project: their photos under People; “Check faces” leads to their faces', JSON.stringify(zr.asProject));
     check(zr.suggested === 14 && zr.after !== null && Math.abs(zr.after - zr.before) <= 1, 'taking a face out of a person keeps the page in place', JSON.stringify(zr));
 
@@ -2471,7 +2477,7 @@ app.whenReady().then(async () => {
       const copy = lib.allItems.find((x) => /-Edit\.jpg$/i.test(x.name) && x.thumb === 1 && !x.mark && lib.allItems.some((y) => y.folder === x.folder && y.name === x.name.replace(/-Edit\.jpg$/i, '.JPG') && y.thumb === 1 && !y.mark));
       const orig = lib.allItems.find((y) => y.folder === copy.folder && y.name === copy.name.replace(/-Edit\.jpg$/i, '.JPG'));
       lib.showDay(copy.id); s.layout.openView('photos'); await wait(400);
-      document.querySelector('.view-photos .similar-btn').click(); await wait(200);
+      document.querySelector('.titlebar .similar-btn').click(); await wait(200);
       [...document.querySelectorAll('.ctx-menu .ctx-item')].find((x) => x.textContent.includes('Review similar photos'))?.click();
       for (let i = 0; i < 100 && !document.querySelector('.sim-group, .sim-empty'); i++) await wait(100);
       const groups = [...document.querySelectorAll('.sim-group')].map((g) => [...g.querySelectorAll('.sim-tile')].map((t) => t.title.split('\\n')[0]));
@@ -2533,12 +2539,12 @@ app.whenReady().then(async () => {
     // the same from the Photos bar without a day: the photos shown (the whole collection, here), across days
     const simAll = await js(`(async () => { try { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
       s.library.setFilter({ day: '', year: 0, folder: '', recursive: true }); s.layout.openView('photos'); await wait(400);
-      const btn = document.querySelector('.view-photos .similar-btn');
+      const btn = document.querySelector('.titlebar .similar-btn');
       const near = btn?.previousElementSibling?.classList.contains('stack-switch');
       btn.click(); await wait(250);
       const barMenu = [...document.querySelectorAll('.ctx-menu .ctx-item')].map((x) => x.textContent.trim());
       const menuSens = [...document.querySelectorAll('.ctx-menu .ctx-custom .sens-end')].map((x) => x.textContent).join('|');
-      const review = async () => { if (!document.querySelector('.ctx-menu')) { document.querySelector('.view-photos .similar-btn').click(); await wait(250); } [...document.querySelectorAll('.ctx-menu .ctx-item')].find((x) => x.textContent.includes('Review similar photos'))?.click(); };
+      const review = async () => { if (!document.querySelector('.ctx-menu')) { document.querySelector('.titlebar .similar-btn').click(); await wait(250); } [...document.querySelectorAll('.ctx-menu .ctx-item')].find((x) => x.textContent.includes('Review similar photos'))?.click(); };
       await review();
       for (let i = 0; i < 150 && !document.querySelector('.sim-group, .sim-empty'); i++) await wait(100);
       const res = { near, label: btn.textContent, barMenu: barMenu.join('|'), menuSens, popup: btn.getAttribute('aria-haspopup'), title: document.querySelector('.sim-title')?.textContent, groups: document.querySelectorAll('.sim-group').length,
@@ -2611,7 +2617,7 @@ app.whenReady().then(async () => {
     const kb = await js(`(async () => { try {
       const s = ${S}, lib = s.library, wait = (ms) => new Promise((r) => setTimeout(r, ms));
       lib.setFilter({ day: '', year: 0, folder: '', recursive: true }); s.layout.openView('photos'); await wait(300);
-      document.querySelector('.view-photos .similar-btn').click(); await wait(250);
+      document.querySelector('.titlebar .similar-btn').click(); await wait(250);
       [...document.querySelectorAll('.ctx-menu .ctx-item')].find((x) => x.textContent.includes('Review similar photos'))?.click();
       for (let i = 0; i < 150 && !document.querySelector('.sim-group, .sim-empty'); i++) await wait(100);
       const grp = document.querySelector('.sim-group');
@@ -2690,9 +2696,9 @@ app.whenReady().then(async () => {
       lib.setFilter({ day: '', year: 0, folder: '', recursive: true }); s.layout.openView('photos'); await wait(300);
       const allBefore = lib.viewAll('main').length;
       // a switch "Group photos", and beside it the menu "Similar photos ▾"
-      const sw = () => document.querySelector('.view-photos .stack-switch input');
-      const simMenu = async (label) => { document.querySelector('.view-photos .similar-btn').click(); await wait(250); [...document.querySelectorAll('.ctx-menu .ctx-item')].find((x) => x.textContent.includes(label))?.click(); await wait(500); };
-      const res = { label: document.querySelector('.view-photos .stack-switch')?.textContent, near: document.querySelector('.view-photos .stack-switch')?.nextElementSibling?.classList.contains('similar-btn'), allBefore,
+      const sw = () => document.querySelector('.titlebar .stack-switch input');
+      const simMenu = async (label) => { document.querySelector('.titlebar .similar-btn').click(); await wait(250); [...document.querySelectorAll('.ctx-menu .ctx-item')].find((x) => x.textContent.includes(label))?.click(); await wait(500); };
+      const res = { label: document.querySelector('.titlebar .stack-switch')?.textContent, near: document.querySelector('.titlebar .stack-switch')?.nextElementSibling?.classList.contains('similar-btn'), allBefore,
         startAll: sw()?.checked === false };
       sw().click();
       for (let i = 0; i < 200 && !document.querySelector('.view-photos .tile-stack'); i++) await wait(100);
@@ -2840,7 +2846,7 @@ app.whenReady().then(async () => {
       res.onlyShown = lib.view('main').length;
       res.onlyAll = lib.view('main').every((it) => !!s.similar.stackOf(it.id)) && document.querySelectorAll('.view-photos .tile').length === document.querySelectorAll('.view-photos .tile .tile-stack').length;
       res.onlyChip = !![...document.querySelectorAll('.view-photos .filter-chip')].find((c) => c.textContent.includes('Only stacks'));
-      res.onlyMarked = !!document.querySelector('.view-photos .similar-btn.is-active .similar-only');
+      res.onlyMarked = !!document.querySelector('.titlebar .similar-btn.is-active .similar-only');
       res.noOldSwitch = !document.querySelector('.view-photos .stack-only') && !document.querySelector('.view-photos .stack-mode');
       await simMenu('Only stacks');
       res.onlyBack = lib.view('main').length === res.shown && s.similar.mode === 'stacks';
@@ -3219,7 +3225,7 @@ app.whenReady().then(async () => {
       await wait(300);
       return { card, head, shown, pink, grey, badge, noAlbum, tree };
     })()`);
-    check(mx.tree.mode === 'collections' && mx.tree.shown && mx.tree.years > 0 && mx.tree.has && mx.tree.opened,
+    check(mx.tree.mode === 'folders' && mx.tree.shown && mx.tree.years > 0 && mx.tree.has && mx.tree.opened,
       'the side bar of Albums: by year, the album opened from it and marked while its photos are shown', JSON.stringify(mx.tree));
     check(mx.card === 'personal professional none' && mx.head === mx.card && mx.shown === 6 && mx.pink === 2 && mx.grey === 1 && mx.badge && mx.noAlbum.n === mx.noAlbum.free && mx.noAlbum.none && mx.noAlbum.n > 0,
       'an album mixing categories: an icon per category; under "personal" it shows all its photos, the professional ones pink, the uncategorized grey; the selection bar stands out; the filter “only photos in no album”', JSON.stringify(mx));
@@ -3266,7 +3272,7 @@ app.whenReady().then(async () => {
       const ui = await js(`(async () => { const s = ${S}; s.layout.openView('person'); await new Promise((r) => setTimeout(r, 400));
         const v = document.querySelector('.activitybar');
         return { petTab: !!v.querySelector('[data-view="pet"]'), switch: [...document.querySelectorAll('.people-switch .seg')].filter((b) => b.offsetParent).map((b) => b.dataset.type).join(','),
-          index: !!document.querySelector('[data-act=indexBoth]'), lit: v.querySelector('[data-view="collections"]')?.classList.contains('active') && document.querySelector('.coll-switch [data-view="person"]')?.classList.contains('active') }; })()`);
+          index: !!document.querySelector('[data-act=indexBoth]'), lit: v.querySelector('[data-view="photos"]')?.classList.contains('active') && document.querySelector('.coll-switch [data-view="person"]')?.classList.contains('active') }; })()`);
       // the side bar lists the people and the pets, with a search field over them
       ui.side = await js(`(async () => { const s = ${S}; const w = (ms) => new Promise((r) => setTimeout(r, ms));
         const id = await s.labels.save({ type: 'person', name: 'Zuleica Side' }); await w(300);
@@ -3277,7 +3283,7 @@ app.whenReady().then(async () => {
         await s.labels.remove(id); await w(200);
         return { field: !!f, before, only: only.length === 1 && only[0].includes('Zuleica Side') }; })()`);
       await js(`(async () => { const s = ${S}; [...document.querySelectorAll('.people-switch [data-type=pet]')].find((b) => b.offsetParent).click(); await new Promise((r) => setTimeout(r, 300)); return true; })()`);
-      ui.petLit = await js(`(() => { const s = ${S}; return s.layout.activeView === 'pet' && document.querySelector('.activitybar [data-view="collections"]')?.classList.contains('active') && document.querySelector('.coll-switch [data-view="person"]')?.classList.contains('active'); })()`);
+      ui.petLit = await js(`(() => { const s = ${S}; return s.layout.activeView === 'pet' && document.querySelector('.activitybar [data-view="photos"]')?.classList.contains('active') && document.querySelector('.coll-switch [data-view="person"]')?.classList.contains('active'); })()`);
       process.env.LIONPHOTOS_RECOGNIZE_LIMIT = '3';
       await js(`(async () => { [...document.querySelectorAll('[data-act=indexBoth]')].find((b) => b.offsetParent).click(); return true; })()`);
       let st = null;
@@ -3964,7 +3970,7 @@ app.whenReady().then(async () => {
     const calm = await js(`(async () => { try { const s = ${S}, lib = s.library, wait = (ms) => new Promise((r) => setTimeout(r, ms));
       lib.setFilter({ day: '', year: 0, folder: '', recursive: true, labelId: 0 }); lib.clearSelection(); s.layout.openView('photos'); await wait(400);
       const tb = document.querySelector('.view-photos .photos-toolbar');
-      const res = { switches: [...tb.querySelectorAll('.tb-switch')].map((x) => x.textContent.trim()), similar: !!tb.querySelector('.similar-btn'), sort: !!tb.querySelector('.sort-btn'), zoom: !!tb.querySelector('input.zoom') };
+      const res = { switches: [...document.querySelectorAll('.titlebar-tools .tb-switch')].map((x) => x.textContent.trim()), similar: !!document.querySelector('.titlebar-tools .similar-btn'), sort: !!tb.querySelector('.sort-btn'), zoom: !!tb.querySelector('input.zoom') };
       const imgs = lib.view('main').filter((x) => x.kind === 1 && !x.mark).slice(0, 2);
       lib.setSelection(imgs.map((x) => x.id)); await wait(300);
       const bar = document.querySelector('.view-photos .selection-bar');

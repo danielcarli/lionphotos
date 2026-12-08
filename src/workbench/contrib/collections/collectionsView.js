@@ -83,13 +83,14 @@ export class CollectionsView extends ViewPane {
         : q && !albums.length && !people.length && !pets.length && !tags.length && !places.length ? h('p.muted.cv-none', t('collections.none', { text: this.search.value.trim() }))
           : null,
       people.length || pets.length ? shelf('people', t('views.person'), people.length + pets.length,
-        h('div.cv-row', [...people, ...pets].map((l) => this.#face(l, count(l), stats))), 'person') : null,
+        h('div.cv-row', [...people, ...pets].map((l) => faceCard(this, l, count(l), stats))), 'person') : null,
       albums.length ? shelf('albums', t('views.album'), albums.length,
-        h('div.cv-row', albums.map((l) => this.#album(l, albumItems.get(l.id) || []))), 'album') : null,
+        // two rows of albums (as many as fit in the width, the latest first); See all for the rest
+        h('div.cv-albums', albums.slice(0, 24).map((l) => albumCard(this, l, albumItems.get(l.id) || []))), 'album') : null,
       tags.length ? shelf('tags', t('views.tag'), tags.length,
-        h('div.cv-tags', (q ? tags : tags.slice(0, LABELS_SHOWN)).map((l) => this.#tag(l, count(l), stats))), 'tag') : null,
+        h('div.cv-tags', (q ? tags : tags.slice(0, LABELS_SHOWN)).map((l) => tagCard(this, l, count(l), stats))), 'tag') : null,
       places.length ? shelf('places', t('views.place'), places.length,
-        h('div.cv-tags', (q ? places : places.slice(0, LABELS_SHOWN)).map((l) => this.#tag(l, count(l), stats))), 'place') : null);
+        h('div.cv-tags', (q ? places : places.slice(0, LABELS_SHOWN)).map((l) => tagCard(this, l, count(l), stats))), 'place') : null);
     if (had) this.search.focus();
   }
 
@@ -100,47 +101,6 @@ export class CollectionsView extends ViewPane {
       try { for (const p of s?.people?.().values() || []) n += p.suggested?.length || 0; } catch { /* not analysed yet */ }
     }
     return n;
-  }
-
-  #open(l) { this.library.openLabel(l.id, l.type); this.layout.openView('photos'); }
-
-  #img(it, cls = 'img') {
-    return focusImage(this.thumbs.shown(h(cls, { alt: '', draggable: false, decoding: 'async', 'data-item': String(it.id) }), it), it);
-  }
-
-  /** A person or a pet: their face (or a photo of them) in a circle, the name, how many photos. */
-  #face(l, n, stats) {
-    const svc = l.type === 'pet' ? this.services.pets : this.services.faces;
-    let face = null;
-    try { const f = svc?.people?.().get(l.id); face = f ? (f.confirmed[0] || f.suggested[0]) : null; } catch { /* none yet */ }
-    const sample = stats.get(l.id)?.sample[0];
-    const pic = face ? h('img', { src: svc.faceUrl(face.id), alt: '', draggable: false })
-      : sample ? this.#img(sample) : h('span.cv-face-empty', { html: icon(l.type === 'pet' ? 'paw' : 'users', 26) });
-    return h('button.cv-face', { 'data-label': String(l.id), title: `${l.name}\n${tn('common.items', n)}`, onclick: () => this.#open(l) },
-      h('span.cv-face-pic', pic, l.type === 'pet' ? h('span.cv-face-kind', { html: icon('paw', 12) }) : null),
-      h('span.cv-name', l.name),
-      h('span.cv-meta', n ? tn('common.items', n) : t('labels.noItems')));
-  }
-
-  /** An album: its cover and two more of its photos, the name, how many and the year of the last. */
-  #album(l, list) {
-    const cover = this.labels.coverOf(l, list);
-    const more = list.filter((x) => x !== cover && x.thumb === 1);
-    const pics = [cover, more[Math.floor(more.length / 3)], more[Math.floor((more.length * 2) / 3)]].filter(Boolean);
-    const year = list.length ? new Date(list[list.length - 1].taken || list[list.length - 1].mtime || 0).getFullYear() : null;
-    return h('button.cv-album', { 'data-label': String(l.id), title: `${l.name}\n${tn('common.items', list.length)}`, onclick: () => this.#open(l) },
-      h(`span.cv-cover.n${pics.length}`, pics.length ? pics.map((it) => this.#img(it)) : h('span.cv-cover-empty', { html: icon('album', 30) })),
-      h('span.cv-name', l.name),
-      h('span.cv-meta', [list.length ? tn('common.items', list.length) : t('labels.noItems'), year].filter(Boolean).join(' · ')));
-  }
-
-  /** A label (or a place): three of its photos, the name — a city with its country — and how many. */
-  #tag(l, n, stats) {
-    const sample = (stats.get(l.id)?.sample || []).slice(0, 3);
-    return h('button.cv-tag', { 'data-label': String(l.id), title: `${l.name}\n${tn('common.items', n)}`, onclick: () => this.#open(l) },
-      h('span.cv-tag-pics', sample.length ? sample.map((it) => this.#img(it)) : h('span.cv-tag-empty', { html: icon(l.type === 'place' ? 'pin' : 'tag', 18) })),
-      h('span.cv-tag-text', h('span.cv-name', l.name), l.auto === 'city' && l.country ? h('span.cv-meta', l.country) : null),
-      h('span.cv-meta', formatNumber(n)));
   }
 
   /** New collection: an album, a person, a pet or a label — its name, then it is made. */
@@ -157,3 +117,46 @@ export class CollectionsView extends ViewPane {
     try { await this.labels.save({ type, name }); this.notifications.info(t('collections.created', { name })); } catch (err) { this.notifications.warn(String(err?.message || err)); }
   }
 }
+
+// ---- the cards
+function openLabel(ctx, l) { ctx.library.openLabel(l.id, l.type); ctx.layout.openView('photos'); }
+
+function img(ctx, it, cls = 'img') {
+  return focusImage(ctx.thumbs.shown(h(cls, { alt: '', draggable: false, decoding: 'async', 'data-item': String(it.id) }), it), it);
+}
+
+/** A person or a pet: their face (or a photo of them) in a circle, the name, how many photos. */
+export function faceCard(ctx, l, n, stats) {
+  const svc = l.type === 'pet' ? ctx.services.pets : ctx.services.faces;
+  let face = null;
+  try { const f = svc?.people?.().get(l.id); face = f ? (f.confirmed[0] || f.suggested[0]) : null; } catch { /* none yet */ }
+  const sample = stats.get(l.id)?.sample[0];
+  const pic = face ? h('img', { src: svc.faceUrl(face.id), alt: '', draggable: false })
+    : sample ? img(ctx, sample) : h('span.cv-face-empty', { html: icon(l.type === 'pet' ? 'paw' : 'users', 26) });
+  return h('button.cv-face', { 'data-label': String(l.id), title: `${l.name}\n${tn('common.items', n)}`, onclick: () => openLabel(ctx, l) },
+    h('span.cv-face-pic', pic, l.type === 'pet' ? h('span.cv-face-kind', { html: icon('paw', 12) }) : null),
+    h('span.cv-name', l.name),
+    h('span.cv-meta', n ? tn('common.items', n) : t('labels.noItems')));
+}
+
+/** An album: its cover and two more of its photos, the name, how many and the year of the last. */
+export function albumCard(ctx, l, list) {
+  const cover = ctx.labels.coverOf(l, list);
+  const more = list.filter((x) => x !== cover && x.thumb === 1);
+  const pics = [cover, more[Math.floor(more.length / 3)], more[Math.floor((more.length * 2) / 3)]].filter(Boolean);
+  const year = list.length ? new Date(list[list.length - 1].taken || list[list.length - 1].mtime || 0).getFullYear() : null;
+  return h('button.cv-album', { 'data-label': String(l.id), title: `${l.name}\n${tn('common.items', list.length)}`, onclick: () => openLabel(ctx, l) },
+    h(`span.cv-cover.n${pics.length}`, pics.length ? pics.map((it) => img(ctx, it)) : h('span.cv-cover-empty', { html: icon('album', 30) })),
+    h('span.cv-name', l.name),
+    h('span.cv-meta', [list.length ? tn('common.items', list.length) : t('labels.noItems'), year].filter(Boolean).join(' · ')));
+}
+
+/** A label (or a place): three of its photos, the name — a city with its country — and how many. */
+export function tagCard(ctx, l, n, stats) {
+  const sample = (stats.get(l.id)?.sample || []).slice(0, 3);
+  return h('button.cv-tag', { 'data-label': String(l.id), title: `${l.name}\n${tn('common.items', n)}`, onclick: () => openLabel(ctx, l) },
+    h('span.cv-tag-pics', sample.length ? sample.map((it) => img(ctx, it)) : h('span.cv-tag-empty', { html: icon(l.type === 'place' ? 'pin' : 'tag', 18) })),
+    h('span.cv-tag-text', h('span.cv-name', l.name), l.auto === 'city' && l.country ? h('span.cv-meta', l.country) : null),
+    h('span.cv-meta', formatNumber(n)));
+}
+

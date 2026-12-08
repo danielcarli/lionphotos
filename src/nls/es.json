@@ -3251,6 +3251,7 @@
   "collections.created": "«{name}» creado.",
   "collections.toCheck.one": "{count} cara por confirmar",
   "collections.toCheck.other": "{count} caras por confirmar",
+  "collections.allPhotos": "Todas las fotos",
   "content.cat.birthdayKids": "Cumpleaños infantil",
   "content.cat.birthday": "Fiesta de cumpleaños",
   "content.cat.monthsary": "Mesario del bebé",

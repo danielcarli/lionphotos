@@ -3251,6 +3251,7 @@
   "collections.created": "「{name}」を作成しました。",
   "collections.toCheck.one": "確認待ちの顔 {count} 件",
   "collections.toCheck.other": "確認待ちの顔 {count} 件",
+  "collections.allPhotos": "すべての写真",
   "content.cat.birthdayKids": "子どもの誕生日会",
   "content.cat.birthday": "誕生日パーティー",
   "content.cat.monthsary": "月誕生日",

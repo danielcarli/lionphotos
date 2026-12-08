@@ -28,7 +28,7 @@ LionPhotos apre le cartelle dove le tue foto e i tuoi video si trovano già (il 
 
 **Nessuna importazione** · **Nulla lascia il tuo computer** · **100.000 foto scorrono come 100** · **Gratuito e open source**
 
-![Versione 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
+![Versione 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
 ![Stato: versione beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licenza: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Piattaforme: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -67,7 +67,7 @@ Cerca per nome, cartella, fotocamera, autore, descrizione, album, etichetta, pro
 
 ### Selezionare un servizio in pochi minuti
 
-Contrassegna mentre sfogli: `1` ottima, `2` OK, `3` nel Limbo. *Impila foto* riunisce gli scatti che in pratica sono la stessa immagine e mostra il migliore di ogni pila; *Confronta* ne mette due o più fianco a fianco. Ciò che scarti aspetta nel Limbo, e solo il Limbo manda i file nel Cestino.
+Contrassegna mentre sfogli: `1` ottima, `2` OK, `3` nel Limbo. *Impila foto* (nella barra in alto, accanto al menu delle categorie, con *Foto simili*) riunisce gli scatti che in pratica sono la stessa immagine e mostra il migliore di ogni pila; *Confronta* ne mette due o più fianco a fianco. Ciò che scarti aspetta nel Limbo, e solo il Limbo manda i file nel Cestino.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="In evidenza" width="860"><br><sub><b>In evidenza</b>: solo le foto contrassegnate come ottime o OK, come un portfolio</sub></p>
 
@@ -75,7 +75,7 @@ Contrassegna mentre sfogli: `1` ottima, `2` OK, `3` nel Limbo. *Impila foto* riu
 
 Album, le tue etichette, persone, animali, luoghi e progetti vivono nel catalogo: una foto può stare in più di uno, e i file restano dove sono. *Suggerisci album* raggruppa le foto così come sono state scattate e le intitola in base a ciò che mostrano; i luoghi si compilano dal GPS e compaiono su un planisfero disegnato sul tuo computer.
 
-*Raccolte* riunisce album, persone e animali, etichette e luoghi in un’unica scheda: *Tutto* mostra una fila di ciascuno, con una ricerca per i tre e *Nuova raccolta* per crearne uno; i pulsanti in alto portano a un solo tipo, e la barra laterale li elenca tutti in un albero. *Strumenti* è un’unica icona: Panoramica, File ripetuti, Organizza, Cronologia del Cestino e Impostazioni sono schede in alto.
+*Foto* contiene anche le raccolte: i pulsanti in alto portano a *Tutte le foto* · *Raccolte* · *Album* · *Persone e animali* · *Etichette* · *Luoghi* e la barra laterale ha le cartelle e poi le raccolte in un unico albero. *Raccolte* riunisce album, persone e animali, etichette e luoghi: *Tutto* mostra una fila di ciascuno, con una ricerca per i tre e *Nuova raccolta* per crearne uno; i pulsanti in alto portano a un solo tipo, e la barra laterale li elenca tutti in un albero. *Strumenti* è un’unica icona: Panoramica, File ripetuti, Organizza, Cronologia del Cestino e Impostazioni sono schede in alto.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Raccolte" width="860"><br><sub><b>Raccolte</b>: album, persone e animali, etichette e luoghi in una scheda</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-foto"; npm run test:e2e
 
 ## Registro delle modifiche
 
-Vedi [CHANGELOG.md](../CHANGELOG.md) (in inglese) — versione attuale: **1.129.0**.
+Vedi [CHANGELOG.md](../CHANGELOG.md) (in inglese) — versione attuale: **2.0.1**.
 
 ## Riconoscimenti
 

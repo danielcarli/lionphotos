@@ -28,7 +28,7 @@ O LionPhotos abre as pastas onde as suas fotografias e vídeos já estão (o seu
 
 **Sem importar nada** · **Nada sai do seu computador** · **100 mil fotografias deslizam como 100** · **Gratuito e de código aberto**
 
-![Versão 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
+![Versão 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
 ![Estado: teste beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licença: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plataformas: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -67,7 +67,7 @@ Pesquise por nome, pasta, câmara, autor, descrição, álbum, etiqueta, projeto
 
 ### Selecionar uma sessão em minutos
 
-Marque enquanto percorre: `1` ótima, `2` OK, `3` para o Limbo. *Empilhar fotografias* junta as que, na prática, são a mesma imagem e mostra a melhor de cada pilha; *Comparar* põe duas ou mais lado a lado. O que descarta espera no Limbo, e só o Limbo envia ficheiros para a Reciclagem.
+Marque enquanto percorre: `1` ótima, `2` OK, `3` para o Limbo. *Empilhar fotografias* (na barra do topo, ao lado do menu de categorias, com *Fotografias parecidas*) junta as que, na prática, são a mesma imagem e mostra a melhor de cada pilha; *Comparar* põe duas ou mais lado a lado. O que descarta espera no Limbo, e só o Limbo envia ficheiros para a Reciclagem.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="Destaques" width="860"><br><sub><b>Destaques</b>: só as fotografias marcadas como ótimas ou OK, como um portefólio</sub></p>
 
@@ -75,7 +75,7 @@ Marque enquanto percorre: `1` ótima, `2` OK, `3` para o Limbo. *Empilhar fotogr
 
 Álbuns, as suas próprias etiquetas, pessoas, animais, locais e projetos ficam no catálogo: uma fotografia pode estar em vários, e os ficheiros continuam onde estão. *Sugerir álbuns* agrupa as fotografias como foram tiradas e dá-lhes nome pelo que mostram; os locais preenchem-se pelo GPS e aparecem num mapa-múndi desenhado no seu computador.
 
-*Coleções* junta álbuns, pessoas e animais, etiquetas e locais num só separador: *Tudo* mostra uma faixa de cada, com uma pesquisa para todos e *Nova coleção* para criar qualquer um; os botões no topo levam a um só tipo, e a barra lateral lista todos numa árvore. *Ferramentas* é um só ícone: Visão geral, Ficheiros repetidos, Organizar, Histórico da Reciclagem e Definições são separadores no topo.
+*Fotografias* guarda também as coleções: os botões no topo levam a *Todas as fotografias* · *Coleções* · *Álbuns* · *Pessoas e animais* · *Etiquetas* · *Locais* e a barra lateral tem as pastas e depois as coleções numa só árvore. *Coleções* junta álbuns, pessoas e animais, etiquetas e locais: *Tudo* mostra uma faixa de cada, com uma pesquisa para todos e *Nova coleção* para criar qualquer um; os botões no topo levam a um só tipo, e a barra lateral lista todos numa árvore. *Ferramentas* é um só ícone: Visão geral, Ficheiros repetidos, Organizar, Histórico da Reciclagem e Definições são separadores no topo.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Coleções" width="860"><br><sub><b>Coleções</b>: álbuns, pessoas e animais, etiquetas e locais num só separador</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-fotografias"; npm run test:e2e
 
 ## Histórico de versões
 
-Veja o [CHANGELOG.md](../CHANGELOG.md) (em inglês) — versão atual: **1.129.0**.
+Veja o [CHANGELOG.md](../CHANGELOG.md) (em inglês) — versão atual: **2.0.1**.
 
 ## Créditos
 

@@ -28,7 +28,7 @@ LionPhotos abre las carpetas donde ya están tus fotos y vídeos (tu disco, un d
 
 **Sin importar nada** · **Nada sale de tu ordenador** · **100 000 fotos se desplazan como 100** · **Gratuito y de código abierto**
 
-![Versión 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
+![Versión 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
 ![Estado: prueba beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licencia: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plataformas: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -67,7 +67,7 @@ Busca por nombre, carpeta, cámara, autor, descripción, álbum, etiqueta, proye
 
 ### Seleccionar una sesión en minutos
 
-Marca mientras recorres: `1` excelente, `2` OK, `3` al Limbo. *Apilar fotos* reúne las tomas que en la práctica son la misma imagen y muestra la mejor de cada pila; *Comparar* pone dos o más lado a lado. Lo que descartas espera en el Limbo, y solo el Limbo envía archivos a la Papelera.
+Marca mientras recorres: `1` excelente, `2` OK, `3` al Limbo. *Apilar fotos* (en la barra superior, junto al menú de categorías, con *Fotos parecidas*) reúne las tomas que en la práctica son la misma imagen y muestra la mejor de cada pila; *Comparar* pone dos o más lado a lado. Lo que descartas espera en el Limbo, y solo el Limbo envía archivos a la Papelera.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="Destacados" width="860"><br><sub><b>Destacados</b>: solo las fotos marcadas como excelentes u OK, como un portafolio</sub></p>
 
@@ -75,7 +75,7 @@ Marca mientras recorres: `1` excelente, `2` OK, `3` al Limbo. *Apilar fotos* re�
 
 Los álbumes, tus propias etiquetas, las personas, las mascotas, los lugares y los proyectos viven en el catálogo: una foto puede estar en varios, y los archivos siguen donde están. *Sugerir álbumes* agrupa las fotos tal como se hicieron y les pone nombre por lo que muestran; los lugares se rellenan con el GPS y aparecen en un mapamundi dibujado en tu ordenador.
 
-*Colecciones* reúne álbumes, personas y mascotas, etiquetas y lugares en una sola pestaña: *Todo* muestra una fila de cada uno, con una búsqueda para los tres y *Nueva colección* para crear cualquiera; los botones de arriba llevan a un solo tipo, y la barra lateral los lista todos en un árbol. *Herramientas* es un solo icono: Resumen, Archivos repetidos, Organizar, Historial de la Papelera y Configuración son pestañas arriba.
+*Fotos* también contiene las colecciones: los botones de arriba llevan a *Todas las fotos* · *Colecciones* · *Álbumes* · *Personas y mascotas* · *Etiquetas* · *Lugares* y la barra lateral tiene las carpetas y luego las colecciones en un solo árbol. *Colecciones* reúne álbumes, personas y mascotas, etiquetas y lugares: *Todo* muestra una fila de cada uno, con una búsqueda para los tres y *Nueva colección* para crear cualquiera; los botones de arriba llevan a un solo tipo, y la barra lateral los lista todos en un árbol. *Herramientas* es un solo icono: Resumen, Archivos repetidos, Organizar, Historial de la Papelera y Configuración son pestañas arriba.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Colecciones" width="860"><br><sub><b>Colecciones</b>: álbumes, personas y mascotas, etiquetas y lugares en una pestaña</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-fotos"; npm run test:e2e
 
 ## Historial de cambios
 
-Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **1.129.0**.
+Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **2.0.1**.
 
 ## Créditos
 

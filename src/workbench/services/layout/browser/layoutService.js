@@ -7,14 +7,14 @@
 import { Emitter } from '../../../../base/common/event.js';
 import { t } from '../../../../base/common/nls.js';
 
-// The activity bar is the one navigation (1.1): the library — Photos, Collections (albums, people and pets,
-// labels, places), Projects, To edit — then the Limbo, Sync and Backup and one entry for the Tools (Overview,
+// The activity bar is the one navigation (1.1): the library — Photos (with the collections: albums, people and
+// pets, labels, places), Projects, To edit — then the Limbo, Sync and Backup and one entry for the Tools (Overview,
 // Repeated files, Organize, Recycle Bin history) and Settings. The shortcuts stay the same.
 export const VIEWS = [
   { id: 'photos', icon: 'image', shortcut: 'Ctrl+1', group: 'library' },
-  // Collections (1.126.0): albums, people and pets, labels and places (1.127.0) behind one tab — an overview of all three, and
-  // each one a switch away at the top (as the tools)
-  { id: 'collections', icon: 'collections', shortcut: 'Ctrl+Shift+C', group: 'library' },
+  // Collections (1.126.0): albums, people and pets, labels and places (1.127.0) — inside the Photos tab since 2.0.0:
+  // the switch on top goes All photos · Collections · Albums · People and pets · Labels · Places
+  { id: 'collections', icon: 'collections', shortcut: 'Ctrl+Shift+C', group: 'collections' },
   { id: 'album', icon: 'album', shortcut: 'Ctrl+Shift+A', group: 'collections' },
   // people and pets: one switch ("People and pets"), the pets a switch away inside it
   { id: 'person', icon: 'users', shortcut: 'Ctrl+7', group: 'collections' },

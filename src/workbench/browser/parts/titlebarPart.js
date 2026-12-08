@@ -27,7 +27,8 @@ export class TitlebarPart {
       // the name and logo: LionPhotos's, or the person's own with "Powered by LionPhotos" (Settings › Name and logo)
       this.brandSlot = h('div.titlebar-left'),
       h('div.titlebar-center', this.center),
-      h('div.titlebar-right', this.sphere));
+      // Stack photos and Similar photos (2.0.1): beside the category menu, while Photos is shown (photosView fills it)
+      h('div.titlebar-right', h('div.titlebar-tools'), this.sphere));
     const brand = services.brand;
     const paintBrand = () => setChildren(this.brandSlot, brandMark({ name: brand?.name, logo: brand?.logo }));
     brand?.onDidChange(paintBrand);

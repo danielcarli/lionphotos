@@ -9,7 +9,7 @@
 import { h, setChildren } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
 import { formatDateTime, baseName, formatNumber } from '../../../base/common/format.js';
-import { VIEWS, TOOLS, COLLECTIONS } from '../../services/layout/browser/layoutService.js';
+import { VIEWS, TOOLS, COLLECTIONS, COLLECTION_TYPES } from '../../services/layout/browser/layoutService.js';
 import { t, tn } from '../../../base/common/nls.js';
 import { sourceIcon, sourceTag, sourceTitle } from '../folderSource.js';
 import { POWERED_BY } from '../../services/brand/browser/brandService.js';
@@ -31,6 +31,7 @@ export class EditorPart {
     this.library.onDidChangeData(() => this.render());
     this.duplicates.onDidChange(() => this.#renderTools());
     this.labels?.onDidChange(() => this.#renderCollections());
+    this.library.onDidChangeFilter(() => this.#renderCollections());
     this.library.onDidChangeState(() => { if (!this.library.hasData) this.#renderWelcome(); });
     this.brand?.onDidChange(() => { if (!this.library.hasData) this.#renderWelcome(); });
     this.render();
@@ -67,30 +68,46 @@ export class EditorPart {
       v.id === 'duplicates' && this.duplicates.groups.length ? h('span.tool-count', String(this.duplicates.groups.length)) : null)));
   }
 
-  /** All · Albums · People and pets · Labels · Places, with how many of each — shown only inside Collections. */
+  /**
+   * All photos · Collections · Albums · People and pets · Labels · Places, with how many of each — on top of Photos
+   * and of each collection's page (2.0.0: Collections is inside Photos); an album, person… opened into Photos
+   * lights its kind.
+   */
   #renderCollections() {
     const active = this.layout.activeView;
-    const on = this.library.hasData && COLLECTIONS.includes(active);
+    const labelId = this.library.filter.labelId;
+    const type = labelId ? this.labels?.get(labelId)?.type : null;
+    const on = this.library.hasData && this.labels && (COLLECTIONS.includes(active) || (active === 'photos' && (!labelId || COLLECTION_TYPES.includes(type))));
     this.collSwitch.hidden = !on;
-    if (!on || !this.labels) return;
-    const n = (type) => this.labels.ofType(type).length;
+    if (!on) return;
+    const n = (x) => this.labels.ofType(x).length;
+    const places = this.labels.placesShown().length;
     const tabs = [
-      ['collections', 'collections', t('collections.all'), n('album') + n('person') + n('pet') + n('tag') + this.labels.placesShown().length],
+      ['photos', 'image', t('collections.allPhotos'), this.library.allItems?.length ?? this.library.items.length],
+      ['collections', 'collections', t('views.collections'), n('album') + n('person') + n('pet') + n('tag') + places],
       ['album', 'album', t('views.album'), n('album')],
       ['person', 'users', t('views.person'), n('person') + n('pet')],
       ['tag', 'tag', t('views.tag'), n('tag')],
-      ['place', 'pin', t('views.place'), this.labels.placesShown().length],
+      ['place', 'pin', t('views.place'), places],
     ];
-    const cur = active === 'pet' ? 'person' : active;
+    const kind = (x) => (x === 'pet' ? 'person' : x);
+    const cur = active === 'photos' ? (type ? kind(type) : 'photos') : kind(active);
     const key = `${cur}|${tabs.map((x) => x[3]).join()}|${document.documentElement.lang}`;
     if (key === this.collKey && this.collSwitch.childElementCount) return;
     this.collKey = key;
+    const go = (id) => {
+      if (id === 'photos') {
+        if (this.library.filter.labelId) this.library.closeLabel();
+        this.library.setFilter({ folder: this.library.tree?.root?.rel ?? '' });
+      }
+      this.layout.openView(id);
+    };
     setChildren(this.collSwitch, tabs.map(([id, ic, label, count]) => {
       const v = VIEWS.find((x) => x.id === id);
       return h('button', {
         class: `coll-tab${id === cur ? ' active' : ''}`, role: 'tab', 'aria-selected': String(id === cur), 'data-view': id,
-        title: `${label} (${v.shortcut})`, onclick: () => this.layout.openView(id),
-      }, id === 'collections' ? null : h('span', { html: icon(ic, 14) }), label, h('span.cv-count', formatNumber(count)));
+        title: `${label} (${v.shortcut})`, onclick: () => go(id),
+      }, h('span', { html: icon(ic, 14) }), label, h('span.cv-count', formatNumber(count)));
     }));
   }
 

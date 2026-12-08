@@ -28,7 +28,7 @@ LionPhotos öffnet die Ordner, in denen Ihre Fotos und Videos schon liegen (Ihre
 
 **Kein Import** · **Nichts verlässt Ihren Computer** · **100.000 Fotos scrollen wie 100** · **Kostenlos und Open Source**
 
-![Version 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
+![Version 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
 ![Status: Betatest](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Lizenz: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plattformen: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -67,7 +67,7 @@ Suchen Sie nach Name, Ordner, Kamera, Autor, Beschreibung, Album, Etikett, Proje
 
 ### Ein Shooting in Minuten sichten
 
-Markieren Sie beim Durchblättern: `1` sehr gut, `2` OK, `3` in den Limbo. *Fotos stapeln* fasst Aufnahmen zusammen, die praktisch dasselbe Bild sind, und zeigt die beste jedes Stapels; *Vergleichen* stellt zwei oder mehr nebeneinander. Was Sie aussortieren, wartet im Limbo, und nur der Limbo schickt Dateien in den Papierkorb.
+Markieren Sie beim Durchblättern: `1` sehr gut, `2` OK, `3` in den Limbo. *Fotos stapeln* (in der oberen Leiste neben dem Kategorienmenü, mit *Ähnliche Fotos*) fasst Aufnahmen zusammen, die praktisch dasselbe Bild sind, und zeigt die beste jedes Stapels; *Vergleichen* stellt zwei oder mehr nebeneinander. Was Sie aussortieren, wartet im Limbo, und nur der Limbo schickt Dateien in den Papierkorb.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="Highlights" width="860"><br><sub><b>Highlights</b>: nur die als sehr gut oder OK markierten Fotos, wie ein Portfolio</sub></p>
 
@@ -75,7 +75,7 @@ Markieren Sie beim Durchblättern: `1` sehr gut, `2` OK, `3` in den Limbo. *Foto
 
 Alben, Ihre eigenen Etiketten, Personen, Haustiere, Orte und Projekte leben im Katalog: Ein Foto kann in mehreren sein, und die Dateien bleiben, wo sie sind. *Alben vorschlagen* gruppiert die Fotos so, wie sie aufgenommen wurden, und benennt sie nach dem, was sie zeigen; Orte füllen sich aus dem GPS und erscheinen auf einer Weltkarte, die auf Ihrem Computer gezeichnet wird.
 
-*Sammlungen* bündelt Alben, Personen und Haustiere, Etiketten und Orte in einem Tab: *Alle* zeigt eine Reihe von jedem, mit einer Suche für alle drei und *Neue Sammlung*, um eines anzulegen; die Schalter oben führen zu einer Art, und die Seitenleiste listet alle in einem Baum. *Werkzeuge* ist ein Symbol: Übersicht, Doppelte Dateien, Ordnen, Papierkorb-Verlauf und Einstellungen sind Tabs oben.
+*Fotos* enthält auch die Sammlungen: Die Schalter oben führen zu *Alle Fotos* · *Sammlungen* · *Alben* · *Personen und Haustiere* · *Etiketten* · *Orte* und die Seitenleiste zeigt die Ordner und danach die Sammlungen in einem Baum. *Sammlungen* bündelt Alben, Personen und Haustiere, Etiketten und Orte: *Alle* zeigt eine Reihe von jedem, mit einer Suche für alle drei und *Neue Sammlung*, um eines anzulegen; die Schalter oben führen zu einer Art, und die Seitenleiste listet alle in einem Baum. *Werkzeuge* ist ein Symbol: Übersicht, Doppelte Dateien, Ordnen, Papierkorb-Verlauf und Einstellungen sind Tabs oben.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Sammlungen" width="860"><br><sub><b>Sammlungen</b>: Alben, Personen und Haustiere, Etiketten und Orte in einem Tab</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\fotos-kopie"; npm run test:e2e
 
 ## Änderungsprotokoll
 
-Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **1.129.0**.
+Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **2.0.1**.
 
 ## Mitwirkende
 

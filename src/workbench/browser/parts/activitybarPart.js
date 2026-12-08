@@ -86,8 +86,8 @@ export class ActivitybarPart {
     // an album or a project opened from To edit belongs to To edit (Back returns there)
     if (id && this.library.labelReturn?.view === 'todo') return 'todo';
     const type = id && this.labels?.get(id)?.type;
-    // an album, a person, a pet or a label (open in Photos or in its own view) belongs to Collections
-    if (COLLECTIONS.includes(view) || COLLECTION_TYPES.includes(type)) return 'collections';
+    // the collections (an album, a person, a pet, a label, a place — open in Photos or in their own view) are in Photos
+    if (COLLECTIONS.includes(view) || COLLECTION_TYPES.includes(type)) return 'photos';
     return type && VIEWS.some((v) => v.id === type && v.group === 'library') ? type : view;
   }
 

@@ -28,7 +28,7 @@ LionPhotos ouvre les dossiers où se trouvent déjà vos photos et vidéos (votr
 
 **Aucune importation** · **Rien ne quitte votre ordinateur** · **100 000 photos défilent comme 100** · **Gratuit et open source**
 
-![Version 1.129.0](https://img.shields.io/badge/version-1.129.0-161214)
+![Version 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
 ![Statut : version bêta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licence : MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plateformes : Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -67,7 +67,7 @@ Cherchez par nom, dossier, appareil, auteur, description, album, étiquette, pro
 
 ### Trier une séance en quelques minutes
 
-Marquez en parcourant : `1` excellente, `2` OK, `3` vers les Limbes. *Empiler les photos* réunit les prises qui sont en pratique la même image et montre la meilleure de chaque pile ; *Comparer* en met deux ou plus côte à côte. Ce que vous écartez attend dans les Limbes, et seules les Limbes envoient des fichiers à la Corbeille.
+Marquez en parcourant : `1` excellente, `2` OK, `3` vers les Limbes. *Empiler les photos* (dans la barre du haut, à côté du menu des catégories, avec *Photos semblables*) réunit les prises qui sont en pratique la même image et montre la meilleure de chaque pile ; *Comparer* en met deux ou plus côte à côte. Ce que vous écartez attend dans les Limbes, et seules les Limbes envoient des fichiers à la Corbeille.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="Sélection" width="860"><br><sub><b>Sélection</b> : seulement les photos marquées excellentes ou OK, comme un portfolio</sub></p>
 
@@ -75,7 +75,7 @@ Marquez en parcourant : `1` excellente, `2` OK, `3` vers les Limbes. *Empiler le
 
 Les albums, vos propres étiquettes, les personnes, les animaux, les lieux et les projets vivent dans le catalogue : une photo peut se trouver dans plusieurs, et les fichiers restent où ils sont. *Suggérer des albums* regroupe les photos telles qu’elles ont été prises et les nomme d’après ce qu’elles montrent ; les lieux se remplissent à partir du GPS et s’affichent sur une carte du monde dessinée sur votre ordinateur.
 
-*Collections* réunit albums, personnes et animaux, étiquettes et lieux dans un seul onglet : *Tout* montre une rangée de chacun, avec une recherche pour les trois et *Nouvelle collection* pour en créer un ; les boutons en haut mènent à un seul type, et la barre latérale les liste tous dans un arbre. *Outils* est une seule icône : Vue d’ensemble, Fichiers en double, Ranger, Historique de la Corbeille et Paramètres sont des onglets en haut.
+*Photos* contient aussi les collections : les boutons en haut mènent à *Toutes les photos* · *Collections* · *Albums* · *Personnes et animaux* · *Étiquettes* · *Lieux* et la barre latérale montre les dossiers puis les collections dans un seul arbre. *Collections* réunit albums, personnes et animaux, étiquettes et lieux : *Tout* montre une rangée de chacun, avec une recherche pour les trois et *Nouvelle collection* pour en créer un ; les boutons en haut mènent à un seul type, et la barre latérale les liste tous dans un arbre. *Outils* est une seule icône : Vue d’ensemble, Fichiers en double, Ranger, Historique de la Corbeille et Paramètres sont des onglets en haut.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Collections" width="860"><br><sub><b>Collections</b>: albums, personnes et animaux, étiquettes et lieux dans un onglet</sub></p>
 
@@ -331,7 +331,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copie-photos"; npm run test:e2e
 
 ## Historique des versions
 
-Voir [CHANGELOG.md](../CHANGELOG.md) (en anglais) — version actuelle : **1.129.0**.
+Voir [CHANGELOG.md](../CHANGELOG.md) (en anglais) — version actuelle : **2.0.1**.
 
 ## Crédits
 

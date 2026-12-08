@@ -2,6 +2,24 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [2.0.1]
+
+### Changed
+- **Stack photos** and **Similar photos ▾** moved to the app's top bar, beside the category menu (shown while Photos is open; not in the Limbo). The bar over the grid keeps the path, Filters and View.
+- The strip of collections over all the photos is gone, with its Show/Hide collections button: people and pets and albums are on the Collections page.
+- Collections: the albums in two rows (as many as fit in the width, the latest first) instead of one row that scrolls; *See all* for the rest.
+- README in 10 languages; every screenshot retaken.
+
+## [2.0.0]
+
+### Changed
+- **Photos and Collections are one tab.** The Collections tab left the activity bar; Photos now holds it:
+  - the switch on top of Photos and of each collection's page: *All photos* · *Collections* · *Albums* · *People and pets* · *Labels* · *Places*, with how many of each; an album, person, pet, label or place opened into Photos lights its kind, and *All photos* goes back to the whole collection;
+  - a strip of collections over all the photos — the people and pets with most photos, then the albums with the latest ones — hidden or shown again from the switch (remembered);
+  - one tree in the side bar: a search field, the folders, then the albums, people and pets, labels and places, each a group that folds; a folder opens its photos from any of those pages.
+- `Ctrl+Shift+C` still opens Collections; Stack photos, Similar photos, Filters and View stay in the bar over the grid.
+- README in 10 languages; every screenshot retaken.
+
 ## [1.129.0]
 
 ### Added

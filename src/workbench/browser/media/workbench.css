@@ -1740,6 +1740,10 @@ button.sel-chip-x:hover { background: rgba(200, 16, 79, 0.12); color: #c8104f; }
 /* ---------- personal / professional ---------- */
 .titlebar-right { display: flex; justify-content: flex-end; align-items: center; padding-right: 10px; min-width: max-content !important; }
 .sphere-pick { -webkit-app-region: no-drag; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-input, rgba(255, 255, 255, 0.06)); color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+.titlebar-tools { display: flex; align-items: center; gap: 6px; margin-right: 8px; -webkit-app-region: no-drag; }
+.titlebar-tools:empty { display: none; }
+.titlebar-tools .tb-switch, .titlebar-tools .similar-btn { height: 26px; font-size: 12px; border-color: var(--border-strong); background: var(--bg-input, rgba(255, 255, 255, 0.06)); color: var(--text-secondary); }
+.titlebar-tools .tb-switch:hover, .titlebar-tools .similar-btn:hover { color: var(--text-primary); }
 .sphere-pick:hover { color: var(--text-primary); border-color: var(--text-muted); }
 .sphere-icon { display: inline-grid; place-items: center; }
 .sphere-select { appearance: auto; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; padding: 0 2px; cursor: pointer; outline: none; max-width: 230px; }
@@ -2030,6 +2034,8 @@ button.person-pending { border: 0; cursor: pointer; z-index: 1; }
 .cv-cover.n2 img:last-child { display: none; }
 .cv-album:hover .cv-cover img:first-child { transform: scale(1.03); }
 .cv-cover-empty { grid-column: 1 / 3; grid-row: 1 / 3; display: grid; place-items: center; color: var(--text-muted); }
+.cv-albums { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-template-rows: repeat(2, auto); grid-auto-rows: 0; column-gap: 16px; overflow: hidden; }
+.cv-albums > .cv-album { width: auto; min-height: 0; overflow: hidden; padding-bottom: 18px; }
 .cv-tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .cv-tag { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 14px 8px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elevated); text-align: left; }
 .cv-tag:hover { border-color: var(--border-strong); }

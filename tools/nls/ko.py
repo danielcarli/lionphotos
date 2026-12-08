@@ -700,5 +700,6 @@ _merge(MESSAGES, {'collections': {'search': '앨범, 인물, 반려동물, 라�
 _merge(MESSAGES, {'views': {'settings': '설정'}})
 _merge(MESSAGES, {'faces': {'modeCircles': '얼굴'}})
 _merge(MESSAGES, {'sync': {'deleted': {'title': '원본에서 삭제된 파일 {count}개가 대상에 남아 있습니다', 'message': 'LionPhotos가 원본 폴더에서 이 파일을 휴지통으로 보냈지만 “{folder}”에는 아직 있습니다({size}). 두 폴더를 같게 유지하도록 대상의 보류함에도 보낼까요? 거기서는 삭제 표시만 되며, 삭제는 보류함에서 직접 합니다.', 'where': '원래 {from} · 대상: {rel}', 'more': '외 {count}개', 'byName': '{count}개는 이름과 크기로 찾았습니다(LionPhotos가 파일 내용을 기록하기 전에 삭제됨).', 'confirm': '대상의 보류함으로 보내기', 'notNow': '나중에', 'done': '파일 {count}개를 “{folder}”의 보류함으로 보냈습니다.', 'noteAtEnd': '원본에서 삭제된 파일 {count}개가 대상에 남아 있습니다. 마지막에 대상의 보류함에도 보낼지 묻습니다.', 'noteNow': '원본에서 삭제된 파일 {count}개가 대상에 남아 있습니다.', 'review': '검토'}}})
+_merge(MESSAGES, {'collections': {'allPhotos': '모든 사진'}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}”은(는) 이미 있습니다. 여기 있어요.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '“{name}”(이)라는 이름이 이미 있습니다.'}}}})

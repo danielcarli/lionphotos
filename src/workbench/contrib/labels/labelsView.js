@@ -6,6 +6,7 @@
 // One view per kind of label — Projects and Places (People and Pets have their own, with recognition):
 // create, rename and delete them, see how many items each one has and when they were taken, as a grid of
 // cards or a list, by year, and open them in Photos.
+import { showTagCleanup, tagSuggestions } from './tagCleanup.js';
 import { pageIntro } from '../../browser/pageIntro.js';
 import { sphereScope, SPHERE_KEYS } from './sphereIcons.js';
 import { SPHERE_ICON } from '../../services/labels/browser/labelsService.js';
@@ -137,6 +138,9 @@ export class LabelsView extends ViewPane {
         h('div.view-title-row', h('h1.view-title', t(`labels.type.${type}.plural`)), sphereScope(this.library), intro.help),
         intro.body),
       h('div.lbl-create', name, h('button.btn.btn-primary', { onclick: create }, h('span', { html: icon('plus', 14) }), t(`labels.type.${type}.new`)),
+        // Tidy up labels (2.1.0): the same word twice, one inside another, the same photos, the small ones
+        (() => { const sug = tagSuggestions(this.services); const n = sug.groups.length + sug.small.length;
+          return n ? h('button.btn.btn-secondary.tc-open', { title: t('tagclean.lead'), onclick: () => showTagCleanup(this.services) }, h('span', { html: icon('sparkle', 14) }), t('tagclean.button'), h('span.tc-count', String(n))) : null; })(),
         h('span.toolbar-spacer'),
         modeToggle(mode, (m) => { setMode(type, m); this.render(); }, [], { grid: ['cloud', t('tags.modeBubbles')] })),
       !all.length

@@ -9,6 +9,7 @@
 import { h, setChildren } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
 import { formatDateTime, baseName, formatNumber } from '../../../base/common/format.js';
+import { folderLabel, noteRoots } from '../folderNames.js';
 import { VIEWS, TOOLS, COLLECTIONS, COLLECTION_TYPES } from '../../services/layout/browser/layoutService.js';
 import { t, tn } from '../../../base/common/nls.js';
 import { sourceIcon, sourceTag, sourceTitle } from '../folderSource.js';
@@ -114,7 +115,7 @@ export class EditorPart {
   async #renderWelcome() {
     const { library } = this;
     const opening = library.state === 'opening';
-    const recent = (await this.host.library.roots().catch(() => [])).filter((r) => !r.hidden);
+    const recent = noteRoots(await this.host.library.roots().catch(() => [])).filter((r) => !r.hidden);
     if (library.hasData) return;
     setChildren(this.welcome,
       h('div.welcome-inner',
@@ -130,7 +131,7 @@ export class EditorPart {
           recent.slice(0, 6).map((r) => h('div.collection-row', h('button.collection', { disabled: opening, title: [r.path, sourceTitle(r.source)].filter(Boolean).join('\n'), onclick: () => library.open(r.path) },
             // where it is: this computer, an external disk, a cloud drive, the network
             h('span.collection-icon', { html: icon(sourceIcon(r.source), 18) }),
-            h('span.collection-text', h('span.collection-name', baseName(r.path), sourceTag(r.source) ? h('span.collection-source', sourceTag(r.source)) : null), h('span.collection-path', r.path)),
+            h('span.collection-text', h('span.collection-name', folderLabel(r.path), sourceTag(r.source) ? h('span.collection-source', sourceTag(r.source)) : null), h('span.collection-path', r.path)),
             h('span.collection-meta', tn('common.items', r.count), h('br'), r.lastScanAt ? formatDateTime(r.lastScanAt) : '')),
             // off the list (its catalog stays: opened again, it comes back with everything)
             h('button.icon-button.collection-forget', { title: t('sidebar.forget'), 'aria-label': `${t('sidebar.forget')} — ${r.path}`, html: icon('close', 14),

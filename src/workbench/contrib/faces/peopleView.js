@@ -44,6 +44,14 @@ export class PeopleView extends ViewPane {
     this.type = type;
     this.svc = type === 'pet' ? services.pets : services.faces;
     this.k = type === 'pet' ? 'pets' : 'faces';          // the strings of this view
+    // the queue of faces to check (2.1.0): Enter confirms the person's suggestions and goes on, → skips, Esc stops
+    document.addEventListener('keydown', (e) => {
+      if (!this.queue || !this.visible || !this.page?.personId || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target?.closest?.('input, textarea, select, [contenteditable="true"], .cm-overlay, .ctx-menu')) return;
+      if (e.key === 'Enter') { e.preventDefault(); this.#queueConfirm(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); this.#queueNext(false); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.#queueStop(); }
+    }, true);
     this.icon = type === 'pet' ? 'paw' : 'users';
     this.status = h('div.faces-status');
     this.body = h('div.people-body');
@@ -161,9 +169,12 @@ export class PeopleView extends ViewPane {
       ].filter(Boolean));
     };
     return h('div.rec-dock', { class: `rec-dock${busy ? ' is-busy' : ''}` },
+      // the suggestions, checked a person at a time, those with most photos first
+      toCheck ? h('button.btn.btn-primary.btn-sm.rec-queue', { title: t('facequeue.title'), onclick: () => this.startQueue() },
+        h('span', { html: icon('face', 13) }), t('facequeue.button')) : null,
       h('div.rec-stats',
         stat(pending, 'photos', null, t('recognize.indexNowTitle')),
-        stat(toCheck, 'check', toCheck ? () => this.body.querySelector('.person-pending')?.click() : null, t(`${this.k}.reviewShort`)),
+        stat(toCheck, 'check', toCheck ? () => this.startQueue() : null, t('facequeue.title')),
         stat(unnamed, 'unnamed', unnamed ? () => this.body.querySelector('.faces-groups')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : null)),
       busy
         ? h('div.rec-run',
@@ -357,6 +368,65 @@ export class PeopleView extends ViewPane {
     });
   }
 
+  /**
+   * The queue of faces to check: the people (pets) with suggestions, those with most photos first, one person at
+   * a time — the suggestions in a grid, the wrong ones taken out with ×, the rest confirmed with one key (Enter),
+   * and on to the next person.
+   */
+  startQueue() {
+    const stats = this.labels.stats();
+    const people = this.svc.people();
+    const ids = this.labels.ofType(this.type).map((l) => l.id).filter((id) => people.get(id)?.suggested.length)
+      .sort((a, b) => (stats.get(b)?.count || 0) - (stats.get(a)?.count || 0) || people.get(b).suggested.length - people.get(a).suggested.length);
+    if (!ids.length) return;
+    this.queue = { ids, at: 0, confirmed: 0 };
+    this.openPerson(ids[0]);
+  }
+
+  async #queueConfirm() {
+    const q = this.queue;
+    const id = q?.ids[q.at];
+    const f = id ? this.svc.people().get(id) : null;
+    if (f?.suggested.length) { q.confirmed += f.suggested.length; await this.svc.assign(f.suggested.map((x) => x.id), { personId: id }); }
+    this.#queueNext();
+  }
+
+  /** The next person with suggestions; after the last, the queue ends with what was confirmed. */
+  #queueNext() {
+    const q = this.queue;
+    if (!q) return;
+    const people = this.svc.people();
+    do q.at++; while (q.at < q.ids.length && !people.get(q.ids[q.at])?.suggested.length);
+    if (q.at < q.ids.length) { this.openPerson(q.ids[q.at]); return; }
+    this.#queueStop();
+    this.notifications.success(tn('facequeue.done', q.confirmed), 9000);
+  }
+
+  #queueStop() {
+    this.queue = null;
+    this.page = null;
+    this.render();
+  }
+
+  /** On a person's page during the queue: where it is, Confirm all and go on (Enter), Skip (→), Stop. */
+  #queueBar(personId, suggested) {
+    const q = this.queue;
+    if (!q || q.ids[q.at] !== personId) return null;
+    const people = this.svc.people();
+    const left = q.ids.slice(q.at).reduce((n, id) => n + (people.get(id)?.suggested.length || 0), 0);
+    return h('div.face-queue', { role: 'region', 'aria-label': t('facequeue.title') },
+      h('span', { html: icon('face', 16) }),
+      h('div.face-queue-text', h('strong', t('facequeue.progress', { n: formatNumber(q.at + 1), total: formatNumber(q.ids.length) })),
+        h('span.small.muted', tn('facequeue.left', left))),
+      h('span.face-queue-track', h('span', { style: { width: `${Math.round((q.at / q.ids.length) * 100)}%` } })),
+      h('span.toolbar-spacer'),
+      h('span.small.muted.face-queue-keys', t('facequeue.keys')),
+      h('button.btn.btn-ghost.btn-sm', { onclick: () => this.#queueStop() }, t('facequeue.stop')),
+      h('button.btn.btn-secondary.btn-sm', { onclick: () => this.#queueNext() }, t('facequeue.skip')),
+      h('button.btn.btn-primary.btn-sm.face-queue-confirm', { disabled: !suggested.length, onclick: () => this.#queueConfirm() },
+        h('span', { html: icon('check', 13) }), tn('facequeue.confirmNext', suggested.length)));
+  }
+
   /** The faces of one person (suggestions to confirm, the ones confirmed): from the card, or from their photos. */
   openPerson(personId) {
     this.page = { personId };
@@ -455,7 +525,7 @@ export class PeopleView extends ViewPane {
     if (token !== this.token) return;
     const suggested = list.filter((f) => f.status === FACE.suggested);
     const confirmed = list.filter((f) => f.status === FACE.confirmed);
-    const back = () => { this.page = null; this.render(); };
+    const back = () => { this.queue = null; this.page = null; this.render(); };
     const other = (f) => async () => {
       const res = await showTextDialog({ icon: this.icon, eyebrow: t(`${this.k}.eyebrow`), title: t(`${this.k}.someoneElse`), label: t(`${this.k}.namePlaceholder`), confirmLabel: t(`${this.k}.save`) });
       if (!res) return;
@@ -473,6 +543,7 @@ export class PeopleView extends ViewPane {
     const anchor = same ? this.#anchorOf() : null, scrollTop = this.element.scrollTop;
     this.shownPerson = personId;
     setChildren(this.body,
+      this.#queueBar(personId, suggested),
       h('div.person-head',
         h('button.btn.btn-primary.label-back-btn', { onclick: back }, h('span', { html: icon('chevronLeft', 16) }), t('labels.back', { view: t(`views.${this.type}`) })),
         confirmed[0] || suggested[0] ? h('img.person-head-face', { src: this.svc.faceUrl((confirmed[0] || suggested[0]).id), alt: '' }) : null,

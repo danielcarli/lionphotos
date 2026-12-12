@@ -96,7 +96,7 @@ export function showCompare(services, items, left = 0, right = 1, opts = {}) {
       h('button.cmp-step', { type: 'button', title: t('compare.prev'), 'aria-label': t('compare.prev'), html: icon('chevronLeft', 16), onclick: () => step(i, -1) }),
       h('div.cmp-what', h('span.cmp-name-row', h('span.cmp-name', { title: it.name }, it.name), opts.tag?.(it) ? h('span.cmp-tag', opts.tag(it)) : null), h('span.cmp-meta', `${at.at(i) + 1} / ${list.length} · ${formatDate(dateOf(it))}${it.w && it.h ? ` · ${it.w} × ${it.h}` : ''}`)),
       h('span.cmp-marks', [['great', 'star', '1'], ['ok', 'okCircle', '2'], ['reject', 'binQuestion', '3']].map(([name, ic, key]) =>
-        h('button', { type: 'button', class: `vw-btn mark-btn mark-${name}${mark === name ? ' on' : ''}`, title: t(`marks.${name}Title`, { key }), 'aria-pressed': String(mark === name), onclick: () => setMark(i, name) },
+        h('button', { type: 'button', class: `vw-btn mark-btn mark-${name}${mark === name ? ' on' : ''}`, title: `${t(`marks.${name}Title`, { key })}\n${t(`marks.lr.${name}`)}`, 'aria-pressed': String(mark === name), onclick: () => setMark(i, name) },
           h('span.mark-icon', { html: icon(ic, 16) })))),
       opts.keep ? keepButton(i, it) : null,
       opts.actions ? h('button.vw-btn.cmp-more', { type: 'button', title: t('compare.more'), 'aria-label': t('compare.more'), 'aria-haspopup': 'menu', html: icon('more', 16),

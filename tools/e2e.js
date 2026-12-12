@@ -293,7 +293,7 @@ app.whenReady().then(async () => {
     fs.unlinkSync(path.join(FOLDER, 'link-to-outside'));
     const sub = await js(`(() => { const s = ${S}; const a = s.library.items.find((x) => x.folder.startsWith('Viagens') && x.ext === 'jpg'); const b = s.library.items.find((x) => x.folder.startsWith('Família') && x.ext === 'jpg'); return { a: a.path, b: b.path, aFolder: a.folder }; })()`);
     for (const f of [sub.a, sub.b]) { const tm = new Date(Date.now() + 9000); fs.utimesSync(f, tm, tm); }
-    const part = await js(`${S}.host.library.scan({ maxDepth: null, folder: ${JSON.stringify(sub.aFolder)} })`);
+    const part = await js(`${S}.host.library.scan({ folder: ${JSON.stringify(sub.aFolder)} })`);
     const stillListed = part.delta ? part.delta.removed.length === 0 : part.items.length === (await js(`${S}.library.items.length`));
     check(part.summary.changed === 1 && part.summary.removed === 0 && stillListed && part.summary.dirs === 1, 'refreshing one folder reads only it (the rest stays listed)', `changed ${part.summary.changed}, folders read ${part.summary.dirs}`);
     await js(`${S}.library.scan().then(() => true)`);
@@ -304,7 +304,7 @@ app.whenReady().then(async () => {
     const jpg = await js(`${S}.library.items.find((x) => x.name.startsWith('IMG_10') && x.ext === 'jpg' && !x.name.includes('-'))`);
     const renamed = path.join(path.dirname(jpg.path), 'renamed_' + jpg.name);
     fs.renameSync(jpg.path, renamed);
-    const res4 = await js(`${S}.host.library.scan({ maxDepth: null })`);
+    const res4 = await js(`${S}.host.library.scan({})`);
     check(res4.summary.reused === 1 && (res4.delta?.rows || res4.items || []).find((x) => x.path === renamed)?.thumb === 1, 'a file renamed outside keeps its thumbnail', `reused ${res4.summary.reused}`);
     fs.renameSync(renamed, jpg.path);
     // that scan went around the window's library service: read the collection again from the catalog
@@ -4379,12 +4379,194 @@ app.whenReady().then(async () => {
         return res; })()`);
       check(pause.state?.paused === true && pause.state.left?.length === 1 && resume.banner && /^Indexing paused in/.test(resume.title || '') && resume.buttons === 'Continue|Discard' && resume.after === null && !resume.bannerAfter,
         'redoing the indexing can be paused and continued later (the pause is kept, as after turning the computer off)', JSON.stringify({ pause, resume }));
+      // the copies kept (2.1.0): the pair analysed and synced is listed on top of the page, in step, with "Check again"
+      const pr = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        s.layout.openView('sync'); s.sync.set({}); await wait(250);
+        const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+        const before = s.sync.pairsBehind;
+        const pair = s.sync.pairs.find((p) => same(p.source, ${JSON.stringify(SRC)}) && same(p.master, s.library.root));
+        const row = document.querySelector('.view-sync .sy-pair');
+        const r = { pair: !!pair, checked: !!pair?.checkedAt, synced: !!pair?.syncedAt, missing: pair?.missing, rows: document.querySelectorAll('.view-sync .sy-pair').length,
+          text: row?.textContent || '', check: !!row?.querySelector('button') };
+        // one behind (as if photos were added to the source): the tab's badge counts it
+        s.sync.pairs.unshift({ source: '/e2e/elsewhere', master: '/e2e/backup', checkedAt: Date.now(), missing: 4, bytes: 4e6, edits: 0, deleted: 0 }); s.sync.set({}); await wait(200);
+        r.before = before; r.behind = s.sync.pairsBehind; r.badge = document.querySelector('.activity-item[data-view="sync"] .activity-badge')?.textContent || '';
+        r.behindRow = [...document.querySelectorAll('.view-sync .sy-pair')].some((e) => /4 photos still to copy/.test(e.textContent));
+        s.sync.forgetPair(s.sync.pairs[0]); await wait(100); r.after = s.sync.pairsBehind;
+        // the marks as Lightroom reads them, on the XMP card
+        r.xmp = document.querySelector('.view-sync .xmp-marks')?.textContent || '';
+        return r; })()`);
+      check(pr.pair && pr.checked && pr.synced && pr.missing === 0 && pr.rows >= 1 && /In step/.test(pr.text) && pr.check && pr.behind === pr.before + 1 && pr.badge === String(pr.behind) && pr.behindRow && pr.after === pr.before,
+        'the copies kept: each source → destination listed with how it stood (in step, or so many photos still to copy), "Check again" one click away, the tab\'s badge counting those behind', JSON.stringify(pr));
+      check(!pr.xmp || (pr.xmp.includes('Great = ★★★★★ in Lightroom') && pr.xmp.includes('Limbo = rejected in Lightroom')),
+        'the XMP card says how the marks are written for Lightroom (Great = 5 stars, OK = 3, Limbo = rejected)', pr.xmp);
       // as it was
       await js(`(async () => { const s = ${S}; const album = s.labels.ofType('album').find((l) => l.name === 'E2E sync album'); if (album) await s.labels.remove(album.id);
         await s.library.describe([${A.id}], { caption: '', adjust: null }); await s.library.setMark([${B.id}], 0); s.sync.set({ source: '' }); s.layout.openView('photos'); return true; })()`);
       fs.rmSync(path.join(root, 'Novas'), { recursive: true, force: true });
       fs.rmSync(SRC, { recursive: true, force: true });
       await js(`${S}.library.scan().then(() => true)`);
+    }
+    // ------------------------------------------------------------------ triage, faces in a queue, tidying labels (2.1.0)
+    {
+      await js(`(async () => { const s = ${S}; s.viewer.close?.(); s.layout.openView('photos'); s.library.setFilter({ folder: '', recursive: true, year: 0, day: '', labelId: 0, mark: '', query: '', category: '', kind: 'all', noAlbum: false, conflict: false }); await new Promise((r) => setTimeout(r, 300)); return true; })()`);
+      const tri = await js(`(async () => { const s = ${S}, V = window.__lionphotos.views, lib = s.library, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+        const three = lib.items.filter((x) => x.kind === 1 && !(x.mark || 0)).slice(0, 3).map((x) => x.id);
+        const r = { button: document.querySelector('.view-photos .triage-btn, .triage-btn')?.textContent || '' };
+        lib.setSelection(three);
+        V.photos.startTriage(); await wait(400);
+        const order = s.viewer.list.map((x) => x.id); three.sort((p, q) => order.indexOf(p) - order.indexOf(q));
+        const vw = document.querySelector('.viewer');
+        r.on = !!vw?.classList.contains('vw-triage-on'); r.first = s.viewer.current?.id === three[0];
+        r.bar = vw?.querySelector('.vw-triage-count')?.textContent || '';
+        r.tip = vw?.querySelector('.mark-btn.mark-great')?.title || '';
+        key('1'); await wait(500); r.second = s.viewer.current?.id === three[1]; r.bar2 = vw?.querySelector('.vw-triage-count')?.textContent || '';
+        key('2'); await wait(500); r.third = s.viewer.current?.id === three[2];
+        key(' '); await wait(500);
+        r.closed = !s.viewer.isOpen; r.toast = [...document.querySelectorAll('.toast')].map((e) => e.textContent).join('|');
+        r.marks = three.map((id) => lib.byId.get(id)?.mark || 0);
+        await lib.setMark(three, 0); lib.clearSelection();
+        return r; })()`);
+      check(tri.button === 'Triage' && tri.on && tri.first && tri.bar === '0 of 3 reviewed' && tri.second && tri.bar2 === '1 of 3 reviewed' && tri.third && tri.closed
+        && tri.marks.join() === '1,2,0' && /Triage done: 1 great, 1 OK, 0 in the Limbo\.\s*1 left without a mark\./.test(tri.toast),
+        'triage: the selection one photo at a time, a mark (1, 2) takes to the next, Space skips, at the end what was done', JSON.stringify(tri));
+      check(tri.tip.includes('Great = ★★★★★ in Lightroom'), 'the mark buttons say how Lightroom reads the mark (Great = 5 stars)', tri.tip);
+      // the queue of faces: people with suggestions, most photos first; Enter confirms all of one and goes on
+      const fq = await js(`(async () => { const s = ${S}, V = window.__lionphotos.views, L = s.labels, f = s.faces, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const big = await L.save({ type: 'person', name: 'Queue Big' }), small = await L.save({ type: 'person', name: 'Queue Small' });
+        const ids = s.library.items.filter((x) => x.kind === 1).slice(0, 3).map((x) => x.id);
+        await L.link({ ids: ids.slice(0, 2), add: [big] }); await L.link({ ids: ids.slice(2), add: [small] });
+        // suggestions as the recognition would give them (the model is not run here)
+        const sug = new Map([[big, [{ id: 9001 }, { id: 9002 }]], [small, [{ id: 9003 }]]]);
+        const people = f.people.bind(f), assign = f.assign.bind(f), got = [];
+        f.people = () => { const m = new Map(people()); for (const [id, list] of sug) m.set(id, { confirmed: [], ...(m.get(id) || {}), suggested: list }); return m; };
+        f.assign = async (faceIds, o) => { got.push([o.personId, faceIds.length]); sug.set(o.personId, []); };
+        const r = {};
+        try {
+          s.layout.openView('person'); await wait(200);
+          V.person.startQueue(); await wait(300);
+          r.bar = document.querySelector('.face-queue')?.textContent || ''; r.firstBig = /Person 1 of 2/.test(r.bar);
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(300);
+          r.bar2 = document.querySelector('.face-queue')?.textContent || '';
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(300);
+          r.ended = !document.querySelector('.face-queue'); r.got = got; r.toast = [...document.querySelectorAll('.toast')].map((e) => e.textContent).join('|');
+        } finally { f.people = people; f.assign = assign; await L.remove(big); await L.remove(small); s.layout.openView('photos'); }
+        return r; })()`);
+      check(fq.firstBig && /Person 2 of 2/.test(fq.bar2) && fq.ended && JSON.stringify(fq.got.map((g) => g[1])) === '[2,1]' && /Queue done: 3 faces confirmed\./.test(fq.toast),
+        'faces in a queue: a person at a time, most photos first, Enter confirms all the suggestions and goes on, at the end how many', JSON.stringify(fq));
+      // tidying labels: the same word twice joined into one; a label of one photo made an album; another taken off
+      const tc = await js(`(async () => { const s = ${S}, L = s.labels, lib = s.library, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const ids = lib.items.filter((x) => x.kind === 1).slice(0, 6).map((x) => x.id);
+        const a = await L.save({ type: 'tag', name: 'Praia' }), b = await L.save({ type: 'tag', name: 'praias' });
+        const one = await L.save({ type: 'tag', name: 'Solitária' }), two = await L.save({ type: 'tag', name: 'Zzz único' });
+        await L.link({ ids: ids.slice(0, 3), add: [a] }); await L.link({ ids: ids.slice(3, 5), add: [b] });
+        await L.link({ ids: [ids[5]], add: [one] }); await L.link({ ids: [ids[4]], add: [two] });
+        s.layout.openView('tag'); await wait(300);
+        const r = { open: document.querySelector('.tc-open')?.textContent || '' };
+        document.querySelector('.tc-open')?.click(); await wait(300);
+        const dlg = document.querySelector('.tag-cleanup');
+        const row = dlg && [...dlg.querySelectorAll('.tc-row[data-group]')].find((e) => e.dataset.group.split(',').map(Number).sort().join() === [a, b].sort().join());
+        r.group = !!row; r.why = row?.querySelector('.tc-why')?.textContent || '';
+        if (row) { row.querySelector('.tc-target').value = String(a); row.querySelector('.tc-join').click(); await wait(500); }
+        r.joined = !L.ofType('tag').some((l) => l.id === b) && ids.slice(0, 5).every((id) => L.of(lib.byId.get(id)).ids.has(a));
+        const rowOne = document.querySelector('.tag-cleanup .tc-row[data-small="' + one + '"]');
+        rowOne?.querySelector('.tc-album')?.click(); await wait(500);
+        const album = L.ofType('album').find((l) => l.name === 'Solitária');
+        r.album = !!album && !L.ofType('tag').some((l) => l.id === one) && L.of(lib.byId.get(ids[5])).ids.has(album.id);
+        const rowTwo = document.querySelector('.tag-cleanup .tc-row[data-small="' + two + '"]');
+        rowTwo?.querySelector('.tc-drop')?.click(); await wait(500);
+        r.dropped = !L.ofType('tag').some((l) => l.id === two) && !!lib.byId.get(ids[4]);
+        document.querySelector('.tag-cleanup')?.closest('.cm-overlay')?.remove();
+        for (const l of [...L.ofType('tag'), ...L.ofType('album')]) if (['Praia', 'praias', 'Solitária', 'Zzz único'].includes(l.name)) await L.remove(l.id);
+        s.layout.openView('photos');
+        return r; })()`);
+      check(/Tidy up labels/.test(tc.open) && tc.group && tc.why === 'The same word' && tc.joined && tc.album && tc.dropped,
+        'tidying labels: the same word twice joined into one (its photos keep it), a label of one photo made an album, another taken off (the photo stays)', JSON.stringify(tc));
+    }
+    // ------------------------------------------------------------------ stop the scan, resume from where it stopped (2.3.0)
+    {
+      const ps = await js(`(async () => { const s = ${S}, lib = s.library, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        s.layout.openView('photos'); await wait(100);
+        await lib.scan(); // settled first: the count a whole scan gives
+        const root = lib.root, all = lib.allItems.length;
+        const r = { all, menuLevels: false };
+        // no levels of subfolders any more: the whole tree is read
+        document.querySelector('.side-collection').click(); await wait(400);
+        r.menuLevels = [...document.querySelectorAll('.ctx-item .ctx-label')].some((e) => /level/i.test(e.textContent));
+        document.body.click(); document.querySelector('.ctx-menu')?.remove(); await wait(100);
+        // stopped right after it starts: the folders not read are kept
+        const p = lib.scan(); lib.cancel(); await p;
+        r.paused = lib.paused; r.bar = !!document.querySelector('.scan-paused') && !!document.querySelector('.side-resume');
+        r.barText = document.querySelector('.scan-paused')?.textContent || '';
+        r.kept = lib.allItems.length; // nothing taken off the catalog by a stopped scan
+        // opened again: it does not start over on its own, the stop is still there
+        await lib.open(root); await wait(300);
+        r.reopened = !!lib.paused && lib.state === 'idle' && !!document.querySelector('.side-resume');
+        const ids = lib.allItems.map((x) => x.id).sort().join(); r.catalog = lib.allItems.length; // what the catalog holds
+        document.querySelector('.side-collection').click(); await wait(400);
+        r.menuResume = [...document.querySelectorAll('.ctx-item .ctx-label')].some((e) => e.firstChild?.textContent === 'Resume');
+        document.body.click(); document.querySelector('.ctx-menu')?.remove(); await wait(100);
+        document.querySelector('.side-resume').click(); await wait(100);
+        for (let i = 0; i < 100 && lib.state !== 'idle'; i++) await wait(100);
+        r.after = lib.allItems.length; r.same = lib.allItems.map((x) => x.id).sort().join() === ids; r.done = !lib.paused && !document.querySelector('.scan-paused');
+        r.summary = lib.summary && { cancelled: lib.summary.cancelled, removed: lib.summary.removed, files: lib.summary.files };
+        return r; })()`);
+      check(!ps.menuLevels && ps.paused && ps.paused.left > 0 && ps.bar && /Scan stopped/.test(ps.barText) && ps.kept === ps.all && ps.reopened && ps.menuResume
+        && ps.done && ps.after === ps.catalog && ps.same && ps.summary && !ps.summary.cancelled && ps.summary.removed === 0 && ps.summary.files >= ps.catalog,
+        'the scan stopped and resumed: no subfolder levels (the whole tree), Stop keeps where it was (also after opening the folder again), Resume goes on from there and nothing is lost', JSON.stringify(ps));
+    }
+    // ------------------------------------------------------------------ a nickname for the folder (2.2.0)
+    {
+      const nn = await js(`(async () => { const s = ${S}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const item = (text) => [...document.querySelectorAll('.ctx-item')].find((e) => e.querySelector('.ctx-label')?.firstChild?.textContent === text);
+        const menu = async () => { document.querySelector('.side-collection').click(); await wait(400); };
+        s.layout.openView('photos'); await wait(200);
+        const root = s.library.root, base = root.split(/[\\\\/]/).filter(Boolean).pop();
+        const r = { before: document.querySelector('.side-collection-name')?.textContent };
+        await menu(); item('Give a nickname…')?.click(); await wait(200);
+        const input = document.querySelector('.choice-dialog input.text-input'); r.prefill = input?.value;
+        input.value = 'Agency Drive'; input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(400);
+        r.after = document.querySelector('.side-collection-name')?.textContent; r.title = document.title;
+        r.tip = document.querySelector('.side-collection')?.title || '';
+        r.kept = (await window.host.library.roots()).find((x) => x.path === root)?.nickname;
+        s.layout.openView('sync'); s.sync.set({}); await wait(300);
+        r.sync = [...document.querySelectorAll('.view-sync .sy-folder-name, .view-sync .sy-pair-names strong')].some((e) => e.textContent === 'Agency Drive');
+        s.layout.openView('photos'); await wait(200);
+        // another folder of the list: its pencil, before its path, names it without opening it (2.2.1)
+        // another folder on the list: one of the subfolders opened once on its own, then the folder again
+        if (!(await window.host.library.roots()).some((x) => x.path !== root && !x.hidden)) {
+          const sub = root + s.library.sep + s.library.allItems.find((x) => x.folder && !/[\\/]/.test(x.folder)).folder;
+          await s.library.open(sub); for (let i = 0; i < 100 && s.library.state !== 'idle'; i++) await wait(100);
+          await s.library.open(root); for (let i = 0; i < 100 && s.library.state !== 'idle'; i++) await wait(100);
+        }
+        const other = (await window.host.library.roots()).find((x) => x.path !== root && !x.hidden);
+        if (other) {
+          await menu();
+          const row = [...document.querySelectorAll('.ctx-item')].find((e) => e.querySelector('.ctx-label')?.firstChild?.textContent === other.path);
+          const pen = row?.querySelector('.ctx-action'); r.penBefore = !!pen && pen.compareDocumentPosition(row.querySelector('.ctx-label')) === Node.DOCUMENT_POSITION_FOLLOWING;
+          pen?.click(); await wait(250);
+          const inp = document.querySelector('.choice-dialog input.text-input'); r.penOpen = s.library.root === root && !!inp;
+          if (inp) { inp.value = 'Other Disk'; inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(400); }
+          r.penKept = (await window.host.library.roots()).find((x) => x.path === other.path)?.nickname;
+          await menu(); r.penShown = [...document.querySelectorAll('.ctx-item .ctx-label')].some((e) => e.firstChild?.textContent === 'Other Disk' && e.querySelector('.ctx-info')?.getAttribute('aria-label') === 'Folder address: ' + other.path);
+          // the names start on the same line, on the left (2.3.1): with a nickname or not
+          const lefts = [...document.querySelectorAll('.ctx-item.has-action .ctx-label')].map((e) => Math.round(e.getBoundingClientRect().left));
+          r.aligned = lefts.length > 0 && new Set(lefts).size === 1;
+          const tip = [...document.querySelectorAll('.ctx-item .ctx-label')].find((e) => e.firstChild?.textContent === 'Other Disk')?.querySelector('.ctx-info-tip');
+          r.tip = tip?.textContent || '';
+          document.body.click(); await wait(100);
+          await window.host.library.nameRoot(other.path, '');
+        } else r.noOther = true;
+        await menu(); r.head = document.querySelector('.ctx-item.ctx-static .ctx-info')?.getAttribute('aria-label') === 'Folder address: ' + root && !document.querySelector('.ctx-item.ctx-static').disabled; r.change = !!item('Change the nickname…');
+        item('Take off the nickname')?.click(); await wait(400);
+        r.off = document.querySelector('.side-collection-name')?.textContent; r.base = base;
+        r.gone = (await window.host.library.roots()).find((x) => x.path === root)?.nickname ?? null;
+        document.querySelectorAll('.toast').forEach((e) => e.remove());
+        return r; })()`);
+      check(nn.prefill === nn.base && nn.before === nn.base && nn.after === 'Agency Drive' && /^Agency Drive — /.test(nn.title) && nn.tip.includes(nn.base) && nn.kept === 'Agency Drive'
+        && nn.sync && nn.head && nn.change && nn.off === nn.base && nn.gone === null && nn.penBefore && nn.penOpen && !nn.noOther && nn.penKept === 'Other Disk' && nn.penShown && nn.aligned && /Folder address/.test(nn.tip),
+        'a nickname for the folder: given from its menu (or from the pencil before another folder of the list, without opening it), shown in the side bar, the window title and Sync (the path in the tooltip and under it in the menu), kept in the catalog, taken off again', JSON.stringify(nn));
     }
   } catch (err) {
     console.error(err);

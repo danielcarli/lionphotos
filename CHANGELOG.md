@@ -2,6 +2,57 @@
 
 All notable changes to LionPhotos are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## [2.3.1]
+
+### Changed
+- The folders in the folder's menu are left-aligned again (the nickname pencil pushed them to the right).
+- A folder with a nickname shows only the nickname; the "i" with a folder beside it says where it is — on hover, on keyboard focus, and to screen readers ("Folder address: …"). The same for the folder open, at the top of the menu.
+- e2e opens a second folder so the list of folders is checked: the pencil, the "i" and the alignment.
+
+## [2.3.0]
+
+### Added
+- **Stop and Resume the scan**: *Stop* (`Esc`) leaves what was read in place and keeps where the scan was — the folders not read yet. The side bar then shows *Scan stopped*, how many files were read and how many folders are left, with *Resume*, which goes on from there; *Resume* is also in the folder's menu. Kept in the catalog: opened again (even after closing the app), the folder waits for *Resume* instead of starting over. *Refresh* (`F5`) still reads everything again.
+
+### Removed
+- *Subfolder levels* in the folder's menu: the whole tree of the folder is always read.
+
+### Changed
+- Strings in 10 languages; README in 10 languages; e2e stops a scan, opens the folder again, resumes and checks nothing was lost.
+
+## [2.2.1]
+
+### Added
+- A pencil before each folder in *Other folders opened before* gives it a nickname (or changes it) without opening it; the list shows the nickname with the path under it.
+
+## [2.2.0]
+
+### Added
+- **A nickname for each folder**: *Give a nickname…* in the folder's menu (the name at the top of the side bar) names it as you like — "Agency Drive" instead of *Photos*. The nickname is shown wherever the folder is named: the top of the side bar and its tree, the list of folders opened before (with the path under it), the welcome page, the window title and the search field, Sync and Backup (the folders, the copies kept and the report's charts). The path stays in the tooltip.
+  - *Change the nickname…* and *Take off the nickname* in the same menu, each with *Undo* on the notice.
+  - Kept in the catalog on this computer; nothing in the folder changes.
+
+### Changed
+- Strings in 10 languages; README in 10 languages; e2e gives a nickname, follows it to the side bar, the title and Sync, and takes it off.
+
+## [2.1.0]
+
+### Added
+- **Triage** (`T`, or the *Triage* button over the photos): the selection, or the photos shown, one at a time and large. A mark (`1` great, `2` OK, `3` Limbo) takes to the next photo, `Space` skips, `←` goes back, `Esc` stops.
+  - The bar on top counts how many are reviewed, with a progress line; *Skip the marked* (on by default, remembered) passes over photos that already have a mark, then comes back to those left before.
+  - At the end, a notice says how many went great, OK and to the Limbo, and how many are left, with *Open the Limbo* when something went there. If every photo already has a mark, *Review them all again* is offered.
+- **Copies kept**, on top of Sync and Backup: each source → destination analysed or synced here, with how it stood the last time (in step, so many photos still to copy, edits to bring, deletions in the source) and when it was checked. *Check again* chooses both folders and analyses them in one click; × forgets the pair. The Sync tab's badge counts the copies not in step.
+- **Check in batches**, on People and Pets: the people with suggested faces, those with most photos first, one at a time. `Enter` confirms all the suggestions of that person and goes to the next, `→` skips, `Esc` stops; × on a face still takes a wrong one out first. At the end, how many faces were confirmed.
+- **Tidy up labels**, on the Labels page (shown only when there is something to tidy):
+  - labels that are the same word twice (case, accents and plural aside), one inside another, or on exactly the same photos are joined into the one you choose, with *Undo* on the notice;
+  - a label on one or two photos can be joined to another, made an album of the same name, or taken off (the photos stay).
+- **The marks as Lightroom reads them**, shown where the marks are given: the mark buttons' tooltips (Photos, the viewer, Compare, Claude) and the XMP card say *Great = ★★★★★*, *OK = ★★★*, *Limbo = rejected*.
+
+### Changed
+- Writing to the files and keeping the `.xmp` in step no longer rewrite stars given elsewhere that already mean the mark: a photo with 4 stars from Lightroom, read as Great, keeps its 4 stars.
+- Two labels can now be joined like two albums (the catalog only; undone from the notice).
+- Strings in 10 languages; README in 10 languages (triage key `T` in the shortcuts); every screenshot retaken; e2e checks triage, the copies kept, the faces queue, tidying labels and the Lightroom hints.
+
 ## [2.0.1]
 
 ### Changed

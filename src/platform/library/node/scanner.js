@@ -22,8 +22,10 @@ const inside = (base, p) => p === base || p.startsWith(base.endsWith(path.sep) ?
  * @param {{ maxDepth:number|null, startRel?:string, onBatch:(records:object[])=>void, onProgress:(p:object)=>void, isCancelled:()=>boolean }} opts
  *   maxDepth: subfolder levels to read below the opened folder (0 = only the folder itself, null = no limit)
  *   startRel: read only this subfolder of the opened folder (and its subfolders); '' = the whole opened folder
+ *   resume: the folders a stopped scan had not read yet ({rel, depth}): the scan goes on from them
+ * When stopped, `pending` lists the folders not read yet, so the scan can be resumed from where it stopped.
  */
-async function scanMedia(root, { maxDepth = null, startRel = '', extraExts = null, onBatch, onProgress = () => {}, isCancelled = () => false }) {
+async function scanMedia(root, { maxDepth = null, startRel = '', resume = null, extraExts = null, onBatch, onProgress = () => {}, isCancelled = () => false }) {
   const started = Date.now();
   const stats = { files: 0, bytes: 0, dirs: 0, skippedDirs: 0, errors: 0, cancelled: false };
   let batch = [];
@@ -36,7 +38,9 @@ async function scanMedia(root, { maxDepth = null, startRel = '', extraExts = nul
   const startDepth = startRel ? startRel.split(/[\\/]/).filter(Boolean).length : 0;
 
   // breadth-first, so the first folders appear quickly; a few stats run in parallel
-  const queue = [{ dir: start, rel: startRel || '', depth: startDepth }];
+  const queue = Array.isArray(resume) && resume.length
+    ? resume.map((q) => ({ dir: q.rel ? path.join(root, q.rel) : root, rel: q.rel || '', depth: q.depth | 0 }))
+    : [{ dir: start, rel: startRel || '', depth: startDepth }];
   while (queue.length) {
     if (isCancelled()) { stats.cancelled = true; break; }
     const { dir, rel, depth } = queue.shift();
@@ -92,7 +96,8 @@ async function scanMedia(root, { maxDepth = null, startRel = '', extraExts = nul
   }
   flush();
   onProgress({ files: stats.files, bytes: stats.bytes, dirs: stats.dirs, current: '' });
-  return { ...stats, durationMs: Date.now() - started };
+  const pending = stats.cancelled ? queue.map((q) => ({ rel: q.rel, depth: q.depth })) : [];
+  return { ...stats, pending, durationMs: Date.now() - started };
 }
 
 module.exports = { scanMedia };

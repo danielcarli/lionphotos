@@ -129,7 +129,11 @@ export class Viewer {
       window.addEventListener('resize', this.onResize);
       document.body.append(this.el);
     }
-    this.playing = !!opts.slideshow;
+    // Triage (2.1.0): 1 · 2 · 3 mark and go on to the next — the ones already marked skipped, if so chosen
+    this.triage = opts.triage ? { skip: opts.triage.skip !== false } : null;
+    this.el.classList.toggle('vw-triage-on', !!this.triage);
+    if (this.triage) this.infoOpen = false;
+    this.playing = !this.triage && !!opts.slideshow;
     this.el.classList.toggle('vw-playing', this.playing);
     this.#show();
     if (this.playing) this.#wake();
@@ -159,6 +163,7 @@ export class Viewer {
     this.prepared = null;
     this.el.remove();
     this.el = null;
+    this.triage = null;
     const back = this.onClose;
     this.onClose = null;
     back?.();
@@ -413,6 +418,7 @@ export class Viewer {
     if (await this.#limboInStack(it)) return;
     const done = await applyMark(this.library, [it.id], 'reject');
     if (done === null || !this.el) return;
+    if (this.triage) { this.#triageNext(); return; }
     if (this.index < this.list.length - 1) this.move(1);
     else this.#renderBar(this.current);
   }
@@ -456,8 +462,58 @@ export class Viewer {
     const it = this.current;
     if (!it) return;
     if (name === 'reject' && (it.mark || 0) !== 3 && await this.#limboInStack(it)) return;
-    await applyMark(this.library, [it.id], name);
+    const done = await applyMark(this.library, [it.id], name);
+    if (!this.el) return;
+    // in a triage a mark given takes to the next photo (0, the mark taken off, stays)
+    if (this.triage && name && done !== null) { this.#triageNext(); return; }
     if (this.current?.id === it.id) this.#renderBar(this.current);
+  }
+
+  // ------------------------------------------------------------------ triage
+  /** How many of the triage's photos have a mark (great, OK or the Limbo). */
+  #triageDone() {
+    const byId = this.library.byId;
+    return this.list.reduce((n, it) => n + ((byId.get(it.id)?.mark ?? it.mark ?? 0) ? 1 : 0), 0);
+  }
+
+  /** The next photo of the triage (with "skip the marked", the next one without a mark); at the end, the summary. */
+  #triageNext(skipOnly = false) {
+    const byId = this.library.byId;
+    const markOf = (it) => byId.get(it.id)?.mark ?? it.mark ?? 0;
+    for (let i = this.index + 1; i < this.list.length; i++) {
+      if (skipOnly || !this.triage.skip || !markOf(this.list[i])) { this.move(i - this.index); return; }
+    }
+    // nothing after this one: those left without a mark before it, if any, else the end
+    const before = this.triage.skip ? this.list.findIndex((it) => !markOf(it)) : -1;
+    if (before >= 0 && before !== this.index) { this.move(before - this.index); return; }
+    this.#triageEnd();
+  }
+
+  #triageEnd() {
+    const byId = this.library.byId;
+    const n = { 1: 0, 2: 0, 3: 0 };
+    for (const it of this.list) { const m = byId.get(it.id)?.mark ?? it.mark ?? 0; if (n[m] !== undefined) n[m]++; }
+    const left = this.list.length - n[1] - n[2] - n[3];
+    const services = this.services;
+    this.close();
+    const text = t('triage.end', { great: formatNumber(n[1]), ok: formatNumber(n[2]), limbo: formatNumber(n[3]) }) + (left ? ' ' + tn('triage.left', left) : '');
+    this.notifications.success(text, 12000, n[3] ? { label: t('triage.openLimbo'), run: () => { if (services.library.filter.labelId) services.library.closeLabel(); services.layout.openView('limbo'); } } : undefined);
+  }
+
+  /** The triage's bar: how many reviewed of how many, a progress line, "Skip the marked" and the keys. */
+  #triageBar() {
+    const done = this.#triageDone();
+    const total = this.list.length;
+    const skip = h('input', { type: 'checkbox', checked: this.triage.skip, onchange: (e) => {
+      this.triage.skip = e.target.checked;
+      try { localStorage.setItem('lionphotos.triageSkip', e.target.checked ? '1' : '0'); } catch { /* storage unavailable */ }
+    } });
+    return h('div.vw-triage', { title: t('triage.keys') },
+      h('span.vw-triage-label', h('span', { html: icon('cull', 15) }), t('triage.label')),
+      h('span.vw-triage-count', t('triage.progress', { done: formatNumber(done), total: formatNumber(total) })),
+      h('span.vw-triage-track', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(done) },
+        h('span.vw-triage-fill', { style: { width: `${total ? Math.round((done / total) * 100) : 0}%` } })),
+      h('label.vw-triage-skip', skip, h('span', t('triage.skip'))));
   }
 
   #renderBar(it) {
@@ -477,10 +533,10 @@ export class Viewer {
         h('div.vw-sub', h('span.vw-meta', `${formatNumber(this.index + 1)} / ${formatNumber(this.list.length)} · ${formatDateTime(dateOf(it))} · ${formatBytes(it.size)}${it.w && it.h ? ` · ${it.w} × ${it.h}` : ''}`),
           this.#chips())),
       h('div.vw-actions',
-        this.#slideControls(),
+        this.triage ? this.#triageBar() : this.#slideControls(),
         h('span.vw-marks', { role: 'group', 'aria-label': t('marks.label') }, [['great', 'star', '1'], ['ok', 'okCircle', '2'], ['reject', 'binQuestion', '3']].map(([name, ic, key]) => {
           const on = MARK_NAMES[it.mark || 0] === name;
-          return h('button', { class: `vw-btn mark-btn is-big mark-${name}${on ? ' on' : ''}`, title: t(`marks.${name}Title`, { key: name === 'reject' ? `${key} · Delete` : key }), 'aria-pressed': String(on), onclick: () => this.#mark(name) },
+          return h('button', { class: `vw-btn mark-btn is-big mark-${name}${on ? ' on' : ''}`, title: `${t(`marks.${name}Title`, { key: name === 'reject' ? `${key} · Delete` : key })}\n${t(`marks.lr.${name}`)}`, 'aria-pressed': String(on), onclick: () => this.#mark(name) },
             h('span.mark-icon', { html: icon(ic, 18) }), h('span.mark-name', t(name === 'reject' ? 'marks.rejectBadge' : `marks.${name}`)), h('kbd.mark-key', { 'aria-hidden': 'true' }, key));
         })),
         it.kind === KIND.video
@@ -1220,6 +1276,9 @@ export class Viewer {
     else if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); this.openCrop(); }
     else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); this.toggleSlideshow(); }
     else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); this.#fullscreen(); }
+    // in a triage, space goes on without a mark (P, the slideshow, is not offered there)
+    else if (e.key === ' ' && this.triage && !video) { e.preventDefault(); this.#triageNext(true); }
+    else if ((e.key === 'p' || e.key === 'P') && this.triage) { e.preventDefault(); }
     else if (e.key === ' ' && this.playing) { e.preventDefault(); this.toggleSlideshow(false); }
     else if (e.key === ' ' && video) { e.preventDefault(); video.paused ? video.play() : video.pause(); }
     else if ((e.key === '+' || e.key === '=') && !e.altKey) { e.preventDefault(); this.#zoomBy(ZOOM_STEP); }

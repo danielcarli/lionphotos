@@ -28,7 +28,7 @@ LionPhotos apre le cartelle dove le tue foto e i tuoi video si trovano già (il 
 
 **Nessuna importazione** · **Nulla lascia il tuo computer** · **100.000 foto scorrono come 100** · **Gratuito e open source**
 
-![Versione 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
+![Versione 2.3.1](https://img.shields.io/badge/version-2.3.1-161214)
 ![Stato: versione beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licenza: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Piattaforme: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -53,7 +53,7 @@ Le raccolte crescono più in fretta di quanto si riesca a ordinarle. Questi sono
 
 ### Aprire le tue cartelle così come sono
 
-Nessuna importazione e nessuna copia: LionPhotos legge le cartelle così come sono, crea ogni miniatura una volta e la rifà solo quando il file cambia. 100.000 elementi scorrono come 100. Ciò che fai con le foto (album, persone, contrassegni, descrizioni, regolazioni, ritagli) è conservato anche in una cartella nascosta dentro la raccolta, così lo stesso disco esterno si apre con tutto su un altro computer.
+Nessuna importazione e nessuna copia: LionPhotos legge le cartelle così come sono, crea ogni miniatura una volta e la rifà solo quando il file cambia. 100.000 elementi scorrono come 100. Ciò che fai con le foto (album, persone, contrassegni, descrizioni, regolazioni, ritagli) è conservato anche in una cartella nascosta dentro la raccolta, così lo stesso disco esterno si apre con tutto su un altro computer. Ogni cartella può avere un soprannome (*Dai un soprannome…*, nel suo menu in cima alla barra laterale), mostrato ovunque al posto della fine del percorso — utile quando più dischi hanno una cartella chiamata *Foto*. Viene letto tutto l’albero della cartella; *Ferma* (`Esc`) tiene ciò che è già stato letto, e *Riprendi* continua dalle cartelle mancanti — anche dopo aver chiuso l’app.
 
 <p align="center"><img src="screenshots/photos-timeline.webp" alt="Foto" width="860"><br><sub><b>Foto</b>: una griglia per mese, con gli anni a portata di mano sul lato</sub></p>
 
@@ -67,7 +67,7 @@ Cerca per nome, cartella, fotocamera, autore, descrizione, album, etichetta, pro
 
 ### Selezionare un servizio in pochi minuti
 
-Contrassegna mentre sfogli: `1` ottima, `2` OK, `3` nel Limbo. *Impila foto* (nella barra in alto, accanto al menu delle categorie, con *Foto simili*) riunisce gli scatti che in pratica sono la stessa immagine e mostra il migliore di ogni pila; *Confronta* ne mette due o più fianco a fianco. Ciò che scarti aspetta nel Limbo, e solo il Limbo manda i file nel Cestino.
+Contrassegna mentre sfogli: `1` ottima, `2` OK, `3` nel Limbo. *Impila foto* (nella barra in alto, accanto al menu delle categorie, con *Foto simili*) riunisce gli scatti che in pratica sono la stessa immagine e mostra il migliore di ogni pila; *Confronta* ne mette due o più fianco a fianco. Ciò che scarti aspetta nel Limbo, e solo il Limbo manda i file nel Cestino. La **Selezione** (`T`, o il pulsante sopra le foto) mostra la selezione, o le foto visibili, una alla volta e in grande: un contrassegno porta alla successiva, `Spazio` salta, quelle già contrassegnate vengono saltate, e alla fine si vede cosa è andato dove. I contrassegni sono ciò che legge Lightroom: ottima = ★★★★★, OK = ★★★, Limbo = rifiutata, come dicono i pulsanti; le stelle date in Lightroom che significano già lo stesso contrassegno restano come sono.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="In evidenza" width="860"><br><sub><b>In evidenza</b>: solo le foto contrassegnate come ottime o OK, come un portfolio</sub></p>
 
@@ -75,7 +75,7 @@ Contrassegna mentre sfogli: `1` ottima, `2` OK, `3` nel Limbo. *Impila foto* (ne
 
 Album, le tue etichette, persone, animali, luoghi e progetti vivono nel catalogo: una foto può stare in più di uno, e i file restano dove sono. *Suggerisci album* raggruppa le foto così come sono state scattate e le intitola in base a ciò che mostrano; i luoghi si compilano dal GPS e compaiono su un planisfero disegnato sul tuo computer.
 
-*Foto* contiene anche le raccolte: i pulsanti in alto portano a *Tutte le foto* · *Raccolte* · *Album* · *Persone e animali* · *Etichette* · *Luoghi* e la barra laterale ha le cartelle e poi le raccolte in un unico albero. *Raccolte* riunisce album, persone e animali, etichette e luoghi: *Tutto* mostra una fila di ciascuno, con una ricerca per i tre e *Nuova raccolta* per crearne uno; i pulsanti in alto portano a un solo tipo, e la barra laterale li elenca tutti in un albero. *Strumenti* è un’unica icona: Panoramica, File ripetuti, Organizza, Cronologia del Cestino e Impostazioni sono schede in alto.
+*Foto* contiene anche le raccolte: i pulsanti in alto portano a *Tutte le foto* · *Raccolte* · *Album* · *Persone e animali* · *Etichette* · *Luoghi* e la barra laterale ha le cartelle e poi le raccolte in un unico albero. *Raccolte* riunisce album, persone e animali, etichette e luoghi: *Tutto* mostra una fila di ciascuno, con una ricerca per i tre e *Nuova raccolta* per crearne uno; i pulsanti in alto portano a un solo tipo, e la barra laterale li elenca tutti in un albero. *Strumenti* è un’unica icona: Panoramica, File ripetuti, Organizza, Cronologia del Cestino e Impostazioni sono schede in alto. *Riordina etichette* trova etichette che sono la stessa parola due volte, una dentro l’altra o sulle stesse foto, e le unisce; un’etichetta su una o due foto può essere unita a un’altra, diventare un album o essere tolta. *Controlla in blocco*, in Persone, passa i volti suggeriti una persona alla volta, a partire da quelle con più foto: `Invio` li conferma tutti e va avanti.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Raccolte" width="860"><br><sub><b>Raccolte</b>: album, persone e animali, etichette e luoghi in una scheda</sub></p>
 
@@ -111,7 +111,7 @@ I file doppi sono trovati dal loro contenuto, e le copie in più vanno nel Limbo
 
 ### Tieni una copia aggiornata, su un altro disco
 
-*Sinc. e backup*, scheda propria subito dopo il Limbo, confronta due cartelle in base al contenuto: le foto che mancano alla destinazione vengono copiate nelle stesse sottocartelle, ogni copia verificata, niente sostituito né cancellato. Album, persone, segni e descrizioni vanno con loro, una simulazione mostra tutto prima e un resoconto conserva ciò che ha fatto ogni sincronizzazione. I file che LionPhotos ha eliminato nell’origine e che la destinazione ha ancora vengono trovati in base al contenuto, e alla fine ti viene chiesto se mandarli anche nel Limbo della destinazione.
+*Sinc. e backup*, scheda propria subito dopo il Limbo, confronta due cartelle in base al contenuto: le foto che mancano alla destinazione vengono copiate nelle stesse sottocartelle, ogni copia verificata, niente sostituito né cancellato. Album, persone, segni e descrizioni vanno con loro, una simulazione mostra tutto prima e un resoconto conserva ciò che ha fatto ogni sincronizzazione. I file che LionPhotos ha eliminato nell’origine e che la destinazione ha ancora vengono trovati in base al contenuto, e alla fine ti viene chiesto se mandarli anche nel Limbo della destinazione. Ogni coppia di cartelle sincronizzata resta in cima alla pagina con com’era l’ultima volta — in pari, o con tante foto da copiare — e *Controlla di nuovo* rifà l’analisi con un clic; la scheda mostra quante copie sono indietro.
 
 <p align="center"><img src="screenshots/sync.webp" alt="Sincronizzazione e backup" width="49%"> <img src="screenshots/sync-report.webp" alt="Resoconto della sincronizzazione" width="49%"><br><sub><b>Sincronizzazione e backup</b>: l’analisi, da una scheda SD alla raccolta · <b>Resoconto della sincronizzazione</b>: ciò che è arrivato, in cerchi, mesi e anni</sub></p>
 
@@ -227,6 +227,7 @@ Le stesse regole di LionOrganizer:
 | `Alt+←` · `Alt+Home` | Torna da un album, progetto o persona · l'intera raccolta, senza filtri |
 | `Ctrl+B` · `\` | Mostra/nascondi la barra laterale · modalità concentrazione (solo le foto) |
 | `1` `2` `3` · `0` | Segna la selezione come ottima · OK · da eliminare · togli il segno |
+| `T` | Selezione: la selezione (o le foto visibili) una alla volta, un contrassegno e alla successiva |
 | `Ctrl+A` · `Invio` · `H` · `Canc` · `F2` · `Esc` | Seleziona tutto · apri · pannello informazioni · Cestino · rinomina · annulla la selezione |
 | `O` · `E` · `D` · `I` | Pannello laterale su Organizzazione · Regola · Descrivi · Info (lo stesso tasto di nuovo lo ripiega) |
 | `Ctrl+G` · `Ctrl+Shift+G` | Impila · disimpila la selezione |
@@ -331,7 +332,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-foto"; npm run test:e2e
 
 ## Registro delle modifiche
 
-Vedi [CHANGELOG.md](../CHANGELOG.md) (in inglese) — versione attuale: **2.0.1**.
+Vedi [CHANGELOG.md](../CHANGELOG.md) (in inglese) — versione attuale: **2.3.1**.
 
 ## Riconoscimenti
 

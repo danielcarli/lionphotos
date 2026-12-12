@@ -28,7 +28,7 @@ O LionPhotos abre as pastas onde as suas fotografias e vídeos já estão (o seu
 
 **Sem importar nada** · **Nada sai do seu computador** · **100 mil fotografias deslizam como 100** · **Gratuito e de código aberto**
 
-![Versão 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
+![Versão 2.3.1](https://img.shields.io/badge/version-2.3.1-161214)
 ![Estado: teste beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licença: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plataformas: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -53,7 +53,7 @@ As coleções crescem mais depressa do que alguém consegue organizar. Estas sã
 
 ### Abrir as suas pastas tal como estão
 
-Sem importar e sem copiar: o LionPhotos lê as pastas tal como estão, faz cada miniatura uma vez e só a refaz quando o ficheiro muda. 100 mil itens deslizam como 100. O que faz com as fotografias (álbuns, pessoas, marcações, descrições, ajustes, recortes) também fica numa pasta oculta dentro da coleção, por isso o mesmo disco externo abre com tudo noutro computador.
+Sem importar e sem copiar: o LionPhotos lê as pastas tal como estão, faz cada miniatura uma vez e só a refaz quando o ficheiro muda. 100 mil itens deslizam como 100. O que faz com as fotografias (álbuns, pessoas, marcações, descrições, ajustes, recortes) também fica numa pasta oculta dentro da coleção, por isso o mesmo disco externo abre com tudo noutro computador. Cada pasta pode ter uma alcunha (*Dar uma alcunha…*, no menu dela no topo da barra lateral), mostrada onde ela aparece em vez do fim do caminho — útil quando vários discos têm uma pasta chamada *Fotografias*. A árvore inteira da pasta é lida; *Parar* (`Esc`) deixa o que já foi lido, e *Retomar* continua pelas pastas que faltam — também depois de fechar o programa.
 
 <p align="center"><img src="screenshots/photos-timeline.webp" alt="Fotografias" width="860"><br><sub><b>Fotos</b>: grelha por mês, com os anos à mão na lateral</sub></p>
 
@@ -67,7 +67,7 @@ Pesquise por nome, pasta, câmara, autor, descrição, álbum, etiqueta, projeto
 
 ### Selecionar uma sessão em minutos
 
-Marque enquanto percorre: `1` ótima, `2` OK, `3` para o Limbo. *Empilhar fotografias* (na barra do topo, ao lado do menu de categorias, com *Fotografias parecidas*) junta as que, na prática, são a mesma imagem e mostra a melhor de cada pilha; *Comparar* põe duas ou mais lado a lado. O que descarta espera no Limbo, e só o Limbo envia ficheiros para a Reciclagem.
+Marque enquanto percorre: `1` ótima, `2` OK, `3` para o Limbo. *Empilhar fotografias* (na barra do topo, ao lado do menu de categorias, com *Fotografias parecidas*) junta as que, na prática, são a mesma imagem e mostra a melhor de cada pilha; *Comparar* põe duas ou mais lado a lado. O que descarta espera no Limbo, e só o Limbo envia ficheiros para a Reciclagem. A **Triagem** (`T`, ou o botão acima das fotografias) mostra a seleção, ou as fotografias à vista, uma de cada vez e em tamanho grande: uma marcação leva à seguinte, `Espaço` salta, as já marcadas são saltadas, e no fim vê-se o que foi para onde. As marcações são o que o Lightroom lê: ótima = ★★★★★, OK = ★★★, Limbo = rejeitada, como dizem os botões de marcação; estrelas dadas no Lightroom que já significam a mesma marcação ficam como estão.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="Destaques" width="860"><br><sub><b>Destaques</b>: só as fotografias marcadas como ótimas ou OK, como um portefólio</sub></p>
 
@@ -75,7 +75,7 @@ Marque enquanto percorre: `1` ótima, `2` OK, `3` para o Limbo. *Empilhar fotogr
 
 Álbuns, as suas próprias etiquetas, pessoas, animais, locais e projetos ficam no catálogo: uma fotografia pode estar em vários, e os ficheiros continuam onde estão. *Sugerir álbuns* agrupa as fotografias como foram tiradas e dá-lhes nome pelo que mostram; os locais preenchem-se pelo GPS e aparecem num mapa-múndi desenhado no seu computador.
 
-*Fotografias* guarda também as coleções: os botões no topo levam a *Todas as fotografias* · *Coleções* · *Álbuns* · *Pessoas e animais* · *Etiquetas* · *Locais* e a barra lateral tem as pastas e depois as coleções numa só árvore. *Coleções* junta álbuns, pessoas e animais, etiquetas e locais: *Tudo* mostra uma faixa de cada, com uma pesquisa para todos e *Nova coleção* para criar qualquer um; os botões no topo levam a um só tipo, e a barra lateral lista todos numa árvore. *Ferramentas* é um só ícone: Visão geral, Ficheiros repetidos, Organizar, Histórico da Reciclagem e Definições são separadores no topo.
+*Fotografias* guarda também as coleções: os botões no topo levam a *Todas as fotografias* · *Coleções* · *Álbuns* · *Pessoas e animais* · *Etiquetas* · *Locais* e a barra lateral tem as pastas e depois as coleções numa só árvore. *Coleções* junta álbuns, pessoas e animais, etiquetas e locais: *Tudo* mostra uma faixa de cada, com uma pesquisa para todos e *Nova coleção* para criar qualquer um; os botões no topo levam a um só tipo, e a barra lateral lista todos numa árvore. *Ferramentas* é um só ícone: Visão geral, Ficheiros repetidos, Organizar, Histórico da Reciclagem e Definições são separadores no topo. *Arrumar etiquetas* encontra etiquetas que são a mesma palavra duas vezes, uma dentro de outra ou nas mesmas fotografias, e junta-as; uma etiqueta de uma ou duas fotografias pode ser juntada a outra, passar a álbum ou ser tirada. *Confirmar em lote*, em Pessoas, percorre os rostos sugeridos uma pessoa de cada vez, a começar pelas que têm mais fotografias: `Enter` confirma todos e segue.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Coleções" width="860"><br><sub><b>Coleções</b>: álbuns, pessoas e animais, etiquetas e locais num só separador</sub></p>
 
@@ -111,7 +111,7 @@ Os ficheiros repetidos são encontrados pelo conteúdo, e as cópias a mais vão
 
 ### Mantenha uma cópia em dia, noutro disco
 
-*Sinc. e Cópia*, separador próprio logo a seguir ao Limbo, compara duas pastas pelo conteúdo: as fotografias que faltam no destino são copiadas para as mesmas subpastas, cada cópia verificada, nada substituído nem apagado. Álbuns, pessoas, marcações e descrições vão junto, uma simulação mostra tudo antes, e um relatório guarda o que cada sincronização fez. Os ficheiros que o LionPhotos apagou na origem e que o destino ainda tem são encontrados pelo conteúdo, e no fim ele pergunta se os quer enviar também para o Limbo do destino.
+*Sinc. e Cópia*, separador próprio logo a seguir ao Limbo, compara duas pastas pelo conteúdo: as fotografias que faltam no destino são copiadas para as mesmas subpastas, cada cópia verificada, nada substituído nem apagado. Álbuns, pessoas, marcações e descrições vão junto, uma simulação mostra tudo antes, e um relatório guarda o que cada sincronização fez. Os ficheiros que o LionPhotos apagou na origem e que o destino ainda tem são encontrados pelo conteúdo, e no fim ele pergunta se os quer enviar também para o Limbo do destino. Cada par de pastas sincronizado fica no topo da página com a situação da última vez — em dia, ou com tantas fotografias por copiar — e *Verificar de novo* refaz a análise com um clique; o separador mostra quantas cópias estão atrasadas.
 
 <p align="center"><img src="screenshots/sync.webp" alt="Sincronização e cópia de segurança" width="49%"> <img src="screenshots/sync-report.webp" alt="Relatório da sincronização" width="49%"><br><sub><b>Sincronização e cópia de segurança</b>: a análise, de um cartão SD para a coleção · <b>Relatório da sincronização</b>: o que chegou, em círculos, meses e anos</sub></p>
 
@@ -227,6 +227,7 @@ As mesmas regras do LionOrganizer:
 | `Alt+←` · `Alt+Home` | Voltar de um álbum, projeto ou pessoa · a coleção inteira, sem filtros |
 | `Ctrl+B` · `\` | Mostrar/ocultar a barra lateral · modo foco (só as fotografias) |
 | `1` `2` `3` · `0` | Marcar a seleção como ótima · OK · candidata a eliminar · limpar |
+| `T` | Triagem: a seleção (ou as fotografias à vista) uma de cada vez, uma marcação e a seguinte |
 | `Ctrl+A` · `Enter` · `H` · `Delete` · `F2` · `Esc` | Selecionar tudo · abrir · painel de informações · Reciclagem · mudar o nome · limpar a seleção |
 | `O` · `E` · `D` · `I` | Painel lateral em Organização · Ajustar · Descrever · Info (a mesma tecla de novo recolhe-o) |
 | `Ctrl+G` · `Ctrl+Shift+G` | Empilhar · desempilhar a seleção |
@@ -331,7 +332,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-fotografias"; npm run test:e2e
 
 ## Histórico de versões
 
-Veja o [CHANGELOG.md](../CHANGELOG.md) (em inglês) — versão atual: **2.0.1**.
+Veja o [CHANGELOG.md](../CHANGELOG.md) (em inglês) — versão atual: **2.3.1**.
 
 ## Créditos
 

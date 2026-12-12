@@ -78,6 +78,7 @@ function sidecarOf(file, names) {
 }
 /** Fields for the writer (metadataWriter's keys): '' or [] takes a property off the file. */
 function writerFields(f) {
+  // (the mark goes in only when it changed here: a sidecar's own stars that already mean it are never rewritten)
   const out = {};
   for (const [k, v] of Object.entries(f)) {
     if (k === 'mark') out.rating = ratingOfMark(v);

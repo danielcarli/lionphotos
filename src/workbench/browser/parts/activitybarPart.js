@@ -36,6 +36,12 @@ export class ActivitybarPart {
     limboBtn.append(this.limboBadge);
     const sync = VIEWS.find((v) => v.id === 'sync');
     const syncBtn = item('sync', sync.icon, sync.label, `${t('sync.title')} (${sync.shortcut})`);
+    // the copies kept that are not in step (photos or edits still to bring): how many, on the tab (2.1.0)
+    const syncBadge = h('span.activity-badge.activity-badge-todo', { hidden: true });
+    syncBtn.append(syncBadge);
+    const paintSync = () => { const n = services.sync?.pairsBehind || 0; syncBadge.hidden = !n; syncBadge.textContent = String(n); syncBtn.title = n ? `${t('sync.title')} — ${tn('sync.pairs.behind', n)}` : `${t('sync.title')} (${sync.shortcut})`; };
+    services.sync?.onDidChange?.(paintSync);
+    paintSync();
     // the Tools, Settings the last of them: one entry; it opens the one used last, the others are tabs on top
     const tools = item('tools', 'tools', t('views.tools'), `${t('activitybar.toolsAndSettings')} — ${TOOLS.map((id) => t(`views.${id}`)).join(' · ')}`);
     this.fixed = [...lib, limboBtn, syncBtn, tools];

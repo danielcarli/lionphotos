@@ -114,12 +114,16 @@ const paths = {
   undo: '<path d="M9 7.5L4.5 12 9 16.5"/><path d="M4.5 12H15a4.5 4.5 0 0 1 0 9h-2"/>',
   redo: '<path d="M15 7.5L19.5 12 15 16.5"/><path d="M19.5 12H9a4.5 4.5 0 0 0 0 9h2"/>',
   shield: '<path d="M12 3.5l7.5 3v5.2c0 4.4-3.1 7.9-7.5 9.3-4.4-1.4-7.5-4.9-7.5-9.3V6.5z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  // a folder with a small "i": where a folder is (its path), next to its nickname
+  folderInfo: '<path d="M2.5 7.5h6l2 2h6"/><path d="M2.5 7.5v10a1 1 0 0 0 1 1h8"/><circle cx="17.5" cy="15.5" r="5"/><path d="M17.5 14.6v3.5"/><circle cx="17.5" cy="12.4" r=".6" fill="currentColor" stroke="none"/>',
   rename: '<path d="M4 7h10M4 12h7M4 17h5"/><path d="M14.5 19.5l1-3.5 4.6-4.6a1.6 1.6 0 0 1 2.3 2.3L17.8 18.3z"/>',
   history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/><path d="M12 8v4.5l3 1.8"/>',
   hash: '<path d="M9.5 4l-2 16M16.5 4l-2 16M4.5 9h15M3.5 15h15"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5s1.1-6.1 3.4-8.5z"/>',
   // similar photos: one picture in front of another, slightly shifted
   // a little stack of instant photos: a group of similar photos shown as one
+  // Triage: a photo and a check — one at a time, marked and on to the next
+  cull: '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m6.5 15 2.5-3 2 2 1.5-1.5 3.5 3.5"/><path d="m16 9 2 2 4-4"/>',
   // Collections: albums, people and labels, stacked like sheets
   collections: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8 12 3.5Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/>',
   stack: '<path d="M8 3.5h11a1.5 1.5 0 0 1 1.5 1.5v12"/><rect x="3.5" y="7" width="13" height="14" rx="1.5"/><path d="M6 9.5h8v7H6z"/>',

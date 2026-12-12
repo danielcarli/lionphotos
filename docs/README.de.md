@@ -28,7 +28,7 @@ LionPhotos öffnet die Ordner, in denen Ihre Fotos und Videos schon liegen (Ihre
 
 **Kein Import** · **Nichts verlässt Ihren Computer** · **100.000 Fotos scrollen wie 100** · **Kostenlos und Open Source**
 
-![Version 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
+![Version 2.3.1](https://img.shields.io/badge/version-2.3.1-161214)
 ![Status: Betatest](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Lizenz: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plattformen: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -53,7 +53,7 @@ Sammlungen wachsen schneller, als man sie sortieren kann. Für diese Aufgaben is
 
 ### Ihre Ordner öffnen, wie sie sind
 
-Kein Import und keine Kopie: LionPhotos liest die Ordner, wie sie sind, erstellt jede Miniatur einmal und nur dann neu, wenn sich die Datei ändert. 100.000 Elemente scrollen wie 100. Was Sie mit den Fotos machen (Alben, Personen, Markierungen, Beschreibungen, Anpassungen, Zuschnitte), liegt zusätzlich in einem versteckten Ordner in der Sammlung, sodass dasselbe externe Laufwerk auf einem anderen Computer mit allem geöffnet wird.
+Kein Import und keine Kopie: LionPhotos liest die Ordner, wie sie sind, erstellt jede Miniatur einmal und nur dann neu, wenn sich die Datei ändert. 100.000 Elemente scrollen wie 100. Was Sie mit den Fotos machen (Alben, Personen, Markierungen, Beschreibungen, Anpassungen, Zuschnitte), liegt zusätzlich in einem versteckten Ordner in der Sammlung, sodass dasselbe externe Laufwerk auf einem anderen Computer mit allem geöffnet wird. Jeder Ordner kann einen Spitznamen bekommen (*Spitznamen geben…*, in seinem Menü oben in der Seitenleiste), der überall statt des letzten Teils seines Pfads erscheint — praktisch, wenn mehrere Laufwerke einen Ordner namens *Fotos* haben. Der ganze Ordnerbaum wird gelesen; *Anhalten* (`Esc`) behält das bereits Gelesene, und *Fortsetzen* macht mit den restlichen Ordnern weiter — auch nach dem Schließen der App.
 
 <p align="center"><img src="screenshots/photos-timeline.webp" alt="Fotos" width="860"><br><sub><b>Fotos</b>: ein Raster nach Monat, die Jahre am Rand griffbereit</sub></p>
 
@@ -67,7 +67,7 @@ Suchen Sie nach Name, Ordner, Kamera, Autor, Beschreibung, Album, Etikett, Proje
 
 ### Ein Shooting in Minuten sichten
 
-Markieren Sie beim Durchblättern: `1` sehr gut, `2` OK, `3` in den Limbo. *Fotos stapeln* (in der oberen Leiste neben dem Kategorienmenü, mit *Ähnliche Fotos*) fasst Aufnahmen zusammen, die praktisch dasselbe Bild sind, und zeigt die beste jedes Stapels; *Vergleichen* stellt zwei oder mehr nebeneinander. Was Sie aussortieren, wartet im Limbo, und nur der Limbo schickt Dateien in den Papierkorb.
+Markieren Sie beim Durchblättern: `1` sehr gut, `2` OK, `3` in den Limbo. *Fotos stapeln* (in der oberen Leiste neben dem Kategorienmenü, mit *Ähnliche Fotos*) fasst Aufnahmen zusammen, die praktisch dasselbe Bild sind, und zeigt die beste jedes Stapels; *Vergleichen* stellt zwei oder mehr nebeneinander. Was Sie aussortieren, wartet im Limbo, und nur der Limbo schickt Dateien in den Papierkorb. **Sichten** (`T` oder die Schaltfläche über den Fotos) zeigt die Auswahl oder die angezeigten Fotos einzeln und groß: eine Markierung führt zum nächsten, `Leertaste` überspringt, bereits markierte werden übergangen, und am Ende sehen Sie, was wohin ging. Die Markierungen sind das, was Lightroom liest: sehr gut = ★★★★★, OK = ★★★, Limbo = abgelehnt, wie die Markierungsschaltflächen sagen; in Lightroom vergebene Sterne, die schon dieselbe Markierung bedeuten, bleiben, wie sie sind.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="Highlights" width="860"><br><sub><b>Highlights</b>: nur die als sehr gut oder OK markierten Fotos, wie ein Portfolio</sub></p>
 
@@ -75,7 +75,7 @@ Markieren Sie beim Durchblättern: `1` sehr gut, `2` OK, `3` in den Limbo. *Foto
 
 Alben, Ihre eigenen Etiketten, Personen, Haustiere, Orte und Projekte leben im Katalog: Ein Foto kann in mehreren sein, und die Dateien bleiben, wo sie sind. *Alben vorschlagen* gruppiert die Fotos so, wie sie aufgenommen wurden, und benennt sie nach dem, was sie zeigen; Orte füllen sich aus dem GPS und erscheinen auf einer Weltkarte, die auf Ihrem Computer gezeichnet wird.
 
-*Fotos* enthält auch die Sammlungen: Die Schalter oben führen zu *Alle Fotos* · *Sammlungen* · *Alben* · *Personen und Haustiere* · *Etiketten* · *Orte* und die Seitenleiste zeigt die Ordner und danach die Sammlungen in einem Baum. *Sammlungen* bündelt Alben, Personen und Haustiere, Etiketten und Orte: *Alle* zeigt eine Reihe von jedem, mit einer Suche für alle drei und *Neue Sammlung*, um eines anzulegen; die Schalter oben führen zu einer Art, und die Seitenleiste listet alle in einem Baum. *Werkzeuge* ist ein Symbol: Übersicht, Doppelte Dateien, Ordnen, Papierkorb-Verlauf und Einstellungen sind Tabs oben.
+*Fotos* enthält auch die Sammlungen: Die Schalter oben führen zu *Alle Fotos* · *Sammlungen* · *Alben* · *Personen und Haustiere* · *Etiketten* · *Orte* und die Seitenleiste zeigt die Ordner und danach die Sammlungen in einem Baum. *Sammlungen* bündelt Alben, Personen und Haustiere, Etiketten und Orte: *Alle* zeigt eine Reihe von jedem, mit einer Suche für alle drei und *Neue Sammlung*, um eines anzulegen; die Schalter oben führen zu einer Art, und die Seitenleiste listet alle in einem Baum. *Werkzeuge* ist ein Symbol: Übersicht, Doppelte Dateien, Ordnen, Papierkorb-Verlauf und Einstellungen sind Tabs oben. *Etiketten aufräumen* findet Etiketten, die zweimal dasselbe Wort sind, eines im anderen oder auf genau denselben Fotos, und führt sie zusammen; ein Etikett auf ein oder zwei Fotos kann mit einem anderen zusammengeführt, zum Album gemacht oder entfernt werden. *Gesammelt prüfen* unter Personen geht die vorgeschlagenen Gesichter Person für Person durch, die mit den meisten Fotos zuerst: `Enter` bestätigt alle und geht weiter.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Sammlungen" width="860"><br><sub><b>Sammlungen</b>: Alben, Personen und Haustiere, Etiketten und Orte in einem Tab</sub></p>
 
@@ -111,7 +111,7 @@ Doppelte Dateien werden an ihrem Inhalt erkannt, und die überzähligen Kopien g
 
 ### Eine Kopie aktuell halten, auf einem anderen Laufwerk
 
-*Abgleich & Sicherung*, eigener Tab direkt nach dem Limbo, vergleicht zwei Ordner nach ihrem Inhalt: Die Fotos, die dem Ziel fehlen, werden in dieselben Unterordner kopiert, jede Kopie geprüft, nichts ersetzt oder gelöscht. Alben, Personen, Markierungen und Beschreibungen kommen mit, eine Simulation zeigt vorher alles, und ein Bericht hält fest, was jeder Abgleich getan hat. Dateien, die LionPhotos in der Quelle gelöscht hat und die das Ziel noch hat, werden über ihren Inhalt gefunden, und am Ende werden Sie gefragt, ob sie auch in den Limbo des Ziels sollen.
+*Abgleich & Sicherung*, eigener Tab direkt nach dem Limbo, vergleicht zwei Ordner nach ihrem Inhalt: Die Fotos, die dem Ziel fehlen, werden in dieselben Unterordner kopiert, jede Kopie geprüft, nichts ersetzt oder gelöscht. Alben, Personen, Markierungen und Beschreibungen kommen mit, eine Simulation zeigt vorher alles, und ein Bericht hält fest, was jeder Abgleich getan hat. Dateien, die LionPhotos in der Quelle gelöscht hat und die das Ziel noch hat, werden über ihren Inhalt gefunden, und am Ende werden Sie gefragt, ob sie auch in den Limbo des Ziels sollen. Jedes synchronisierte Ordnerpaar bleibt oben auf der Seite mit seinem Stand vom letzten Mal — aktuell oder so viele Fotos noch zu kopieren — und *Erneut prüfen* wiederholt die Analyse mit einem Klick; der Tab zeigt, wie viele Kopien zurückliegen.
 
 <p align="center"><img src="screenshots/sync.webp" alt="Abgleich und Sicherung" width="49%"> <img src="screenshots/sync-report.webp" alt="Abgleichsbericht" width="49%"><br><sub><b>Abgleich und Sicherung</b>: die Analyse, von einer SD-Karte in die Sammlung · <b>Abgleichsbericht</b>: was hinzukam, in Kreisen, Monaten und Jahren</sub></p>
 
@@ -227,6 +227,7 @@ Dieselben Regeln wie bei LionOrganizer:
 | `Alt+←` · `Alt+Pos1` | Zurück aus einem Album, Projekt oder einer Person · die ganze Sammlung, ohne Filter |
 | `Strg+B` · `\` | Seitenleiste ein/aus · Fokusmodus (nur die Fotos) |
 | `1` `2` `3` · `0` | Auswahl als sehr gut · OK · zum Löschen vorgemerkt markieren · Markierung entfernen |
+| `T` | Sichten: die Auswahl (oder die angezeigten Fotos) einzeln, eine Markierung und weiter zum nächsten |
 | `Strg+A` · `Eingabe` · `H` · `Entf` · `F2` · `Esc` | Alles auswählen · öffnen · Infobereich · Papierkorb · umbenennen · Auswahl aufheben |
 | `O` · `E` · `D` · `I` | Seitenbereich auf Organisation · Anpassen · Beschreiben · Info (dieselbe Taste noch einmal klappt ihn ein) |
 | `Ctrl+G` · `Ctrl+Shift+G` | Auswahl stapeln · Stapel auflösen |
@@ -331,7 +332,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\fotos-kopie"; npm run test:e2e
 
 ## Änderungsprotokoll
 
-Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **2.0.1**.
+Siehe [CHANGELOG.md](../CHANGELOG.md) (Englisch) – aktuelle Version: **2.3.1**.
 
 ## Mitwirkende
 

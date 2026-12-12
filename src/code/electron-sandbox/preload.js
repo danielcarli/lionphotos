@@ -69,6 +69,7 @@ contextBridge.exposeInMainWorld('host', {
     describe: (ids, patch) => ipcRenderer.invoke('library:describe', ids, patch),
     roots: () => ipcRenderer.invoke('library:roots'),
     hideRoot: (rootPath, hidden) => ipcRenderer.invoke('library:hideRoot', rootPath, hidden),
+    nameRoot: (rootPath, nickname) => ipcRenderer.invoke('library:nameRoot', rootPath, nickname),
     similarChoices: () => ipcRenderer.invoke('library:similarChoices'),
     similarFeatures: (ids) => ipcRenderer.invoke('library:similarFeatures', ids),
     contentVectors: (ids) => ipcRenderer.invoke('library:contentVectors', ids),

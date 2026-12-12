@@ -155,8 +155,6 @@ MESSAGES = {
    'allAlbums': '所有相册', 'manage': '管理{name}', 'allDates': '所有日期', 'datesHint': '选择一个年份后，照片中只显示该年的照片（按拍摄日期，或文件日期）。'},
  'sidebar': {
    'title': '资料库', 'folder': '收藏', 'folders': '文件夹', 'resize': '拖动以调整大小',
-   'depthLabel': '子文件夹层级', 'depthDecrease': '减少层级', 'depthIncrease': '增加层级', 'unlimited': '所有层级',
-   'hint': {'unlimited': '读取所有子文件夹。', 'none': '只读取文件夹本身，不含子文件夹。', 'depth': '读取 {count} 层子文件夹。'},
    'refresh': '刷新', 'refreshFolder': '刷新此文件夹',
    'refreshTitle': '在“{folder}”及其子文件夹中查找新文件和已修改的文件（{key}）。未更改的文件保留其缩略图。',
    'scope': '只读取“{folder}”及其子文件夹，不读取磁盘上的其他内容。',
@@ -699,5 +697,14 @@ _merge(MESSAGES, {'views': {'settings': '设置'}})
 _merge(MESSAGES, {'faces': {'modeCircles': '面孔'}})
 _merge(MESSAGES, {'sync': {'deleted': {'title': '源中已删除的 {count} 个文件仍在目标中', 'message': 'LionPhotos 已在源文件夹中将这些文件移到回收站，但“{folder}”中仍有它们（{size}）。是否也把它们送到目标的待删区，让两个文件夹保持一致？在那里只会标记为待删除，删除仍由你在待删区完成。', 'where': '原为 {from} · 目标中：{rel}', 'more': '还有 {count} 个', 'byName': '有 {count} 个是按名称和大小找到的（在 LionPhotos 记录文件内容之前删除）。', 'confirm': '送到目标的待删区', 'notNow': '以后再说', 'done': '已将 {count} 个文件送到“{folder}”的待删区。', 'noteAtEnd': '源中已删除的 {count} 个文件仍在目标中：结束时会询问是否也送到目标的待删区。', 'noteNow': '源中已删除的 {count} 个文件仍在目标中。', 'review': '查看'}}})
 _merge(MESSAGES, {'collections': {'allPhotos': '全部照片'}})
+_merge(MESSAGES, {'triage': {'button': '筛选', 'title': '筛选：一次一张大图 — 1 极佳、2 可用、3 待删区，然后到下一张 (T)', 'label': '筛选', 'progress': '已看 {done} / {total}', 'skip': '跳过已标记', 'keys': '1 极佳 · 2 可用 · 3 待删区 · 0 取消标记 · 空格跳过 · ← 返回 · Esc 结束', 'end': '筛选完成：{great} 张极佳，{ok} 张可用，{limbo} 张在待删区。', 'left': '还有 {count} 张没有标记。', 'openLimbo': '打开待删区', 'allMarked': '这里的照片都已有标记。', 'again': '全部重看'}})
+_merge(MESSAGES, {'keys': {'triage': '筛选：逐张标记并进入下一张'}})
+_merge(MESSAGES, {'sync': {'pairs': {'title': '已保存的副本', 'hint': '上次检查时的状态', 'missing': '还有 {count} 张照片待复制（{size}）', 'edits': '{count} 张照片有待带过去的编辑', 'deleted': '已同步 · 源中删除 {count} 个', 'inStep': '已同步', 'checked': '{when} 检查', 'check': '再次检查', 'forget': '忘记这一对', 'behind': '{count} 份副本未同步'}}})
+_merge(MESSAGES, {'facequeue': {'button': '批量确认', 'title': '按人逐个确认建议的面孔，从照片最多的人开始', 'progress': '第 {n} 人，共 {total} 人', 'left': '还剩 {count} 条建议', 'keys': '× 去掉错的 · Enter 确认其余 · → 跳过', 'stop': '停止', 'skip': '跳过', 'confirmNext': '确认 {count} 张并继续', 'done': '完成：已确认 {count} 张面孔。'}})
+_merge(MESSAGES, {'tagclean': {'button': '整理标签', 'title': '整理标签', 'lead': '标签会越积越多：同一个词两次、一个包含另一个、同样的照片上有好几个、很多只用在一两张上。按下按钮之前什么都不会改变。', 'groupsTitle': '{count} 组可合并', 'groupsLead': '合并到选中的那个：照片保留它，其余的移除。可在通知中撤销。', 'smallTitle': '{count} 个只有一两张照片的标签', 'smallLead': '合并到另一个标签、改成相册，或去掉（照片保留）。', 'into': '保留', 'join': '合并', 'joinInto': '合并到…', 'toAlbum': '改成相册', 'drop': '去掉', 'dropTitle': '从照片上去掉此标签；照片保留', 'joined': '{count} 个标签现在是“{name}”。', 'madeAlbum': '“{name}”现在是相册。', 'removed': '已去掉标签“{name}”；照片保留。', 'nothing': '没有需要整理的。', 'why': {'same': '同一个词', 'photos': '同样的照片', 'inside': '一个包含另一个'}}})
+_merge(MESSAGES, {'marks': {'lr': {'great': '极佳 = Lightroom 中的 ★★★★★', 'ok': '可用 = Lightroom 中的 ★★★', 'reject': '待删区 = Lightroom 中的“排除”'}}})
+_merge(MESSAGES, {'folderName': {'title': '此文件夹的别名', 'label': '别名', 'save': '保存', 'give': '起个别名…', 'change': '更改别名…', 'remove': '去掉别名', 'saved': '文件夹现在叫“{name}”。', 'removed': '已去掉别名“{name}”。'}})
+_merge(MESSAGES, {'scan': {'paused': '分析已停止', 'pausedFiles': '已读取 {count} 个文件 · {left}', 'foldersLeft': '还剩 {count} 个文件夹', 'resume': '继续', 'resumeTitle': '从停止的地方继续读取文件夹', 'stopTitle': '停止读取文件夹；“继续”会从停止的地方接着读'}})
+_merge(MESSAGES, {'folderName': {'where': '文件夹地址'}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}”已存在，就是这个。'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '已有名为“{name}”的项目。'}}}})

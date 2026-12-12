@@ -13,6 +13,7 @@ import { h, setChildren } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
 import { t, tn } from '../../../base/common/nls.js';
 import { baseName, formatNumber } from '../../../base/common/format.js';
+import { folderLabel, onDidChangeNames } from '../folderNames.js';
 import { dateOf, editsOf, fold, matches } from '../../services/library/browser/libraryService.js';
 import { POWERED_BY } from '../../services/brand/browser/brandService.js';
 
@@ -45,6 +46,7 @@ export class GlobalSearch {
     library.onDidChangeState(() => this.render());
     labels.onDidChange(() => { this.index = null; });
     services.brand?.onDidChange(() => this.render());
+    onDidChangeNames(() => this.render());
     this.render();
   }
 
@@ -52,13 +54,13 @@ export class GlobalSearch {
   render() {
     const { library } = this.services;
     const folder = library.root;
-    this.input.placeholder = folder ? t('gs.placeholder', { folder: baseName(folder) }) : t('titlebar.placeholder');
+    this.input.placeholder = folder ? t('gs.placeholder', { folder: folderLabel(folder) }) : t('titlebar.placeholder');
     this.icon.innerHTML = icon(library.busy ? 'refresh' : 'search', 14);
     this.element.classList.toggle('busy', !!library.busy);
     // a name of one's own goes with "Powered by LionPhotos" here too (the taskbar shows this title)
     const brand = this.services.brand;
     const app = brand?.custom ? `${brand.name} · ${POWERED_BY}` : t('app.name');
-    document.title = folder ? `${baseName(folder)} — ${app}` : brand?.custom ? app : `${app} — ${t('app.tagline')}`;
+    document.title = folder ? `${folderLabel(folder)} — ${app}` : brand?.custom ? app : `${app} — ${t('app.tagline')}`;
   }
 
   focus() {

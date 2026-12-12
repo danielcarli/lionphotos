@@ -122,6 +122,7 @@ class LibraryMainService {
     ipc.handle('library:similarStack', (_e, rows) => this.db.setSimilarStack(Array.isArray(rows) ? rows.filter(Array.isArray).map(([id, stack]) => [Number(id), stack == null ? null : Number(stack)]) : []));
     ipc.handle('library:similarBest', (_e, id, group) => this.db.setSimilarBest(id == null ? null : Number(id), Array.isArray(group) ? group.map(Number) : []));
     // a folder off the list of folders opened before (its catalog kept), or back on it
+    ipc.handle('library:nameRoot', (_e, rootPath, nickname) => (typeof rootPath === 'string' ? this.db.nameRoot(rootPath, typeof nickname === 'string' ? nickname : '') : false));
     ipc.handle('library:hideRoot', (_e, rootPath, hidden) => (typeof rootPath === 'string' ? this.db.hideRoot(rootPath, hidden !== false) : false));
     // asked at start (in the background), so the first list opens at once (Windows: one PowerShell call)
     warmSources();
@@ -188,7 +189,12 @@ class LibraryMainService {
     this.#onDidOpen.fire({ root, rootId });
     // the items are fetched by the window itself (lionmedia://catalog/list): read on the catalog thread and
     // handed over as bytes, they never go through the main process as one big message
-    return { root, ...this.#items(rootId), keys: LIST_KEYS, lastScanAt: info?.last_scan_at || null, sep: path.sep };
+    return { root, ...this.#items(rootId), keys: LIST_KEYS, lastScanAt: info?.last_scan_at || null, sep: path.sep, paused: LibraryMainService.#pausedInfo(this.db.pausedOf(root)) };
+  }
+
+  /** What the window shows of a stopped scan: how far it went, how many folders are left. */
+  static #pausedInfo(p) {
+    return p ? { files: p.files || 0, dirs: p.dirs || 0, left: p.queue.length, folder: p.rel || '', at: p.at || 0 } : null;
   }
 
   /** Where the window gets a collection's items: a URL it fetches (or none, for an empty collection). */
@@ -216,10 +222,11 @@ class LibraryMainService {
 
   /**
    * Scans the opened folder. Files whose size and date did not change keep their thumbnail.
-   * @param {{ maxDepth?: number|null, folder?: string }} opts
+   * The whole tree of the folder is read. Stopped, the folders not read yet are kept, and `resume` goes on from them.
+   * @param {{ folder?: string, resume?: boolean }} opts
    *   folder: refresh only this subfolder of the opened folder (and its subfolders); '' = the whole opened folder
    */
-  async scan(sender, { maxDepth = null, folder = '' }) {
+  async scan(sender, { folder = '', resume = false }) {
     const touched = []; // ids added or changed by this scan
     const root = this.currentRoot;
     if (!root) throw new Error(t('main.library.errors.noFolder'));
@@ -231,7 +238,8 @@ class LibraryMainService {
     }
     const token = ++this.scanToken;
     const isCancelled = () => token !== this.scanToken;
-    const { rootId, seq } = this.db.beginScan(root);
+    const { rootId, seq, resumed } = this.db.beginScan(root, { resume: !!resume });
+    if (resumed) startRel = resumed.rel || '';
     this.rootId = rootId;
     this.scanning = true;
     const counts = { added: 0, changed: 0, unchanged: 0 };
@@ -240,7 +248,7 @@ class LibraryMainService {
     try {
       result = await scanMedia(root, {
         startRel,
-        maxDepth: maxDepth === null || maxDepth === undefined ? null : Math.max(0, Math.min(64, Number(maxDepth) | 0)),
+        resume: resumed?.queue || null,
         isCancelled,
         onBatch: (records) => {
           if (this.db.closed) return; // the app is closing
@@ -254,6 +262,13 @@ class LibraryMainService {
     }
     // an interrupted scan did not see every file: nothing is removed from the library in that case
     if (this.db.closed) return { root, itemsJson: null, summary: null };
+    // stopped: where it was is kept, so the scan can go on from there (also after the app is opened again)
+    let paused = null;
+    if (result.cancelled && result.pending?.length) {
+      paused = { seq, rel: startRel, queue: result.pending, files: (resumed?.files || 0) + result.files, dirs: (resumed?.dirs || 0) + result.dirs, at: Date.now() };
+      this.db.pauseScan(rootId, paused);
+    }
+    if (resumed) { result.files += resumed.files || 0; result.dirs += resumed.dirs || 0; }
     const { removedIds = [], reusedIds = [], ...cleanup } = result.cancelled ? { removed: 0, reused: 0 } : this.db.finishScan(rootId, seq, startRel);
     // what the window gets back: only what changed (nothing, after a refresh without changes), or the whole
     // list when much changed — sending 15 000 items costs the main process a second on a slow computer
@@ -265,7 +280,8 @@ class LibraryMainService {
       if (changed.length + removedIds.length <= DELTA_MAX) delta = { rows: changed.length ? this.db.listByIds(changed) : [], removed: removedIds };
       else items = this.#items(rootId);
     }
-    const summary = { ...result, ...counts, ...cleanup, root, rootId, folder: startRel };
+    delete result.pending;
+    const summary = { ...result, ...counts, ...cleanup, root, rootId, folder: startRel, paused: paused && LibraryMainService.#pausedInfo(paused) };
     this.#onDidScan.fire(summary);
     return { root, ...items, keys: LIST_KEYS, delta, summary };
   }

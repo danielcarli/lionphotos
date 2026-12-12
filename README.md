@@ -28,7 +28,7 @@ LionPhotos opens the folders where your photos and videos already are (your disk
 
 **No import** · **Nothing leaves your computer** · **100,000 photos scroll like 100** · **Free and open source**
 
-![Version 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
+![Version 2.3.1](https://img.shields.io/badge/version-2.3.1-161214)
 ![Status: beta test](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![License: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Platforms: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -53,7 +53,7 @@ Collections grow faster than anyone can sort them. These are the jobs LionPhotos
 
 ### Open your folders as they are
 
-No import and no copy: LionPhotos reads the folders as they are, makes each thumbnail once and remakes it only when the file changes. 100,000 items scroll like 100. What you make of the photos (albums, people, marks, descriptions, adjustments, crops) is also kept in a hidden folder inside the collection, so the same external drive opens with everything on another computer.
+No import and no copy: LionPhotos reads the folders as they are, makes each thumbnail once and remakes it only when the file changes. 100,000 items scroll like 100. What you make of the photos (albums, people, marks, descriptions, adjustments, crops) is also kept in a hidden folder inside the collection, so the same external drive opens with everything on another computer. A folder can get a nickname of its own (*Give a nickname…*, in its menu at the top of the side bar), shown wherever it is named instead of the last part of its path — handy when several drives all have a folder called *Photos*. The whole tree of the folder is read; *Stop* (`Esc`) leaves what was read in place, and *Resume* goes on from the folders not read yet — also after closing the app.
 
 <p align="center"><img src="docs/screenshots/photos-timeline.webp" alt="Photos" width="860"><br><sub><b>Photos</b>: a grid by month, the years at hand on the side</sub></p>
 
@@ -67,7 +67,7 @@ Search by name, folder, camera, author, description, album, label, project, pers
 
 ### Sort a shoot in minutes
 
-Mark as you browse: `1` great, `2` OK, `3` to the Limbo. *Stack photos* (in the top bar, beside the category menu, with *Similar photos*) gathers the shots that are in practice the same picture and shows the best of each; *Compare* puts two or more side by side. What you let go waits in the Limbo, and only the Limbo sends files to the Recycle Bin.
+Mark as you browse: `1` great, `2` OK, `3` to the Limbo. *Stack photos* (in the top bar, beside the category menu, with *Similar photos*) gathers the shots that are in practice the same picture and shows the best of each; *Compare* puts two or more side by side. What you let go waits in the Limbo, and only the Limbo sends files to the Recycle Bin. **Triage** (`T`, or the button above the photos) shows the selection, or the photos shown, one at a time and large: a mark takes you to the next, `Space` skips, the photos already marked are passed over, and at the end you see what went where. The marks are what Lightroom reads: great = ★★★★★, OK = ★★★, Limbo = rejected, as the mark buttons say; stars given in Lightroom that already mean the same mark are left as they are.
 
 <p align="center"><img src="docs/screenshots/highlights.webp" alt="Highlights" width="860"><br><sub><b>Highlights</b>: only the photos marked great or OK, like a portfolio</sub></p>
 
@@ -75,7 +75,7 @@ Mark as you browse: `1` great, `2` OK, `3` to the Limbo. *Stack photos* (in the 
 
 Albums, your own labels, people, pets, places and projects live in the catalog: one photo can be in many of them, and the files stay where they are. *Suggest albums* groups the photos as they were taken and names them by what they show; places fill in from the GPS and appear on a world map drawn on your computer.
 
-*Photos* holds the collections too: the switch on top goes *All photos* · *Collections* · *Albums* · *People and pets* · *Labels* · *Places* and the side bar has the folders and then the collections in one tree. *Collections* gathers albums, people and pets, labels and places: *All* shows a shelf of each, with one search for all of them and *New collection* to make any of them; the switch at the top goes to one kind, and the side bar lists them all in one tree. *Tools* is one entry: Overview, Repeated files, Organize, Recycle Bin history and Settings are tabs at the top.
+*Photos* holds the collections too: the switch on top goes *All photos* · *Collections* · *Albums* · *People and pets* · *Labels* · *Places* and the side bar has the folders and then the collections in one tree. *Collections* gathers albums, people and pets, labels and places: *All* shows a shelf of each, with one search for all of them and *New collection* to make any of them; the switch at the top goes to one kind, and the side bar lists them all in one tree. *Tools* is one entry: Overview, Repeated files, Organize, Recycle Bin history and Settings are tabs at the top. *Tidy up labels* finds labels that are the same word twice, one inside another or on exactly the same photos, and joins them; a label on one or two photos can be joined to another, made an album or taken off. *Check in batches*, on People, goes through the suggested faces a person at a time, those with most photos first: `Enter` confirms them all and moves on.
 
 <p align="center"><img src="docs/screenshots/collections.webp" alt="Collections" width="860"><br><sub><b>Collections</b>: albums, people and pets, labels and places in one tab</sub></p>
 
@@ -111,7 +111,7 @@ Repeated files are found by their content, and their extra copies go to the Limb
 
 ### Keep a copy in step, on another disk
 
-*Sync & Backup*, its own tab after the Limbo, compares two folders by their content: the photos the destination lacks are copied into the same subfolders, each copy checked, nothing replaced or deleted. Albums, people, marks and descriptions go along, a simulation shows everything first, and a report keeps what each sync did. Files LionPhotos deleted in the source that the destination still has are found by their content, and at the end you are asked whether to send them to the destination’s Limbo too.
+*Sync & Backup*, its own tab after the Limbo, compares two folders by their content: the photos the destination lacks are copied into the same subfolders, each copy checked, nothing replaced or deleted. Albums, people, marks and descriptions go along, a simulation shows everything first, and a report keeps what each sync did. Files LionPhotos deleted in the source that the destination still has are found by their content, and at the end you are asked whether to send them to the destination’s Limbo too. Every pair of folders you sync is kept on top of the page with how it stood the last time — in step, or so many photos still to copy — and *Check again* redoes the analysis in one click; the tab shows how many copies are behind.
 
 <p align="center"><img src="docs/screenshots/sync.webp" alt="Sync and Backup" width="49%"> <img src="docs/screenshots/sync-report.webp" alt="Sync report" width="49%"><br><sub><b>Sync and Backup</b>: the analysis, from an SD card to the collection · <b>Sync report</b>: what came in, by circles, months and years</sub></p>
 
@@ -227,6 +227,7 @@ The same rules as LionOrganizer:
 | `Alt+←` · `Alt+Home` | Back from an album, project or person · the whole collection, without filters |
 | `Ctrl+B` · `\` | Show/hide the side bar · focus mode (only the photos) |
 | `1` `2` `3` · `0` | Mark the selection great · OK · candidate to delete · clear |
+| `T` | Triage: the selection (or the photos shown) one at a time, a mark and on to the next |
 | `Ctrl+A` · `Enter` · `H` · `Delete` · `F2` · `Esc` | Select all · open · info panel · Recycle Bin · rename · clear the selection |
 | `O` · `E` · `D` · `I` | Side panel on Organize · Adjust · Describe · Info (the same key again folds it) |
 | `Ctrl+G` · `Ctrl+Shift+G` | Stack · unstack the selection |
@@ -331,7 +332,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\photos-copy"; npm run test:e2e
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) — current version: **2.0.1**.
+See [CHANGELOG.md](CHANGELOG.md) — current version: **2.3.1**.
 
 ## Credits
 

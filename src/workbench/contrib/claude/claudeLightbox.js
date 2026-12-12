@@ -113,7 +113,7 @@ export function showClaudeLightbox(services, list, index, captionOf = null, { pa
           h('div.cld-lb-marks', { role: 'group', 'aria-label': t('marks.label') }, [['great', 'star', '1'], ['ok', 'okCircle', '2'], ['reject', 'binQuestion', '3']].map(([name, ic, key]) => {
             const on = markName === name;
             return h('button', { type: 'button', class: `mark-btn is-big mark-${name}${on ? ' on' : ''}`, 'data-mark': name, 'aria-pressed': String(on),
-              title: t(`marks.${name}Title`, { key: name === 'reject' ? `${key} · Delete` : key }), onclick: () => mark(name) },
+              title: `${t(`marks.${name}Title`, { key: name === 'reject' ? `${key} · Delete` : key })}\n${t(`marks.lr.${name}`)}`, onclick: () => mark(name) },
             h('span.mark-icon', { html: icon(ic, 18) }), h('span.mark-name', t(name === 'reject' ? 'marks.rejectBadge' : `marks.${name}`)), h('kbd.mark-key', { 'aria-hidden': 'true' }, key));
           }))),
         h('div.cld-lb-sec', sphereSection(services, [it], { segmented: true })),

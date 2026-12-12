@@ -10,12 +10,13 @@
 import { h, clear, setChildren } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
 import { formatNumber, baseName } from '../../../base/common/format.js';
-import { MAX_DEPTH } from '../../services/library/browser/libraryService.js';
 import { t, tn } from '../../../base/common/nls.js';
 import { sourceIcon, sourceTag, sourceTitle } from '../folderSource.js';
 import { showLabelsDialog } from '../../contrib/labels/labelsDialog.js';
 import { createAlbumsFromFolders } from '../../contrib/albums/folderAlbums.js';
 import { showContextMenu } from '../contextMenu.js';
+import { folderLabel, nicknameOf, noteRoots, setNickname, onDidChangeNames } from '../folderNames.js';
+import { showTextDialog } from '../choiceDialog.js';
 import { PANELS } from '../../services/layout/browser/layoutService.js';
 import { datesPanel } from './sidebarPanels.js';
 import { labelTreeRows, collectionTreeRows } from './sidebarLabels.js';
@@ -52,6 +53,9 @@ export class SidebarPart {
     this.library.onDidChangeMarks(later);
     this.library.onDidUpdateItems(later);
 
+    // a folder's nickname, given here or known once the folders opened before are read (2.2.0)
+    onDidChangeNames(() => { this.renderHead(); this.renderTree(); });
+    this.#readRoots();
     this.library.onDidChangeState(() => { this.renderHead(); this.renderControls(); });
     this.library.onDidProgress(() => this.#renderProgress());
     this.library.onDidChangeData(() => {
@@ -124,9 +128,9 @@ export class SidebarPart {
     }
     setChildren(this.head,
       library.root
-        ? h('button.side-collection', { title: [library.root, sourceTitle(this.#sourceOf(library.root))].filter(Boolean).join('\n'), 'aria-haspopup': 'menu', onclick: (e) => this.#collectionMenu(e.currentTarget) },
+        ? h('button.side-collection', { title: [nicknameOf(library.root), library.root, sourceTitle(this.#sourceOf(library.root))].filter(Boolean).join('\n'), 'aria-haspopup': 'menu', onclick: (e) => this.#collectionMenu(e.currentTarget) },
             h('span.side-collection-source', { html: icon(sourceIcon(this.#sourceOf(library.root)), 14) }),
-            h('span.side-collection-name', baseName(library.root)), h('span.side-caret', { html: icon('chevronDown', 13) }))
+            h('span.side-collection-name', folderLabel(library.root)), h('span.side-caret', { html: icon('chevronDown', 13) }))
         : h('button.btn.btn-primary.btn-sm', { onclick: () => this.actions.openFolder() }, h('span', { html: icon('folderOpen', 14) }), t('sidebar.openFolder')),
       library.root ? h('div.side-panes', { role: 'tablist' }, PANELS.map((p) => h('button', {
         class: `side-pane${panel === p.id ? ' active' : ''}`, role: 'tab', 'aria-selected': String(panel === p.id), title: p.label, 'aria-label': p.label,
@@ -145,7 +149,7 @@ export class SidebarPart {
   // the folders opened before, as last read: the menu opens at once with them and they are read again behind it
   #roots = null;
   #readRoots() {
-    const p = this.host.library.roots().then((rows) => { this.#roots = rows; return rows; });
+    const p = this.host.library.roots().then((rows) => { this.#roots = noteRoots(rows); return rows; });
     p.catch(() => {});
     return p;
   }
@@ -166,6 +170,22 @@ export class SidebarPart {
     return this.#source;
   }
 
+  /** A folder with a nickname shows only it; the "i" with a folder beside it says where it is (2.3.1). */
+  #where(folder) {
+    const nick = nicknameOf(folder);
+    return nick ? { info: { title: t('folderName.where'), text: folder }, ariaLabel: `${nick} — ${folder}` } : {};
+  }
+
+  /** A nickname for the folder open ("Agência's Drive"), shown in its place wherever it is named. */
+  async #nameFolder(folder) {
+    const had = nicknameOf(folder);
+    const res = await showTextDialog({ icon: 'rename', eyebrow: folder, title: t('folderName.title'), label: t('folderName.label'), value: had || baseName(folder), confirmLabel: t('folderName.save') });
+    if (!res || res.text === had) return;
+    if (!await setNickname(this.host, folder, res.text).catch(() => false)) return;
+    this.renderHead();
+    this.notifications.info(t('folderName.saved', { name: res.text }), 6000, { label: t('ops.undo'), run: () => setNickname(this.host, folder, had) });
+  }
+
   async #collectionMenu(button) {
     // a second click while the list is read does not open a second menu
     if (this.menuOpening) return;
@@ -183,21 +203,26 @@ export class SidebarPart {
     // where each folder is: this computer, an external disk, a cloud drive, the network
     const here = roots.find((x) => x.path === library.root)?.source || null;
     if (here && !this.#source) { this.#source = here; this.#sourceFor = library.root; this.renderHead(); }
-    const { depth, unlimited } = library.settings;
     const busy = library.busy;
-    const levels = [{ label: t('sidebar.unlimited'), checked: unlimited, run: () => library.setSetting('unlimited', true) }, '-',
-      ...Array.from({ length: MAX_DEPTH + 1 }, (_, d) => ({
-        label: d === 0 ? t('sidebar.hint.none') : tn('sidebar.hint.depth', d), checked: !unlimited && depth === d,
-        run: async () => { await library.setSetting('depth', d); if (unlimited) library.setSetting('unlimited', false); },
-      }))];
     showContextMenu(r.left, r.bottom + 4, [
-      { label: library.root, icon: sourceIcon(here), tag: sourceTag(here), title: sourceTitle(here), disabled: true },
+      { label: nicknameOf(library.root) || library.root, ...this.#where(library.root), icon: sourceIcon(here), tag: sourceTag(here), title: sourceTitle(here),
+        // with a nickname, a line of its own (not disabled), so its "i" answers the mouse
+        ...(nicknameOf(library.root) ? { static: true } : { disabled: true }) },
       '-',
+      { label: nicknameOf(library.root) ? t('folderName.change') : t('folderName.give'), icon: 'rename', run: () => this.#nameFolder(library.root) },
+      ...(nicknameOf(library.root) ? [{ label: t('folderName.remove'), icon: 'close', run: async () => {
+        const had = nicknameOf(library.root), folder = library.root;
+        if (!await setNickname(this.host, folder, '').catch(() => false)) return;
+        this.notifications.info(t('folderName.removed', { name: had }), 6000, { label: t('ops.undo'), run: () => setNickname(this.host, folder, had) });
+      } }] : []),
       { label: library.filter.folder ? t('sidebar.refreshFolder') : t('sidebar.refresh'), icon: 'refresh', hint: 'F5', disabled: busy, run: () => library.refresh() },
       { label: t('sidebar.changeFolder'), icon: 'folderOpen', hint: 'Ctrl+O', disabled: busy, run: () => this.actions.openFolder() },
-      { label: t('sidebar.depthLabel'), icon: 'layers', disabled: busy, submenu: levels },
+      // a scan stopped before: on from where it stopped (2.3.0)
+      ...(library.paused && !busy ? [{ label: t('scan.resume'), icon: 'play', run: () => library.resume() }] : []),
       ...(others.length ? ['-', { label: t('sidebar.otherFolders'), disabled: true, listHead: true },
-        ...others.map((x) => ({ label: x.path, icon: sourceIcon(x.source), tag: sourceTag(x.source), title: sourceTitle(x.source), hint: formatNumber(x.count), disabled: busy, run: () => library.open(x.path),
+        ...others.map((x) => ({ label: nicknameOf(x.path) || x.path, ...this.#where(x.path), icon: sourceIcon(x.source), tag: sourceTag(x.source), title: sourceTitle(x.source), hint: formatNumber(x.count), disabled: busy, run: () => library.open(x.path),
+          // the pencil, before the path: a nickname for it, without opening it (2.2.1)
+          action: { icon: 'rename', title: nicknameOf(x.path) ? t('folderName.change') : t('folderName.give'), run: () => this.#nameFolder(x.path) },
           // the × takes it off the list (its catalog stays: opened again, it comes back with everything)
           remove: { title: t('sidebar.forget'), run: () => this.#forget(x.path) } }))] : []),
       '-',
@@ -230,15 +255,24 @@ export class SidebarPart {
     return sash;
   }
 
-  /** Only while something happens: reading the folder (with Stop), or an error. */
+  /** Only while something happens: reading the folder (with Stop), a scan stopped (with Resume), or an error. */
   renderControls() {
     const { library } = this;
-    this.progressEl = h('div.scan-progress', { hidden: library.state !== 'scanning' });
+    const scanning = library.state === 'scanning';
+    const paused = !scanning && library.paused && library.state === 'idle' ? library.paused : null;
+    this.progressEl = h('div.scan-progress', { hidden: !scanning });
     setChildren(this.status,
-      library.state === 'scanning' ? this.progressEl : null,
-      library.state === 'scanning' ? h('button.btn.btn-ghost.btn-sm.side-stop', { onclick: () => library.cancel() }, h('span', { html: icon('stop', 13) }), t('sidebar.stop', { key: 'Esc' })) : null,
+      scanning ? this.progressEl : null,
+      scanning ? h('button.btn.btn-ghost.btn-sm.side-stop', { title: t('scan.stopTitle'), onclick: () => library.cancel() }, h('span', { html: icon('stop', 13) }), t('sidebar.stop', { key: 'Esc' })) : null,
+      // stopped before the end: how far it went, and Resume from there (Refresh starts over)
+      paused ? h('div.scan-paused',
+        h('span.scan-paused-icon', { html: icon('pause', 14) }),
+        h('div.scan-paused-text',
+          h('strong', t('scan.paused')),
+          h('span.muted', tn('scan.pausedFiles', paused.files, { left: tn('scan.foldersLeft', paused.left) }))),
+        h('button.btn.btn-primary.btn-sm.side-resume', { title: t('scan.resumeTitle'), onclick: () => library.resume() }, h('span', { html: icon('play', 13) }), t('scan.resume'))) : null,
       library.error ? h('p.field-error', h('span', { html: icon('warning', 14) }), library.error) : null);
-    this.status.hidden = library.state !== 'scanning' && !library.error;
+    this.status.hidden = !scanning && !paused && !library.error;
     this.#renderProgress();
   }
 
@@ -316,7 +350,7 @@ export class SidebarPart {
       // the folder's actions in its menu (right click), not as icons over the row
       oncontextmenu: (e) => {
         e.preventDefault();
-        const name = isRoot ? baseName(node.name) : node.name;
+        const name = isRoot ? folderLabel(node.name) : node.name;
         showContextMenu(e.clientX, e.clientY, [
           { label: t('labels.forFolder'), icon: 'tag', run: () => showLabelsDialog(this, { folders: [node.rel], title: name }) },
           { label: isRoot ? t('folderAlbums.buttonTitle') : t('folderAlbums.fromFolder'), icon: 'albumAdd', run: () => createAlbumsFromFolders(this, { base: node.rel }) },
@@ -331,7 +365,7 @@ export class SidebarPart {
         onclick: (e) => { e.stopPropagation(); this.#toggle(node.rel); },
       }),
       h('span.tree-icon', { html: icon(open && hasChildren ? 'folderOpen' : 'folder', 15) }),
-      h('span.tree-label', isRoot ? baseName(node.name) : node.name),
+      h('span.tree-label', isRoot ? folderLabel(node.name) : node.name),
       own.length ? h('span.tree-tag', { title: own.map((id) => this.labels.get(id)?.name).filter(Boolean).join(' · '), html: icon('tag', 12) }) : null,
       h('span.tree-size', formatNumber(node.count)),
       pct >= 2 && !isRoot ? h('span.tree-bar', { style: { width: `${pct}%` } }) : null);

@@ -28,7 +28,7 @@ LionPhotos abre las carpetas donde ya están tus fotos y vídeos (tu disco, un d
 
 **Sin importar nada** · **Nada sale de tu ordenador** · **100 000 fotos se desplazan como 100** · **Gratuito y de código abierto**
 
-![Versión 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
+![Versión 2.3.1](https://img.shields.io/badge/version-2.3.1-161214)
 ![Estado: prueba beta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licencia: MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plataformas: Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -53,7 +53,7 @@ Las colecciones crecen más rápido de lo que nadie puede ordenar. Estas son las
 
 ### Abrir tus carpetas tal como están
 
-Sin importar y sin copiar: LionPhotos lee las carpetas tal como están, hace cada miniatura una vez y solo la rehace cuando el archivo cambia. 100 000 elementos se desplazan como 100. Lo que haces con las fotos (álbumes, personas, marcas, descripciones, ajustes, recortes) también se guarda en una carpeta oculta dentro de la colección, así que el mismo disco externo se abre con todo en otro ordenador.
+Sin importar y sin copiar: LionPhotos lee las carpetas tal como están, hace cada miniatura una vez y solo la rehace cuando el archivo cambia. 100 000 elementos se desplazan como 100. Lo que haces con las fotos (álbumes, personas, marcas, descripciones, ajustes, recortes) también se guarda en una carpeta oculta dentro de la colección, así que el mismo disco externo se abre con todo en otro ordenador. Cada carpeta puede tener un apodo (*Poner un apodo…*, en su menú arriba de la barra lateral), que se muestra donde aparece en lugar del final de la ruta — útil cuando varios discos tienen una carpeta llamada *Fotos*. Se lee todo el árbol de la carpeta; *Detener* (`Esc`) deja lo ya leído, y *Reanudar* sigue por las carpetas que faltan — también después de cerrar el programa.
 
 <p align="center"><img src="screenshots/photos-timeline.webp" alt="Fotos" width="860"><br><sub><b>Fotos</b>: cuadrícula por mes, con los años a mano en el lateral</sub></p>
 
@@ -67,7 +67,7 @@ Busca por nombre, carpeta, cámara, autor, descripción, álbum, etiqueta, proye
 
 ### Seleccionar una sesión en minutos
 
-Marca mientras recorres: `1` excelente, `2` OK, `3` al Limbo. *Apilar fotos* (en la barra superior, junto al menú de categorías, con *Fotos parecidas*) reúne las tomas que en la práctica son la misma imagen y muestra la mejor de cada pila; *Comparar* pone dos o más lado a lado. Lo que descartas espera en el Limbo, y solo el Limbo envía archivos a la Papelera.
+Marca mientras recorres: `1` excelente, `2` OK, `3` al Limbo. *Apilar fotos* (en la barra superior, junto al menú de categorías, con *Fotos parecidas*) reúne las tomas que en la práctica son la misma imagen y muestra la mejor de cada pila; *Comparar* pone dos o más lado a lado. Lo que descartas espera en el Limbo, y solo el Limbo envía archivos a la Papelera. La **Selección** (`T`, o el botón sobre las fotos) muestra la selección, o las fotos a la vista, una a una y en grande: una marca lleva a la siguiente, `Espacio` salta, las ya marcadas se pasan por alto, y al final se ve qué fue a dónde. Las marcas son lo que lee Lightroom: excelente = ★★★★★, OK = ★★★, Limbo = rechazada, como dicen los botones de marca; las estrellas puestas en Lightroom que ya significan la misma marca se quedan como están.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="Destacados" width="860"><br><sub><b>Destacados</b>: solo las fotos marcadas como excelentes u OK, como un portafolio</sub></p>
 
@@ -75,7 +75,7 @@ Marca mientras recorres: `1` excelente, `2` OK, `3` al Limbo. *Apilar fotos* (en
 
 Los álbumes, tus propias etiquetas, las personas, las mascotas, los lugares y los proyectos viven en el catálogo: una foto puede estar en varios, y los archivos siguen donde están. *Sugerir álbumes* agrupa las fotos tal como se hicieron y les pone nombre por lo que muestran; los lugares se rellenan con el GPS y aparecen en un mapamundi dibujado en tu ordenador.
 
-*Fotos* también contiene las colecciones: los botones de arriba llevan a *Todas las fotos* · *Colecciones* · *Álbumes* · *Personas y mascotas* · *Etiquetas* · *Lugares* y la barra lateral tiene las carpetas y luego las colecciones en un solo árbol. *Colecciones* reúne álbumes, personas y mascotas, etiquetas y lugares: *Todo* muestra una fila de cada uno, con una búsqueda para los tres y *Nueva colección* para crear cualquiera; los botones de arriba llevan a un solo tipo, y la barra lateral los lista todos en un árbol. *Herramientas* es un solo icono: Resumen, Archivos repetidos, Organizar, Historial de la Papelera y Configuración son pestañas arriba.
+*Fotos* también contiene las colecciones: los botones de arriba llevan a *Todas las fotos* · *Colecciones* · *Álbumes* · *Personas y mascotas* · *Etiquetas* · *Lugares* y la barra lateral tiene las carpetas y luego las colecciones en un solo árbol. *Colecciones* reúne álbumes, personas y mascotas, etiquetas y lugares: *Todo* muestra una fila de cada uno, con una búsqueda para los tres y *Nueva colección* para crear cualquiera; los botones de arriba llevan a un solo tipo, y la barra lateral los lista todos en un árbol. *Herramientas* es un solo icono: Resumen, Archivos repetidos, Organizar, Historial de la Papelera y Configuración son pestañas arriba. *Ordenar etiquetas* encuentra etiquetas que son la misma palabra dos veces, una dentro de otra o en las mismas fotos, y las une; una etiqueta de una o dos fotos puede unirse a otra, convertirse en álbum o quitarse. *Revisar en lote*, en Personas, recorre las caras sugeridas persona por persona, empezando por las que tienen más fotos: `Enter` las confirma todas y sigue.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Colecciones" width="860"><br><sub><b>Colecciones</b>: álbumes, personas y mascotas, etiquetas y lugares en una pestaña</sub></p>
 
@@ -111,7 +111,7 @@ Los archivos repetidos se encuentran por su contenido, y las copias de más van 
 
 ### Mantén una copia al día, en otro disco
 
-*Sinc. y copia*, pestaña propia justo después del Limbo, compara dos carpetas por su contenido: las fotos que faltan en el destino se copian en las mismas subcarpetas, cada copia verificada, nada reemplazado ni borrado. Álbumes, personas, marcas y descripciones van con ellas, una simulación lo muestra todo antes y un informe guarda lo que hizo cada sincronización. Los archivos que LionPhotos borró en el origen y que el destino aún tiene se encuentran por su contenido, y al final se te pregunta si quieres enviarlos también al Limbo del destino.
+*Sinc. y copia*, pestaña propia justo después del Limbo, compara dos carpetas por su contenido: las fotos que faltan en el destino se copian en las mismas subcarpetas, cada copia verificada, nada reemplazado ni borrado. Álbumes, personas, marcas y descripciones van con ellas, una simulación lo muestra todo antes y un informe guarda lo que hizo cada sincronización. Los archivos que LionPhotos borró en el origen y que el destino aún tiene se encuentran por su contenido, y al final se te pregunta si quieres enviarlos también al Limbo del destino. Cada par de carpetas sincronizado queda arriba de la página con cómo estaba la última vez — al día, o con tantas fotos por copiar — y *Comprobar de nuevo* rehace el análisis con un clic; la pestaña muestra cuántas copias van atrasadas.
 
 <p align="center"><img src="screenshots/sync.webp" alt="Sincronización y copia" width="49%"> <img src="screenshots/sync-report.webp" alt="Informe de la sincronización" width="49%"><br><sub><b>Sincronización y copia</b>: el análisis, de una tarjeta SD a la colección · <b>Informe de la sincronización</b>: lo que llegó, en círculos, meses y años</sub></p>
 
@@ -227,6 +227,7 @@ Las mismas reglas que LionOrganizer:
 | `Alt+←` · `Alt+Home` | Volver de un álbum, proyecto o persona · toda la colección, sin filtros |
 | `Ctrl+B` · `\` | Mostrar/ocultar la barra lateral · modo enfoque (solo las fotos) |
 | `1` `2` `3` · `0` | Marcar la selección como excelente · bien · candidata a borrar · quitar |
+| `T` | Selección: la selección (o las fotos a la vista) una a una, una marca y a la siguiente |
 | `Ctrl+A` · `Enter` · `H` · `Supr` · `F2` · `Esc` | Seleccionar todo · abrir · panel de información · Papelera · renombrar · quitar la selección |
 | `O` · `E` · `D` · `I` | Panel lateral en Organización · Ajustar · Describir · Info (la misma tecla otra vez lo pliega) |
 | `Ctrl+G` · `Ctrl+Shift+G` | Apilar · desapilar la selección |
@@ -331,7 +332,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copia-fotos"; npm run test:e2e
 
 ## Historial de cambios
 
-Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **2.0.1**.
+Consulte [CHANGELOG.md](../CHANGELOG.md) (en inglés). Versión actual: **2.3.1**.
 
 ## Créditos
 

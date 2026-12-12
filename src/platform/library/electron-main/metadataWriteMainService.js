@@ -23,6 +23,8 @@ const { shell, app } = require('electron');
 const { t, tn } = require('../../nls/common/nls');
 const { mergeXmp, jpegWithMetadata, jpegSegments } = require('../node/metadataWriter');
 const { readMetadata, searchTags, META_VERSION } = require('../node/metadata');
+/** A rating as a mark, as the XMP sync reads it: 4–5 great, 1–3 OK, -1 the Limbo. */
+const markOfRating = (v) => { const n = Number(v); return !Number.isFinite(n) ? 0 : n < 0 ? 3 : n >= 4 ? 1 : n >= 1 ? 2 : 0; };
 
 const JPEG = new Set(['jpg', 'jpeg', 'jpe', 'jfif']);
 const PREVIEW = 8;
@@ -41,6 +43,11 @@ function fieldsOf(r) {
     // the mark, as a rating (no mark: the file's rating is left as it is)
     rating: { 1: 5, 2: 3, 3: -1 }[r.mark] ?? undefined,
   };
+  // stars given in Lightroom (or Bridge, digiKam) that already mean this mark stay as they are: 4 stars read as
+  // Great are not rewritten as 5 (2.1.0)
+  let meta = {};
+  try { meta = r.meta ? JSON.parse(r.meta) || {} : {}; } catch { meta = {}; }
+  if (f.rating !== undefined && meta.rating != null && meta.rating !== '' && markOfRating(meta.rating) === r.mark) delete f.rating;
   for (const k of Object.keys(f)) if (f[k] === undefined || f[k] === '') delete f[k];
   return f;
 }

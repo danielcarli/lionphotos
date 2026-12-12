@@ -155,8 +155,6 @@ MESSAGES = {
    'allAlbums': '모든 앨범', 'manage': '{name} 관리', 'allDates': '모든 날짜', 'datesHint': '연도를 고르면 사진에 그 해의 사진만 표시됩니다(촬영 날짜 또는 파일 날짜 기준).'},
  'sidebar': {
    'title': '라이브러리', 'folder': '컬렉션', 'folders': '폴더', 'resize': '끌어서 크기 조정',
-   'depthLabel': '하위 폴더 단계', 'depthDecrease': '단계 줄이기', 'depthIncrease': '단계 늘리기', 'unlimited': '모든 단계',
-   'hint': {'unlimited': '모든 하위 폴더를 읽습니다.', 'none': '하위 폴더 없이 폴더 자체만.', 'depth': '하위 폴더를 {count}단계까지 읽습니다.'},
    'refresh': '새로 고침', 'refreshFolder': '이 폴더 새로 고침',
    'refreshTitle': '"{folder}"와 그 하위 폴더에서 새 파일과 바뀐 파일을 찾습니다({key}). 바뀌지 않은 파일은 미리 보기를 유지합니다.',
    'scope': '"{folder}"와 그 하위 폴더만 읽으며, 디스크의 다른 곳은 읽지 않습니다.',
@@ -701,5 +699,14 @@ _merge(MESSAGES, {'views': {'settings': '설정'}})
 _merge(MESSAGES, {'faces': {'modeCircles': '얼굴'}})
 _merge(MESSAGES, {'sync': {'deleted': {'title': '원본에서 삭제된 파일 {count}개가 대상에 남아 있습니다', 'message': 'LionPhotos가 원본 폴더에서 이 파일을 휴지통으로 보냈지만 “{folder}”에는 아직 있습니다({size}). 두 폴더를 같게 유지하도록 대상의 보류함에도 보낼까요? 거기서는 삭제 표시만 되며, 삭제는 보류함에서 직접 합니다.', 'where': '원래 {from} · 대상: {rel}', 'more': '외 {count}개', 'byName': '{count}개는 이름과 크기로 찾았습니다(LionPhotos가 파일 내용을 기록하기 전에 삭제됨).', 'confirm': '대상의 보류함으로 보내기', 'notNow': '나중에', 'done': '파일 {count}개를 “{folder}”의 보류함으로 보냈습니다.', 'noteAtEnd': '원본에서 삭제된 파일 {count}개가 대상에 남아 있습니다. 마지막에 대상의 보류함에도 보낼지 묻습니다.', 'noteNow': '원본에서 삭제된 파일 {count}개가 대상에 남아 있습니다.', 'review': '검토'}}})
 _merge(MESSAGES, {'collections': {'allPhotos': '모든 사진'}})
+_merge(MESSAGES, {'triage': {'button': '선별', 'title': '선별: 한 장씩 크게 — 1 최고, 2 OK, 3 보류함, 그리고 다음으로 (T)', 'label': '선별', 'progress': '{total}장 중 {done}장 확인', 'skip': '표시된 사진 건너뛰기', 'keys': '1 최고 · 2 OK · 3 보류함 · 0 표시 해제 · Space 건너뛰기 · ← 뒤로 · Esc 끝내기', 'end': '선별 완료: 최고 {great}장, OK {ok}장, 보류함 {limbo}장.', 'left': '{count}장이 표시 없이 남았습니다.', 'openLimbo': '보류함 열기', 'allMarked': '여기 사진은 모두 이미 표시되어 있습니다.', 'again': '모두 다시 보기'}})
+_merge(MESSAGES, {'keys': {'triage': '선별: 한 장씩 표시하고 다음으로'}})
+_merge(MESSAGES, {'sync': {'pairs': {'title': '저장된 복사본', 'hint': '마지막 확인 때의 상태', 'missing': '복사할 사진 {count}장 ({size})', 'edits': '가져올 편집이 있는 사진 {count}장', 'deleted': '최신 · 원본에서 삭제됨 {count}개', 'inStep': '최신', 'checked': '{when}에 확인', 'check': '다시 확인', 'forget': '이 쌍 지우기', 'behind': '최신이 아닌 복사본 {count}개'}}})
+_merge(MESSAGES, {'facequeue': {'button': '한꺼번에 확인', 'title': '제안된 얼굴을 사진이 많은 사람부터 한 사람씩 확인', 'progress': '{total}명 중 {n}번째', 'left': '남은 제안 {count}개', 'keys': '× 틀린 것 빼기 · Enter 나머지 확인 · → 건너뛰기', 'stop': '그만', 'skip': '건너뛰기', 'confirmNext': '{count}개 확인하고 다음', 'done': '완료: 얼굴 {count}개 확인.'}})
+_merge(MESSAGES, {'tagclean': {'button': '라벨 정리', 'title': '라벨 정리', 'lead': '라벨은 쌓입니다: 같은 단어 두 번, 하나가 다른 하나에 포함, 같은 사진에 여러 개, 한두 장에만 있는 것. 버튼을 누르기 전에는 아무것도 바뀌지 않습니다.', 'groupsTitle': '합칠 묶음 {count}개', 'groupsLead': '고른 라벨로 합칩니다. 사진은 그 라벨을 유지하고 나머지는 사라집니다. 알림에서 되돌릴 수 있습니다.', 'smallTitle': '사진이 한두 장인 라벨 {count}개', 'smallLead': '다른 라벨에 합치거나, 앨범으로 만들거나, 떼어 내세요(사진은 남습니다).', 'into': '남길 라벨', 'join': '합치기', 'joinInto': '합칠 곳…', 'toAlbum': '앨범으로 만들기', 'drop': '떼기', 'dropTitle': '사진에서 라벨을 뗍니다. 사진은 남습니다', 'joined': '라벨 {count}개가 이제 “{name}”입니다.', 'madeAlbum': '“{name}”이(가) 이제 앨범입니다.', 'removed': '라벨 “{name}”을(를) 뗐습니다. 사진은 남습니다.', 'nothing': '정리할 것이 없습니다.', 'why': {'same': '같은 단어', 'photos': '같은 사진', 'inside': '하나가 다른 하나에 포함'}}})
+_merge(MESSAGES, {'marks': {'lr': {'great': '최고 = Lightroom에서 ★★★★★', 'ok': 'OK = Lightroom에서 ★★★', 'reject': '보류함 = Lightroom에서 거부됨'}}})
+_merge(MESSAGES, {'folderName': {'title': '이 폴더의 별칭', 'label': '별칭', 'save': '저장', 'give': '별칭 붙이기…', 'change': '별칭 바꾸기…', 'remove': '별칭 없애기', 'saved': '이제 폴더 이름은 “{name}”입니다.', 'removed': '별칭 “{name}”을(를) 없앴습니다.'}})
+_merge(MESSAGES, {'scan': {'paused': '분석 중지됨', 'pausedFiles': '파일 {count}개 읽음 · {left}', 'foldersLeft': '폴더 {count}개 남음', 'resume': '이어서 하기', 'resumeTitle': '멈춘 곳부터 폴더 읽기를 계속합니다', 'stopTitle': '폴더 읽기를 멈춥니다. 이어서 하기로 멈춘 곳부터 계속합니다'}})
+_merge(MESSAGES, {'folderName': {'where': '폴더 위치'}})
 _merge(MESSAGES, {'labels': {'existsShown': '“{name}”은(는) 이미 있습니다. 여기 있어요.'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '“{name}”(이)라는 이름이 이미 있습니다.'}}}})

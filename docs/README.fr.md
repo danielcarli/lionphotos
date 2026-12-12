@@ -28,7 +28,7 @@ LionPhotos ouvre les dossiers où se trouvent déjà vos photos et vidéos (votr
 
 **Aucune importation** · **Rien ne quitte votre ordinateur** · **100 000 photos défilent comme 100** · **Gratuit et open source**
 
-![Version 2.0.1](https://img.shields.io/badge/version-2.0.1-161214)
+![Version 2.3.1](https://img.shields.io/badge/version-2.3.1-161214)
 ![Statut : version bêta](https://img.shields.io/badge/status-beta%20test-e5307a)
 ![Licence : MIT](https://img.shields.io/badge/license-MIT-0194b2)
 ![Plateformes : Windows, macOS, Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-161214)
@@ -53,7 +53,7 @@ Les collections grandissent plus vite qu’on ne peut les trier. Voici les tâch
 
 ### Ouvrir vos dossiers tels qu’ils sont
 
-Sans importation et sans copie : LionPhotos lit les dossiers tels qu’ils sont, crée chaque vignette une fois et ne la refait que si le fichier change. 100 000 éléments défilent comme 100. Ce que vous faites des photos (albums, personnes, marques, descriptions, réglages, recadrages) est aussi conservé dans un dossier caché à l’intérieur de la collection : le même disque externe s’ouvre avec tout sur un autre ordinateur.
+Sans importation et sans copie : LionPhotos lit les dossiers tels qu’ils sont, crée chaque vignette une fois et ne la refait que si le fichier change. 100 000 éléments défilent comme 100. Ce que vous faites des photos (albums, personnes, marques, descriptions, réglages, recadrages) est aussi conservé dans un dossier caché à l’intérieur de la collection : le même disque externe s’ouvre avec tout sur un autre ordinateur. Chaque dossier peut recevoir un surnom (*Donner un surnom…*, dans son menu en haut de la barre latérale), affiché partout à la place de la fin de son chemin — pratique quand plusieurs disques ont un dossier nommé *Photos*. Toute l’arborescence du dossier est lue ; *Arrêter* (`Échap`) garde ce qui a été lu, et *Reprendre* continue par les dossiers restants — même après avoir fermé l’application.
 
 <p align="center"><img src="screenshots/photos-timeline.webp" alt="Photos" width="860"><br><sub><b>Photos</b> : une grille par mois, les années à portée de main sur le côté</sub></p>
 
@@ -67,7 +67,7 @@ Cherchez par nom, dossier, appareil, auteur, description, album, étiquette, pro
 
 ### Trier une séance en quelques minutes
 
-Marquez en parcourant : `1` excellente, `2` OK, `3` vers les Limbes. *Empiler les photos* (dans la barre du haut, à côté du menu des catégories, avec *Photos semblables*) réunit les prises qui sont en pratique la même image et montre la meilleure de chaque pile ; *Comparer* en met deux ou plus côte à côte. Ce que vous écartez attend dans les Limbes, et seules les Limbes envoient des fichiers à la Corbeille.
+Marquez en parcourant : `1` excellente, `2` OK, `3` vers les Limbes. *Empiler les photos* (dans la barre du haut, à côté du menu des catégories, avec *Photos semblables*) réunit les prises qui sont en pratique la même image et montre la meilleure de chaque pile ; *Comparer* en met deux ou plus côte à côte. Ce que vous écartez attend dans les Limbes, et seules les Limbes envoient des fichiers à la Corbeille. Le **Tri** (`T`, ou le bouton au-dessus des photos) montre la sélection, ou les photos affichées, une à une et en grand : une marque mène à la suivante, `Espace` passe, celles déjà marquées sont sautées, et à la fin on voit ce qui est allé où. Les marques sont ce que lit Lightroom : excellente = ★★★★★, OK = ★★★, Limbes = rejetée, comme le disent les boutons de marque ; les étoiles données dans Lightroom qui veulent déjà dire la même marque restent telles quelles.
 
 <p align="center"><img src="screenshots/highlights.webp" alt="Sélection" width="860"><br><sub><b>Sélection</b> : seulement les photos marquées excellentes ou OK, comme un portfolio</sub></p>
 
@@ -75,7 +75,7 @@ Marquez en parcourant : `1` excellente, `2` OK, `3` vers les Limbes. *Empiler le
 
 Les albums, vos propres étiquettes, les personnes, les animaux, les lieux et les projets vivent dans le catalogue : une photo peut se trouver dans plusieurs, et les fichiers restent où ils sont. *Suggérer des albums* regroupe les photos telles qu’elles ont été prises et les nomme d’après ce qu’elles montrent ; les lieux se remplissent à partir du GPS et s’affichent sur une carte du monde dessinée sur votre ordinateur.
 
-*Photos* contient aussi les collections : les boutons en haut mènent à *Toutes les photos* · *Collections* · *Albums* · *Personnes et animaux* · *Étiquettes* · *Lieux* et la barre latérale montre les dossiers puis les collections dans un seul arbre. *Collections* réunit albums, personnes et animaux, étiquettes et lieux : *Tout* montre une rangée de chacun, avec une recherche pour les trois et *Nouvelle collection* pour en créer un ; les boutons en haut mènent à un seul type, et la barre latérale les liste tous dans un arbre. *Outils* est une seule icône : Vue d’ensemble, Fichiers en double, Ranger, Historique de la Corbeille et Paramètres sont des onglets en haut.
+*Photos* contient aussi les collections : les boutons en haut mènent à *Toutes les photos* · *Collections* · *Albums* · *Personnes et animaux* · *Étiquettes* · *Lieux* et la barre latérale montre les dossiers puis les collections dans un seul arbre. *Collections* réunit albums, personnes et animaux, étiquettes et lieux : *Tout* montre une rangée de chacun, avec une recherche pour les trois et *Nouvelle collection* pour en créer un ; les boutons en haut mènent à un seul type, et la barre latérale les liste tous dans un arbre. *Outils* est une seule icône : Vue d’ensemble, Fichiers en double, Ranger, Historique de la Corbeille et Paramètres sont des onglets en haut. *Ranger les étiquettes* trouve les étiquettes qui sont le même mot deux fois, l’une dans l’autre ou sur exactement les mêmes photos, et les fusionne ; une étiquette sur une ou deux photos peut être fusionnée avec une autre, devenir un album ou être retirée. *Vérifier par lots*, dans Personnes, passe les visages suggérés une personne à la fois, en commençant par celles qui ont le plus de photos : `Entrée` les confirme tous et passe à la suivante.
 
 <p align="center"><img src="screenshots/collections.webp" alt="Collections" width="860"><br><sub><b>Collections</b>: albums, personnes et animaux, étiquettes et lieux dans un onglet</sub></p>
 
@@ -111,7 +111,7 @@ Les fichiers en double sont trouvés par leur contenu, et leurs copies en trop v
 
 ### Gardez une copie à jour, sur un autre disque
 
-*Sync. et sauvegarde*, onglet à part juste après les Limbes, compare deux dossiers par leur contenu : les photos qui manquent à la destination sont copiées dans les mêmes sous-dossiers, chaque copie vérifiée, rien remplacé ni supprimé. Albums, personnes, marques et descriptions suivent, une simulation montre tout d’abord, et un rapport garde ce que chaque synchronisation a fait. Les fichiers que LionPhotos a supprimés à la source et que la destination a encore sont retrouvés par leur contenu, et à la fin on vous demande s’il faut les envoyer aussi dans les Limbes de la destination.
+*Sync. et sauvegarde*, onglet à part juste après les Limbes, compare deux dossiers par leur contenu : les photos qui manquent à la destination sont copiées dans les mêmes sous-dossiers, chaque copie vérifiée, rien remplacé ni supprimé. Albums, personnes, marques et descriptions suivent, une simulation montre tout d’abord, et un rapport garde ce que chaque synchronisation a fait. Les fichiers que LionPhotos a supprimés à la source et que la destination a encore sont retrouvés par leur contenu, et à la fin on vous demande s’il faut les envoyer aussi dans les Limbes de la destination. Chaque paire de dossiers synchronisée reste en haut de la page avec son état la dernière fois — à jour, ou tant de photos à copier — et *Vérifier à nouveau* refait l’analyse en un clic ; l’onglet indique combien de copies sont en retard.
 
 <p align="center"><img src="screenshots/sync.webp" alt="Synchronisation et sauvegarde" width="49%"> <img src="screenshots/sync-report.webp" alt="Rapport de synchronisation" width="49%"><br><sub><b>Synchronisation et sauvegarde</b>: l’analyse, d’une carte SD vers la collection · <b>Rapport de synchronisation</b>: ce qui est arrivé, en cercles, mois et années</sub></p>
 
@@ -227,6 +227,7 @@ Les mêmes règles que LionOrganizer :
 | `Alt+←` · `Alt+Home` | Revenir d'un album, d'un projet ou d'une personne · toute la collection, sans filtres |
 | `Ctrl+B` · `\` | Afficher/masquer la barre latérale · mode concentration (les photos seules) |
 | `1` `2` `3` · `0` | Marquer la sélection excellente · correcte · à supprimer · effacer |
+| `T` | Tri : la sélection (ou les photos affichées) une à une, une marque et à la suivante |
 | `Ctrl+A` · `Entrée` · `H` · `Suppr` · `F2` · `Échap` | Tout sélectionner · ouvrir · panneau d'informations · Corbeille · renommer · vider la sélection |
 | `O` · `E` · `D` · `I` | Panneau latéral sur Organisation · Ajuster · Décrire · Infos (la même touche à nouveau le replie) |
 | `Ctrl+G` · `Ctrl+Shift+G` | Empiler · désempiler la sélection |
@@ -331,7 +332,7 @@ $env:LIONPHOTOS_FOLDER="C:\temp\copie-photos"; npm run test:e2e
 
 ## Historique des versions
 
-Voir [CHANGELOG.md](../CHANGELOG.md) (en anglais) — version actuelle : **2.0.1**.
+Voir [CHANGELOG.md](../CHANGELOG.md) (en anglais) — version actuelle : **2.3.1**.
 
 ## Crédits
 

@@ -7,6 +7,7 @@
 // has not goes to the master — the photos, into the same subfolders, and what was made of them in LionPhotos
 // (albums, people, labels, marks, descriptions, adjustments). A photo edited differently on each side keeps
 // both editions: an editing conflict, shown with a warning triangle, the most recent edition in use.
+import { folderLabel, onDidChangeNames } from '../../browser/folderNames.js';
 import { pageIntro } from '../../browser/pageIntro.js';
 import { h, setChildren } from '../../../base/browser/dom.js';
 import { icon } from '../../../base/browser/icons.js';
@@ -20,7 +21,7 @@ import { portableCard } from './portableCard.js';
 import { xmpCard, openConflicts } from './xmpCard.js';
 import { nestChart, kindWheel, kindsOf, kindName, captureCalendar, historyScales, historyMap } from './syncCharts.js';
 
-const folderName = (p) => String(p).split(/[\\/]/).filter(Boolean).pop() || String(p);
+const folderName = (p) => folderLabel(p);
 /** "about 25 min left" — or "estimating…" until enough was measured, "less than a minute" at the end. */
 function etaText(p) {
   if (p.etaMs == null) return t('sync.eta.estimating');
@@ -42,6 +43,7 @@ export class SyncView extends ViewPane {
   constructor(services) {
     super(services, 'sync');
     this.sync.onDidChange(() => this.invalidate());
+    onDidChangeNames(() => this.invalidate());
     // the collection's catalog in its folder, and its metadata in .xmp files (they were on the Backup page)
     this.portable?.onDidChange(() => this.invalidate());
     this.xmp?.onDidChange(() => this.invalidate());
@@ -68,6 +70,34 @@ export class SyncView extends ViewPane {
   }
 
   // ------------------------------------------------------------------ choosing and analysing
+  /**
+   * The copies kept (2.1.0): each source → destination analysed or synced on this computer, how it stood the last
+   * time — in step, or so many photos still to copy — and "Check again" (the analysis, one click), the pair's
+   * folders chosen.
+   */
+  #pairs() {
+    const s = this.sync;
+    if (!s.pairs.length) return null;
+    const name = folderLabel;
+    const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+    return h('div.sy-pairs', { role: 'list', 'aria-label': t('sync.pairs.title') },
+      h('div.sy-pairs-head', h('strong', t('sync.pairs.title')), h('span.small.muted', t('sync.pairs.hint'))),
+      s.pairs.map((p) => {
+        const cur = same(p.source, s.source) && same(p.master, s.master);
+        const behind = (p.missing || 0) + (p.edits || 0) + (p.deleted || 0);
+        const state = p.missing ? tn('sync.pairs.missing', p.missing, { size: formatBytes(p.bytes || 0) })
+          : p.edits ? tn('sync.pairs.edits', p.edits) : p.deleted ? tn('sync.pairs.deleted', p.deleted) : t('sync.pairs.inStep');
+        return h(`div.sy-pair${cur ? '.current' : ''}${behind ? '.behind' : '.ok'}`, { role: 'listitem', title: `${p.source}\n→ ${p.master}` },
+          h('span.sy-pair-state', { html: icon(behind ? 'warning' : 'check', 14) }),
+          h('span.sy-pair-names', h('strong', name(p.source)), h('span.sy-pair-arrow', '→'), h('strong', name(p.master))),
+          h('span.sy-pair-status', state),
+          h('span.sy-pair-when.small.muted', t('sync.pairs.checked', { when: formatDateTime(p.checkedAt) })),
+          h('span.toolbar-spacer'),
+          h('button.btn.btn-secondary.btn-sm.sy-pair-check', { disabled: s.status === 'running' || !!s.syncing, onclick: () => s.checkPair(p) }, h('span', { html: icon('refresh', 13) }), t('sync.pairs.check')),
+          h('button.icon-button.sy-pair-forget', { title: t('sync.pairs.forget'), 'aria-label': t('sync.pairs.forget'), html: icon('close', 13), onclick: () => s.forgetPair(p) }));
+      }));
+  }
+
   #slot(which) {
     const s = this.sync;
     const path = s[which];
@@ -117,6 +147,7 @@ export class SyncView extends ViewPane {
           title: s.history.length ? t('sync.history.hint') : t('sync.history.empty'), onclick: () => this.#toggleHistory() },
           h('span', { html: icon('history', 15) }), t('sync.history.button'), s.history.length ? h('span.sy-history-count', formatNumber(s.history.length)) : null)),
       intro.body,
+      this.#pairs(),
       h('div.bk-slots',
         this.#slot('source'),
         h('span.sy-arrow', { title: t('sync.direction'), 'aria-label': t('sync.direction'), html: icon('chevronRight', 20) }),

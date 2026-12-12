@@ -81,6 +81,9 @@ function labelsOfCollection(labels, allLinks, root) {
   return { labels: labels.filter((l) => keep.has(l.id)), links };
 }
 
+/** The labels two of which can be made one: albums, and the person's own tags. */
+const MERGEABLE = new Set(['album', 'tag']);
+
 class LabelsMainService {
   constructor(library) {
     this.library = library;
@@ -93,16 +96,16 @@ class LabelsMainService {
     ipc.handle('labels:save', (_e, l) => this.save(l || {}));
     ipc.handle('labels:delete', (_e, id) => { if (this.#isSphere(Number(id))) throw new Error(t('main.ops.errors.unknownOperation')); this.db.deleteLabel(Number(id)); for (const r of this.recognizers || []) r.forgetPerson(Number(id)); return this.state(); });
     ipc.handle('labels:link', (_e, op) => this.link(op || {}));
-    // two albums made one (only the catalog changes); the undo puts them back as they were
+    // two albums (or two tags, 2.1.0) made one (only the catalog changes); the undo puts them back as they were
     ipc.handle('labels:merge', (_e, sourceId, targetId, name) => {
       const labels = new Map(this.db.labels().map((l) => [l.id, l]));
       const a = labels.get(Number(sourceId)), b = labels.get(Number(targetId));
-      if (a?.type !== 'album' || b?.type !== 'album' || a.id === b.id) throw new Error(t('main.ops.errors.unknownOperation'));
+      if (!MERGEABLE.has(a?.type) || a.type !== b?.type || a.id === b.id) throw new Error(t('main.ops.errors.unknownOperation'));
       const undo = this.db.mergeLabels(a.id, b.id, clean(name) || null);
       return { state: this.state(), undo };
     });
     ipc.handle('labels:unmerge', (_e, undo) => {
-      if (!undo?.source?.row || undo.source.row.type !== 'album' || !undo?.target?.row) throw new Error(t('main.ops.errors.unknownOperation'));
+      if (!undo?.source?.row || !MERGEABLE.has(undo.source.row.type) || !undo?.target?.row) throw new Error(t('main.ops.errors.unknownOperation'));
       const id = this.db.unmergeLabels(undo);
       return { state: this.state(), id };
     });

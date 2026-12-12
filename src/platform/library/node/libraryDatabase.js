@@ -318,6 +318,14 @@ class LibraryDatabase {
     if (!this.db.prepare('PRAGMA table_info(roots)').all().some((c) => c.name === 'hidden')) {
       this.db.exec('ALTER TABLE roots ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0');
     }
+    // a nickname for a folder (2.2.0), shown in its place wherever the folder is named ("Agência's Drive")
+    // where a stopped scan was (2.3.0): resumed from there, with the same scan number
+    if (!this.db.prepare('PRAGMA table_info(roots)').all().some((c) => c.name === 'paused')) {
+      this.db.exec('ALTER TABLE roots ADD COLUMN paused TEXT');
+    }
+    if (!this.db.prepare('PRAGMA table_info(roots)').all().some((c) => c.name === 'nickname')) {
+      this.db.exec('ALTER TABLE roots ADD COLUMN nickname TEXT');
+    }
     // nor a cover for albums before 0.7.0
     if (!this.db.prepare('PRAGMA table_info(labels)').all().some((c) => c.name === 'cover')) {
       this.db.exec('ALTER TABLE labels ADD COLUMN cover TEXT');
@@ -382,12 +390,35 @@ class LibraryDatabase {
 
   // ------------------------------------------------------------------ scanning
   /** Starts a scan of a root: returns its id and the new sequence number that marks the files found. */
-  beginScan(rootPath) {
+  beginScan(rootPath, { resume = false } = {}) {
     let root = this.q.rootByPath.get(rootPath);
     if (!root) { this.q.insertRoot.run(rootPath); root = this.q.rootByPath.get(rootPath); }
     this.db.prepare('UPDATE roots SET hidden = 0 WHERE id = ? AND hidden != 0').run(root.id); // opened again: back on the list
+    // resumed: the same scan number, so what was read before the stop counts as seen; any other scan starts over
+    const paused = resume ? LibraryDatabase.#pausedOf(root) : null;
+    this.db.prepare('UPDATE roots SET paused = NULL WHERE id = ? AND paused IS NOT NULL').run(root.id);
+    if (paused && paused.seq === root.scan_seq) return { rootId: root.id, seq: paused.seq, resumed: paused };
     const { scan_seq: seq } = this.q.bumpSeq.get(root.id);
-    return { rootId: root.id, seq };
+    return { rootId: root.id, seq, resumed: null };
+  }
+
+  /** A scan stopped before the end: the folders it had not read, to go on from them later. */
+  pauseScan(rootId, paused) {
+    this.db.prepare('UPDATE roots SET paused = ? WHERE id = ?').run(JSON.stringify(paused), rootId);
+  }
+
+  /** Where the scan of a folder was stopped, or null. */
+  pausedOf(rootPath) {
+    const root = this.q.rootByPath.get(rootPath);
+    return root ? LibraryDatabase.#pausedOf(root) : null;
+  }
+
+  static #pausedOf(root) {
+    if (!root?.paused) return null;
+    try {
+      const p = JSON.parse(root.paused);
+      return p && Number.isInteger(p.seq) && Array.isArray(p.queue) && p.queue.length ? p : null;
+    } catch { return null; }
   }
 
   /**
@@ -771,9 +802,15 @@ class LibraryDatabase {
     return this.db.prepare('UPDATE roots SET hidden = ? WHERE path = ?').run(hidden ? 1 : 0, rootPath).changes > 0;
   }
 
+  /** Gives a folder opened before a nickname (empty: takes it off). */
+  nameRoot(rootPath, nickname) {
+    const name = String(nickname || '').trim().slice(0, 80);
+    return this.db.prepare('UPDATE roots SET nickname = ? WHERE path = ?').run(name || null, rootPath).changes > 0;
+  }
+
   /** The folders opened before (collections), with their counts, most recent first. */
   roots() {
-    return this.db.prepare(`SELECT r.path, r.last_scan_at AS lastScanAt, r.hidden AS hidden, count(m.id) AS count, coalesce(sum(m.kind = 2), 0) AS videos,
+    return this.db.prepare(`SELECT r.path, r.last_scan_at AS lastScanAt, r.hidden AS hidden, r.nickname AS nickname, count(m.id) AS count, coalesce(sum(m.kind = 2), 0) AS videos,
       coalesce(sum(m.size), 0) AS bytes FROM roots r LEFT JOIN media m ON m.root_id = r.id GROUP BY r.id ORDER BY r.last_scan_at DESC`).all();
   }
 

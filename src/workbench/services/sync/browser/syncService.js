@@ -10,6 +10,7 @@ import { t, tn } from '../../../../base/common/nls.js';
 import { formatBytes, formatNumber } from '../../../../base/common/format.js';
 
 const KEY = 'lionphotos.sync';
+const PAIRS_KEY = 'lionphotos.syncPairs';
 const clean = (err) => String(err?.message || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 
 export class SyncService {
@@ -43,6 +44,7 @@ export class SyncService {
     this.library.onDidChangeState?.(() => this.#openAsSource());
     this.#openAsSource();
     this.exact = !!saved.exact;
+    try { this.pairs = JSON.parse(localStorage.getItem(PAIRS_KEY) || '[]').filter((p) => p && p.source && p.master); } catch { this.pairs = []; }
     this.host.sync.onProgress((p) => { this.progress = p; this.#onDidChange.fire(); });
     this.loadHistory();
     this.loadIndexState();
@@ -163,7 +165,12 @@ export class SyncService {
     try {
       const res = await this.host.sync.analyze({ master: this.master, source: this.source, exact: this.exact });
       if (res?.cancelled) this.status = this.result ? 'done' : 'idle';
-      else { this.result = res; this.status = 'done'; }
+      else {
+        this.result = res; this.status = 'done';
+        // the pair is kept, with what the analysis found: missing photos (and edits to bring), deletions
+        this.#notePair(this.source, this.master, { checkedAt: Date.now(), missing: res.copy.count, bytes: res.copy.bytes,
+          edits: res.catalog?.has ? res.catalog.adopted + res.catalog.merged + res.catalog.labelsNew : 0, deleted: res.deleted?.count || 0 });
+      }
       this.loadIndexState(); // the analysis made the folders' content index where there was none
     } catch (err) {
       this.error = clean(err);
@@ -227,6 +234,7 @@ export class SyncService {
     this.result = null;
     this.status = 'idle';
     if (res) {
+      this.#notePair(this.source, this.master, { checkedAt: Date.now(), syncedAt: Date.now(), missing: res.failed || 0, bytes: 0, edits: 0, deleted: res.deleted?.count || 0 });
       this.last = { ...res, masterOpen, at: Date.now(), master: this.master };
       const parts = [res.copied ? tn('sync.done', res.copied) : t('sync.doneNone')];
       if (res.adopted + res.merged) parts.push(tn('sync.doneEdits', res.adopted + res.merged));
@@ -266,6 +274,44 @@ export class SyncService {
       this.#onDidChange.fire();
       return true;
     } catch (err) { this.notifications.warn(clean(err), 12000); return false; }
+  }
+
+  // ------------------------------------------------------------------ the pairs kept (2.1.0)
+  /**
+   * Each source → destination analysed or synced here, kept with how it stood the last time: in step, or so many
+   * photos still to copy — shown on top of the page, with "Check again" (the analysis, one click) and "Use".
+   */
+  #notePair(source, master, state) {
+    if (!source || !master) return;
+    const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+    const i = this.pairs.findIndex((p) => same(p.source, source) && same(p.master, master));
+    const pair = { ...(i >= 0 ? this.pairs[i] : { source, master, addedAt: Date.now() }), ...state };
+    if (i >= 0) this.pairs.splice(i, 1);
+    this.pairs.unshift(pair);
+    this.pairs = this.pairs.slice(0, 12);
+    this.#savePairs();
+  }
+
+  #savePairs() {
+    try { localStorage.setItem(PAIRS_KEY, JSON.stringify(this.pairs)); } catch { /* storage unavailable */ }
+    this.#onDidChange.fire();
+  }
+
+  /** The pairs not in step (photos or edits still to bring), for the badge of the tab. */
+  get pairsBehind() { return this.pairs.filter((p) => p.missing || p.edits || p.deleted).length; }
+
+  /** The pair's folders chosen, and analysed at once. */
+  async checkPair(p) {
+    if (this.status === 'running' || this.syncing) return;
+    this.set({ source: p.source, master: p.master });
+    await this.analyze();
+  }
+
+  usePair(p) { this.set({ source: p.source, master: p.master }); }
+
+  forgetPair(p) {
+    this.pairs = this.pairs.filter((x) => x !== p);
+    this.#savePairs();
   }
 
   get ready() { return !!(this.master && this.source); }

@@ -39,6 +39,8 @@ export function xmpCard(services) {
       h('div.pc-text',
         h('h2.pc-title', t('xmp.title')),
         h('p.small.muted.pc-lead', t('xmp.lead')),
+        // how the marks are written for Lightroom (and read back)
+        h('p.small.muted.xmp-marks', h('span', { html: icon('star', 12) }), ['great', 'ok', 'reject'].map((m) => t(`marks.lr.${m}`)).join(' · ')),
         h(`p.small.pc-state${s.error ? '.is-bad' : ''}`, line, counts ? h('span.muted', ` · ${counts}`) : null)),
       h('label.tb-switch', { class: `tb-switch${on ? ' on' : ''}`, title: t('xmp.switchTitle') },
         h('input', {

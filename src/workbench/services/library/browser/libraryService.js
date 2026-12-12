@@ -16,14 +16,13 @@ import { LENS_KEYS } from '../../adjust/common/lens.js';
 
 const ROOT_KEY = 'lionphotos.lastRoot';
 const SETTINGS_KEY = 'lionphotos.settings';
-export const MAX_DEPTH = 64;
 export const KIND = { image: 1, video: 2 };
 /** The person's marks: shown on the thumbnails, set without opening the photo. */
 export const MARK = { none: 0, great: 1, ok: 2, reject: 3 };
 export const MARK_NAMES = ['none', 'great', 'ok', 'reject'];
 
 function loadSettings() {
-  const d = { depth: 8, unlimited: true, tileSize: 168, sort: 'date', kind: 'all', recursive: true, sphere: '' };
+  const d = { tileSize: 168, sort: 'date', kind: 'all', recursive: true, sphere: '' };
   try { return { ...d, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch { return d; }
 }
 
@@ -187,6 +186,7 @@ export class LibraryService {
       this.sep = res.sep || (res.root.includes('\\') ? '\\' : '/');
       this.lastScanAt = res.lastScanAt;
       this.summary = null;
+      this.paused = res.paused || null;
       const items = await LibraryService.#itemsOf(res);
       if (this.root !== res.root) return; // another folder was opened meanwhile
       this.#setItems(items);
@@ -207,7 +207,8 @@ export class LibraryService {
       return false;
     }
     this.#setState('idle');
-    if (scan) await this.scan();
+    // a scan stopped before: it waits for Resume (or Refresh, which starts over), it does not start on its own
+    if (scan && !this.paused) await this.scan();
     return true;
   }
 
@@ -216,15 +217,16 @@ export class LibraryService {
    * in focus in the tree. Nothing outside the opened folder is ever read.
    * @param {{ folder?: string }} [opts] subfolder relative to the opened folder; '' / none = the whole opened folder
    */
-  async scan({ folder = '' } = {}) {
+  async scan({ folder = '', resume = false } = {}) {
     if (!this.root || this.state === 'scanning') return;
-    this.scanningFolder = folder;
+    this.scanningFolder = resume ? (this.paused?.folder || '') : folder;
+    this.paused = null;
     this.error = null;
     this.progress = { files: 0, bytes: 0 };
     this.#setState('scanning');
     try {
-      const maxDepth = this.settings.unlimited ? null : this.settings.depth;
-      const res = await this.host.library.scan({ maxDepth, folder });
+      const res = await this.host.library.scan({ folder, resume });
+      if (res.root === this.root) this.paused = res.summary?.paused || null;
       if (res.delta && res.root === this.root) {
         this.summary = res.summary;
         this.lastScanAt = Date.now();
@@ -269,7 +271,11 @@ export class LibraryService {
   /** "Refresh": the folder in focus in the tree and its subfolders. */
   refresh() { return this.scan({ folder: this.filter.folder }); }
 
+  /** Stops reading the folder; what was read stays, and Resume goes on from the folders not read yet. */
   cancel() { this.host.library.cancel(); }
+
+  /** Goes on with a scan stopped before, from where it stopped. */
+  resume() { return this.scan({ resume: true }); }
 
   /** The view must be computed again (label assignments changed); the views re-render on their own. */
   refreshView() {

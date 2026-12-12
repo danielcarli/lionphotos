@@ -155,8 +155,6 @@ MESSAGES = {
    'allAlbums': 'すべてのアルバム', 'manage': '{name}を管理', 'allDates': 'すべての日付', 'datesHint': '年を選ぶと、写真にはその年の写真だけが表示されます（撮影日、またはファイルの日付で）。'},
  'sidebar': {
    'title': 'ライブラリ', 'folder': 'コレクション', 'folders': 'フォルダー', 'resize': 'ドラッグしてサイズを変更',
-   'depthLabel': 'サブフォルダーの階層', 'depthDecrease': '階層を減らす', 'depthIncrease': '階層を増やす', 'unlimited': 'すべての階層',
-   'hint': {'unlimited': 'すべてのサブフォルダーを読み込みます。', 'none': 'フォルダー自体だけ（サブフォルダーなし）。', 'depth': 'サブフォルダーを {count} 階層まで読み込みます。'},
    'refresh': '更新', 'refreshFolder': 'このフォルダーを更新',
    'refreshTitle': '「{folder}」とそのサブフォルダーで新しいファイルと変更されたファイルを探します（{key}）。変わっていないファイルのサムネイルはそのままです。',
    'scope': '読み込むのは「{folder}」とそのサブフォルダーだけで、ディスクのほかの場所は読みません。',
@@ -701,5 +699,14 @@ _merge(MESSAGES, {'views': {'settings': '設定'}})
 _merge(MESSAGES, {'faces': {'modeCircles': '顔'}})
 _merge(MESSAGES, {'sync': {'deleted': {'title': 'コピー元で削除された {count} 件のファイルがコピー先に残っています', 'message': 'LionPhotos はコピー元フォルダーでこれらをごみ箱に送りましたが、「{folder}」にはまだあります（{size}）。2 つのフォルダーをそろえるため、コピー先のリンボにも送りますか？ そこでは削除予定の印が付くだけで、削除はリンボから行います。', 'where': '元は {from} · コピー先: {rel}', 'more': 'ほか {count} 件', 'byName': '{count} 件は名前とサイズで見つけました（LionPhotos が各ファイルの内容を記録する前に削除されたもの）。', 'confirm': 'コピー先のリンボに送る', 'notNow': '今はしない', 'done': '{count} 件を「{folder}」のリンボに送りました。', 'noteAtEnd': 'コピー元で削除された {count} 件のファイルがコピー先に残っています。最後に、コピー先のリンボにも送るか確認します。', 'noteNow': 'コピー元で削除された {count} 件のファイルがコピー先に残っています。', 'review': '確認'}}})
 _merge(MESSAGES, {'collections': {'allPhotos': 'すべての写真'}})
+_merge(MESSAGES, {'triage': {'button': '選別', 'title': '選別: 1 枚ずつ大きく表示 — 1 最高、2 OK、3 リンボで次へ (T)', 'label': '選別', 'progress': '{total} 枚中 {done} 枚確認済み', 'skip': '印付きを飛ばす', 'keys': '1 最高 · 2 OK · 3 リンボ · 0 印を外す · スペースで飛ばす · ← 戻る · Esc で終了', 'end': '選別完了: 最高 {great} 枚、OK {ok} 枚、リンボ {limbo} 枚。', 'left': '{count} 枚が印なしで残っています。', 'openLimbo': 'リンボを開く', 'allMarked': 'ここの写真にはすべて印が付いています。', 'again': 'もう一度すべて確認'}})
+_merge(MESSAGES, {'keys': {'triage': '選別: 1 枚ずつ印を付けて次へ'}})
+_merge(MESSAGES, {'sync': {'pairs': {'title': '保存したコピー', 'hint': '前回確認したときの状態', 'missing': 'コピー待ち {count} 枚（{size}）', 'edits': '反映待ちの編集がある写真 {count} 枚', 'deleted': '最新 · コピー元で削除 {count} 件', 'inStep': '最新', 'checked': '{when} に確認', 'check': 'もう一度確認', 'forget': 'このペアを削除', 'behind': '最新でないコピー {count} 件'}}})
+_merge(MESSAGES, {'facequeue': {'button': 'まとめて確認', 'title': '提案された顔を 1 人ずつ、写真の多い人から確認', 'progress': '{total} 人中 {n} 人目', 'left': '残りの提案 {count} 件', 'keys': '× で間違いを外す · Enter で残りを確定 · → で飛ばす', 'stop': '終了', 'skip': '飛ばす', 'confirmNext': '{count} 件を確定して次へ', 'done': '完了: {count} 件の顔を確定しました。'}})
+_merge(MESSAGES, {'tagclean': {'button': 'ラベルを整理', 'title': 'ラベルを整理', 'lead': 'ラベルはたまっていきます。同じ語が 2 つ、一方が他方を含む、同じ写真に複数、1〜2 枚だけのもの。ボタンを押すまで何も変わりません。', 'groupsTitle': 'まとめる候補 {count} 組', 'groupsLead': '選んだラベルにまとめます。写真はそのラベルを保ち、他は消えます。通知から元に戻せます。', 'smallTitle': '写真が 1〜2 枚のラベル {count} 件', 'smallLead': '別のラベルにまとめる、アルバムにする、または外す（写真は残ります）。', 'into': '残す', 'join': 'まとめる', 'joinInto': 'まとめ先…', 'toAlbum': 'アルバムにする', 'drop': '外す', 'dropTitle': '写真からラベルを外します。写真は残ります', 'joined': '{count} 件のラベルが「{name}」になりました。', 'madeAlbum': '「{name}」をアルバムにしました。', 'removed': 'ラベル「{name}」を外しました。写真は残ります。', 'nothing': '整理するものはありません。', 'why': {'same': '同じ語', 'photos': '同じ写真', 'inside': '一方が他方を含む'}}})
+_merge(MESSAGES, {'marks': {'lr': {'great': '最高 = Lightroom で ★★★★★', 'ok': 'OK = Lightroom で ★★★', 'reject': 'リンボ = Lightroom で除外'}}})
+_merge(MESSAGES, {'folderName': {'title': 'このフォルダーの呼び名', 'label': '呼び名', 'save': '保存', 'give': '呼び名を付ける…', 'change': '呼び名を変える…', 'remove': '呼び名を外す', 'saved': 'フォルダーの呼び名は「{name}」になりました。', 'removed': '呼び名「{name}」を外しました。'}})
+_merge(MESSAGES, {'scan': {'paused': '読み込みを停止しました', 'pausedFiles': '{count} 件読み込み済み · {left}', 'foldersLeft': '残り {count} フォルダー', 'resume': '再開', 'resumeTitle': '止めたところからフォルダーの読み込みを続けます', 'stopTitle': 'フォルダーの読み込みを止めます。「再開」で止めたところから続けます'}})
+_merge(MESSAGES, {'folderName': {'where': 'フォルダーの場所'}})
 _merge(MESSAGES, {'labels': {'existsShown': '「{name}」はすでにあります。こちらです。'}})
 _merge(MESSAGES, {'main': {'labels': {'errors': {'exists': '「{name}」という名前はすでにあります。'}}}})

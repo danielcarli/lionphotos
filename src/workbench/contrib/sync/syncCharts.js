@@ -14,9 +14,10 @@
 import { h } from '../../../base/browser/dom.js';
 import { t, tn, getLocale } from '../../../base/common/nls.js';
 import { formatNumber, formatBytes, formatDate } from '../../../base/common/format.js';
+import { folderLabel } from '../../browser/folderNames.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const folderName = (p) => String(p || '').split(/[\\/]/).filter(Boolean).pop() || String(p || '');
+const folderName = (p) => folderLabel(p || '');
 
 // one observer for every chart: a chart is drawn when its box has a size, again when it changes, and let go when
 // it leaves the page

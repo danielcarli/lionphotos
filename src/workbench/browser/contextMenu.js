@@ -41,13 +41,23 @@ export function showContextMenu(x, y, items) {
       if (it === '-') { menu.append(h('div.ctx-sep', { role: 'separator' })); continue; }
       // a control of its own inside the menu (a slider): not an item, the menu stays open while it is used
       if (it.element) { menu.append(h('div.ctx-custom', it.element)); continue; }
+      // static: a line that only says something (the folder open, with its nickname): not a choice, but its
+      // "i" still answers the mouse (a disabled button gets no hover)
       const btn = h('button.ctx-item', {
-        role: 'menuitem', class: `ctx-item${it.danger ? ' danger' : ''}${it.submenu ? ' has-sub' : ''}${it.disabled && it.why ? ' has-why' : ''}`, disabled: !!it.disabled, title: it.title || '',
+        role: 'menuitem', class: `ctx-item${it.danger ? ' danger' : ''}${it.submenu ? ' has-sub' : ''}${it.disabled && it.why ? ' has-why' : ''}${it.action ? ' has-action' : ''}${it.static ? ' ctx-static' : ''}`,
+        disabled: !!it.disabled, title: it.title || '', 'aria-label': it.ariaLabel || undefined, 'aria-disabled': it.static ? 'true' : undefined, tabindex: it.static ? -1 : undefined,
         'aria-checked': it.checked === undefined ? undefined : String(!!it.checked),
       },
         h('span.ctx-check', { html: it.checked ? icon('check', 13) : '' }),
         it.img ? h('span.ctx-icon', h('img.ctx-img', { src: it.img, alt: '', draggable: false })) : it.icon ? h('span.ctx-icon', { html: icon(it.icon, 14) }) : h('span.ctx-icon'),
-        h('span.ctx-label', it.label, it.disabled && it.why ? h('span.ctx-why', it.why) : null),
+        // a small action of the item's own, before its label (a folder's nickname): the menu closes and it runs
+        it.action ? h('span.ctx-action', { role: 'button', title: it.action.title, 'aria-label': `${it.action.title} — ${it.label}`, html: icon(it.action.icon, 13),
+          onclick: (e) => { e.stopPropagation(); close(); it.action.run(); } }) : null,
+        h('span.ctx-label', it.info ? h('span.ctx-label-text', it.label) : it.label,
+          // the "i" with a folder: where it is, on hover, on focus, and for the screen reader
+          it.info ? h('span.ctx-info', { role: 'img', 'aria-label': `${it.info.title}: ${it.info.text}`, html: icon('folderInfo', 15) },
+            h('span.ctx-info-tip', { 'aria-hidden': 'true' }, h('small', it.info.title), it.info.text)) : null,
+          it.disabled && it.why ? h('span.ctx-why', it.why) : null),
         it.tag ? h('span.ctx-tag', it.tag) : null,
         it.hint ? h('span.ctx-hint', it.hint) : null,
         it.submenu ? h('span.ctx-arrow', { html: icon('chevronRight', 12) }) : null,
@@ -63,7 +73,8 @@ export function showContextMenu(x, y, items) {
       btn.addEventListener('mouseenter', () => { btn.focus({ preventScroll: true }); if (it.submenu) openSub(); else while (layers.length > level + 1) layers.pop().remove(); });
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (it.submenu) { openSub(); layers[level + 1]?.querySelector('.ctx-item:not(:disabled)')?.focus(); return; }
+        if (it.static) return;
+        if (it.submenu) { openSub(); layers[level + 1]?.querySelector('.ctx-item:not(:disabled):not(.ctx-static)')?.focus(); return; }
         close();
         it.run?.();
       });
@@ -83,7 +94,7 @@ export function showContextMenu(x, y, items) {
   // an item taken off its list: off the menu too (and the line naming the list, when it was the last one)
   const removeItem = (btn, it) => {
     const menu = btn.parentElement;
-    const next = btn.nextElementSibling?.matches('.ctx-item:not(:disabled)') ? btn.nextElementSibling : btn.previousElementSibling;
+    const next = btn.nextElementSibling?.matches('.ctx-item:not(:disabled):not(.ctx-static)') ? btn.nextElementSibling : btn.previousElementSibling;
     it.remove.run();
     btn.remove();
     if (next?.matches?.('.ctx-item')) next.focus({ preventScroll: true });
@@ -97,7 +108,7 @@ export function showContextMenu(x, y, items) {
     const cur = document.activeElement?.closest('.ctx-menu');
     const level = Math.max(0, layers.indexOf(cur));
     const menu = layers[level];
-    const btns = [...menu.querySelectorAll('.ctx-item:not(:disabled)')];
+    const btns = [...menu.querySelectorAll('.ctx-item:not(:disabled):not(.ctx-static)')];
     const i = btns.indexOf(document.activeElement);
     if (e.key === 'Delete' && document.activeElement?._item?.remove) { e.preventDefault(); e.stopPropagation(); removeItem(document.activeElement, document.activeElement._item); }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (level > 0) { layers.pop().remove(); layers[level - 1].querySelector('.ctx-item')?.focus(); } else close(); }
@@ -109,7 +120,7 @@ export function showContextMenu(x, y, items) {
     else e.stopPropagation(); // the grid underneath does not get the keys while the menu is open
   };
   const first = build(items, x, y, 0);
-  first.querySelector('.ctx-item:not(:disabled)')?.focus({ preventScroll: true });
+  first.querySelector('.ctx-item:not(:disabled):not(.ctx-static)')?.focus({ preventScroll: true });
   setTimeout(() => {
     window.addEventListener('mousedown', outside, true);
     window.addEventListener('keydown', onKey, true);

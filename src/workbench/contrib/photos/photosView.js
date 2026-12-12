@@ -243,6 +243,9 @@ export class PhotosView extends ViewPane {
     setChildren(this.toolbar,
       // where: the start page, the folders down to the one in focus, and how many items are shown
       this.#crumbs(count),
+      // Triage (2.1.0): one photo at a time, 1 · 2 · 3 mark and go on (T)
+      !this.limbo && count ? h('button.btn.btn-primary.btn-sm.triage-btn', { title: t('triage.title'), onclick: () => this.startTriage() },
+        h('span', { html: icon('cull', 14) }), t('triage.button')) : null,
       h('span.toolbar-spacer'),
       h('button.btn.btn-secondary.btn-sm.filters-btn', { class: `btn btn-secondary btn-sm filters-btn${chips.length ? ' is-active' : ''}`, title: t('photos.filtersTitle'), 'aria-haspopup': 'menu', onclick: (e) => this.#filtersMenu(e.currentTarget) },
         h('span', { html: icon('filter', 14) }), t('photos.filters'), chips.length ? h('span.filters-count', String(chips.length)) : null),
@@ -479,7 +482,7 @@ export class PhotosView extends ViewPane {
     const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
     return h(`span.${cls}`, { role: 'group', 'aria-label': t('marks.label') }, MARK_BUTTONS.filter(([name]) => limbo || name !== 'reject').map(([name, ic, key]) =>
       h('button', {
-        class: `mark-btn mark-${name}${current === name ? ' on' : ''}`, title: t(`marks.${name}Title`, { key }), 'aria-label': t(`marks.${name}`), 'aria-pressed': String(current === name),
+        class: `mark-btn mark-${name}${current === name ? ' on' : ''}`, title: `${t(`marks.${name}Title`, { key })}\n${t(`marks.lr.${name}`)}`, 'aria-label': t(`marks.${name}`), 'aria-pressed': String(current === name),
         onclick: stop(() => applyMark(this.library, ids, name)), ondblclick: (e) => e.stopPropagation(),
       }, h('span.mark-icon', { html: icon(ic, 14) }), name === 'reject' ? h('span.mark-text', t('marks.rejectBadge')) : null)));
   }
@@ -490,7 +493,7 @@ export class PhotosView extends ViewPane {
       h('span.ip-markbar-label', { id: 'ip-markbar-label' }, t('marks.label')),
       h('span.info-mark-btns', { role: 'group', 'aria-labelledby': 'ip-markbar-label' }, MARK_BUTTONS.map(([name, ic, key]) =>
         h('button', {
-          type: 'button', class: `mark-btn is-big mark-${name}${current === name ? ' on' : ''}`, title: t(`marks.${name}Title`, { key }), 'aria-pressed': String(current === name),
+          type: 'button', class: `mark-btn is-big mark-${name}${current === name ? ' on' : ''}`, title: `${t(`marks.${name}Title`, { key })}\n${t(`marks.lr.${name}`)}`, 'aria-pressed': String(current === name),
           onclick: () => applyMark(this.library, ids, name),
         }, h('span.mark-icon', { html: icon(ic, 18) }), h('span.mark-name', t(name === 'reject' ? 'marks.rejectBadge' : `marks.${name}`)), h('kbd.mark-key', { 'aria-hidden': 'true' }, key)))));
   }
@@ -1246,6 +1249,7 @@ export class PhotosView extends ViewPane {
     if (e.key === 'Delete' && library.selection.size) { e.preventDefault(); if (this.limbo) this.operations.trash([...library.selection]); else applyMark(library, [...library.selection], 'reject'); return; }
     if (e.key === 'Enter' && this.focusId) { e.preventDefault(); this.#openViewer(this.focusId); return; }
     // O · E · D · I: the panel's tabs (Organize, Adjust, Describe, Info); H shows or folds the panel
+    if (!mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 't' && !this.limbo) { e.preventDefault(); this.startTriage(); return; }
     const tabKey = !mod && !e.altKey && !e.shiftKey && TAB_KEYS[e.key.toLowerCase()];
     if (tabKey) { e.preventDefault(); this.showTab(tabKey, true); return; }
     if (!mod && !e.altKey && (e.key === 'h' || e.key === 'H')) { e.preventDefault(); this.toggleInfo(); return; }
@@ -1295,6 +1299,29 @@ export class PhotosView extends ViewPane {
     const top = this.scroller.scrollTop, bottom = top + this.scroller.clientHeight;
     if (r.y < top) this.scroller.scrollTop = r.y - (this.mode === 'grid' ? HEADER_H : 0);
     else if (r.y + r.h > bottom) this.scroller.scrollTop = r.y + r.h - this.scroller.clientHeight;
+  }
+
+  /**
+   * Triage: the photos shown (or the ones selected, when several are), one at a time and large; 1 · 2 · 3 mark
+   * and go on to the next. "Skip the marked" (remembered, on at first) starts at the first one without a mark —
+   * where the last triage stopped.
+   */
+  startTriage() {
+    if (this.limbo) return;
+    const sel = this.library.selection;
+    const list = sel.size > 1 ? this.list.filter((it) => sel.has(it.id)) : this.list;
+    if (!list.length) return;
+    let skip = true;
+    try { skip = localStorage.getItem('lionphotos.triageSkip') !== '0'; } catch { /* storage unavailable */ }
+    const open = (at, skipMarked) => this.viewer.open(list, at, (newId) => {
+      this.focusId = newId;
+      this.#paintSelection();
+      this.#scrollIntoView(this.indexOf.get(newId) ?? 0);
+    }, { triage: { skip: skipMarked } });
+    if (!skip) { open(0, false); return; }
+    const first = list.findIndex((it) => !(it.mark || 0));
+    if (first >= 0) { open(first, true); return; }
+    this.notifications.info(t('triage.allMarked'), 8000, { label: t('triage.again'), run: () => open(0, false) });
   }
 
   #openViewer(id) {
